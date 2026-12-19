@@ -41,7 +41,13 @@ export function CaseStudyPage() {
       <section className="relative min-h-[70vh] bg-[#111111] text-white flex items-end overflow-hidden">
         <img
           src={project.coverImage}
-          alt={lang === 'vi' ? project.titleVi : project.titleEn}
+          alt={
+            (lang === 'vi' ? project.coverAltVi : project.coverAltEn) ||
+            (lang === 'vi' ? project.titleVi : project.titleEn)
+          }
+          title={project.coverTitle || (lang === 'vi' ? project.titleVi : project.titleEn)}
+          width={project.coverWidth}
+          height={project.coverHeight}
           referrerPolicy="no-referrer"
           className="absolute inset-0 w-full h-full object-cover opacity-75"
         />
@@ -146,12 +152,21 @@ export function CaseStudyPage() {
           <div className="relative group">
             <MediaFrame
               src={project.coverImage}
-              alt={lang === 'vi' ? project.titleVi : project.titleEn}
+              alt={
+                (lang === 'vi' ? project.coverAltVi : project.coverAltEn) ||
+                (lang === 'vi' ? project.titleVi : project.titleEn)
+              }
+              title={project.coverTitle || (lang === 'vi' ? project.titleVi : project.titleEn)}
+              width={project.coverWidth}
+              height={project.coverHeight}
               aspectClass="aspect-[16/9]"
-              caption={t(
-                'Fig. 01 — Toàn cảnh ngôn ngữ thị giác và cấu trúc chất liệu chủ đạo.',
-                'Fig. 01 — Primary visual language and tactile material composition.'
-              )}
+              caption={
+                (lang === 'vi' ? project.coverCaptionVi : project.coverCaptionEn) ||
+                t(
+                  'Fig. 01 — Toàn cảnh ngôn ngữ thị giác và cấu trúc chất liệu chủ đạo.',
+                  'Fig. 01 — Primary visual language and tactile material composition.'
+                )
+              }
             />
             <button
               type="button"

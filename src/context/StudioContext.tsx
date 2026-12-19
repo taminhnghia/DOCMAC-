@@ -27,8 +27,10 @@ import {
 } from '../lib/firebase';
 import {
   ArtLibraryEntry,
+  ClientLogoItem,
   DEFAULT_SITE_SETTINGS,
   INITIAL_ART_LIBRARY,
+  INITIAL_CLIENT_LOGOS,
   INITIAL_JOURNAL,
   INITIAL_PROJECTS,
   JournalArticle,
@@ -51,6 +53,7 @@ interface StudioContextValue {
   projects: ProjectItem[];
   artLibrary: ArtLibraryEntry[];
   journalPosts: JournalArticle[];
+  clientLogos: ClientLogoItem[];
   refreshCmsData: () => Promise<void>;
   submitLead: (payload: {
     clientName: string;
@@ -93,6 +96,7 @@ export function StudioProvider({ children }: { children: React.ReactNode }) {
   const [projects, setProjects] = useState<ProjectItem[]>(INITIAL_PROJECTS);
   const [artLibrary, setArtLibrary] = useState<ArtLibraryEntry[]>(INITIAL_ART_LIBRARY);
   const [journalPosts, setJournalPosts] = useState<JournalArticle[]>(INITIAL_JOURNAL);
+  const [clientLogos, setClientLogos] = useState<ClientLogoItem[]>(INITIAL_CLIENT_LOGOS);
 
   const setLang = useCallback((next: Lang) => {
     setLangState(next);
@@ -215,6 +219,13 @@ export function StudioProvider({ children }: { children: React.ReactNode }) {
             deliverables: fallback?.deliverables || ['Brand Strategy', 'Visual Identity', 'Art Direction'],
             palette: fallback?.palette || ['#A00000', '#111111', '#F5F2EB', '#B49B70'],
             coverImage: String(data.coverImage || fallback?.coverImage || INITIAL_PROJECTS[0].coverImage),
+            coverAltVi: data.coverAltVi ? String(data.coverAltVi) : fallback?.coverAltVi,
+            coverAltEn: data.coverAltEn ? String(data.coverAltEn) : fallback?.coverAltEn,
+            coverTitle: data.coverTitle ? String(data.coverTitle) : fallback?.coverTitle,
+            coverCaptionVi: data.coverCaptionVi ? String(data.coverCaptionVi) : fallback?.coverCaptionVi,
+            coverCaptionEn: data.coverCaptionEn ? String(data.coverCaptionEn) : fallback?.coverCaptionEn,
+            coverWidth: typeof data.coverWidth === 'number' ? data.coverWidth : fallback?.coverWidth,
+            coverHeight: typeof data.coverHeight === 'number' ? data.coverHeight : fallback?.coverHeight,
             isSampleVisual: typeof data.isSampleVisual === 'boolean' ? data.isSampleVisual : true,
             status: data.status === 'draft' ? 'draft' : 'published',
             featured: typeof data.featured === 'boolean' ? data.featured : true,
@@ -282,8 +293,31 @@ export function StudioProvider({ children }: { children: React.ReactNode }) {
         });
         setJournalPosts(dbPosts);
       }
+
+      // 5. Verified Client Logos
+      const logosSnap = await getDocs(query(collection(db, 'clientLogos'), limit(40)));
+      if (!logosSnap.empty) {
+        const dbLogos: ClientLogoItem[] = logosSnap.docs.map((d, idx) => {
+          const data = d.data();
+          return {
+            id: d.id,
+            name: String(data.name || ''),
+            monogram: String(data.monogram || 'DM').slice(0, 6),
+            sector: String(data.sector || 'Client'),
+            logoUrl: data.logoUrl ? String(data.logoUrl) : undefined,
+            websiteUrl: data.websiteUrl ? String(data.websiteUrl) : undefined,
+            altText: String(data.altText || `Logo ${data.name || 'Client'}`),
+            orderIndex: typeof data.orderIndex === 'number' ? data.orderIndex : idx + 1,
+            active: typeof data.active === 'boolean' ? data.active : true,
+          };
+        });
+        dbLogos.sort((a, b) => a.orderIndex - b.orderIndex);
+        setClientLogos(dbLogos);
+      }
+
+      setFirestoreConnected(true);
     } catch (err) {
-      // Keep verified defaults visible if Firestore has not been seeded yet or offline
+      // Keep verified defaults visible if Firestore has not been seeded yet or transiently offline
       console.warn('CMS read fallback to studio defaults:', err);
     }
   }, [isAdmin]);
@@ -293,6 +327,27 @@ export function StudioProvider({ children }: { children: React.ReactNode }) {
       refreshCmsData();
     }
   }, [authReady, refreshCmsData]);
+
+  // Automatically retry connection & refresh CMS when network comes back online
+  useEffect(() => {
+    const handleOnline = () => {
+      testFirestoreConnection().then((ok) => {
+        setFirestoreConnected(ok);
+        if (ok) {
+          refreshCmsData();
+        }
+      });
+    };
+    const handleOffline = () => {
+      setFirestoreConnected(false);
+    };
+    window.addEventListener('online', handleOnline);
+    window.addEventListener('offline', handleOffline);
+    return () => {
+      window.removeEventListener('online', handleOnline);
+      window.removeEventListener('offline', handleOffline);
+    };
+  }, [refreshCmsData]);
 
   const signInWithGoogle = useCallback(async () => {
     await signInWithPopup(auth, googleProvider);
@@ -374,6 +429,7 @@ export function StudioProvider({ children }: { children: React.ReactNode }) {
         projects,
         artLibrary,
         journalPosts,
+        clientLogos,
         refreshCmsData,
         submitLead,
         subscribeNewsletter,

@@ -1,13 +1,25 @@
 import { initializeApp } from 'firebase/app';
 import { getAuth, GoogleAuthProvider } from 'firebase/auth';
-import { getFirestore, doc, getDocFromServer } from 'firebase/firestore';
+import { initializeFirestore, doc, getDocFromServer } from 'firebase/firestore';
+import { getStorage } from 'firebase/storage';
 import firebaseConfig from '../../firebase-applet-config.json';
 
 const app = initializeApp(firebaseConfig);
 
+// Use forced long polling in browser environments so WebChannel streams don't hang behind proxies/iframes
+const firestoreSettings =
+  typeof window !== 'undefined'
+    ? { experimentalForceLongPolling: true, ignoreUndefinedProperties: true }
+    : { ignoreUndefinedProperties: true };
+
 // CRITICAL: Explicitly pass firestoreDatabaseId from provisioned firebase-applet-config.json
-export const db = getFirestore(app, firebaseConfig.firestoreDatabaseId);
+export const db = initializeFirestore(
+  app,
+  firestoreSettings,
+  firebaseConfig.firestoreDatabaseId
+);
 export const auth = getAuth(app);
+export const storage = getStorage(app);
 export const googleProvider = new GoogleAuthProvider();
 googleProvider.setCustomParameters({ prompt: 'select_account' });
 
@@ -63,18 +75,39 @@ export function handleFirestoreError(
   throw new Error(JSON.stringify(errInfo));
 }
 
-export async function testFirestoreConnection(): Promise<boolean> {
+async function probeServerOnce(): Promise<boolean> {
   try {
     await getDocFromServer(doc(db, 'test', 'connection'));
     return true;
   } catch (error) {
-    if (error instanceof Error && error.message.includes('the client is offline')) {
-      console.error('Firestore offline — please check your Firebase configuration.');
+    const msg = error instanceof Error ? error.message.toLowerCase() : '';
+    const isOfflineError =
+      msg.includes('client is offline') ||
+      msg.includes('could not reach cloud firestore') ||
+      msg.includes('unavailable') ||
+      msg.includes('deadline-exceeded');
+    if (isOfflineError) {
       return false;
     }
-    // Missing document / rules probe still confirms network reachability
+    // Missing document / rules probe still confirms backend reachability
     return true;
   }
+}
+
+export async function testFirestoreConnection(): Promise<boolean> {
+  if (typeof navigator !== 'undefined' && navigator.onLine === false) {
+    return false;
+  }
+  const firstAttempt = await probeServerOnce();
+  if (firstAttempt) return true;
+
+  // Retry once after brief delay for cold connections or proxy hiccups
+  await new Promise((resolve) => setTimeout(resolve, 1500));
+  const retryAttempt = await probeServerOnce();
+  if (!retryAttempt) {
+    console.warn('Firestore đang tạm thời không phản hồi — ứng dụng đang hiển thị dữ liệu mặc định và sẽ tự kết nối lại khi mạng ổn định.');
+  }
+  return retryAttempt;
 }
 
 export const BOOTSTRAPPED_ADMIN_EMAIL = 'keita2610.vn@gmail.com';

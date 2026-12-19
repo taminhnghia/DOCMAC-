@@ -43,6 +43,13 @@
         "conceptVi": { "type": "string", "maxLength": 1200 },
         "conceptEn": { "type": "string", "maxLength": 1200 },
         "coverImage": { "type": "string", "maxLength": 500 },
+        "coverAltVi": { "type": "string", "maxLength": 200 },
+        "coverAltEn": { "type": "string", "maxLength": 200 },
+        "coverTitle": { "type": "string", "maxLength": 160 },
+        "coverCaptionVi": { "type": "string", "maxLength": 300 },
+        "coverCaptionEn": { "type": "string", "maxLength": 300 },
+        "coverWidth": { "type": "number" },
+        "coverHeight": { "type": "number" },
         "isSampleVisual": { "type": "boolean" },
         "status": { "type": "string", "enum": ["published", "draft"] },
         "featured": { "type": "boolean" },
@@ -196,6 +203,44 @@
         "createdAt": { "type": "string", "format": "date-time" }
       },
       "required": ["email", "lang", "createdAt"]
+    },
+    "ClientLogo": {
+      "title": "ClientLogo",
+      "description": "Verified client/partner logo entry displayed in the homepage marquee.",
+      "type": "object",
+      "properties": {
+        "name": { "type": "string", "maxLength": 120 },
+        "monogram": { "type": "string", "maxLength": 6 },
+        "sector": { "type": "string", "maxLength": 80 },
+        "logoUrl": { "type": "string", "maxLength": 500 },
+        "websiteUrl": { "type": "string", "maxLength": 300 },
+        "altText": { "type": "string", "maxLength": 200 },
+        "orderIndex": { "type": "number" },
+        "active": { "type": "boolean" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["name", "monogram", "active", "updatedAt"]
+    },
+    "MediaAsset": {
+      "title": "MediaAsset",
+      "description": "SEO image metadata catalog referencing Storage or public asset URLs (no raw base64).",
+      "type": "object",
+      "properties": {
+        "slug": { "type": "string", "maxLength": 120, "pattern": "^[a-z0-9-]+$" },
+        "filename": { "type": "string", "maxLength": 160 },
+        "url": { "type": "string", "maxLength": 500 },
+        "altVi": { "type": "string", "maxLength": 200 },
+        "altEn": { "type": "string", "maxLength": 200 },
+        "title": { "type": "string", "maxLength": 160 },
+        "caption": { "type": "string", "maxLength": 300 },
+        "width": { "type": "number" },
+        "height": { "type": "number" },
+        "sizeKb": { "type": "number" },
+        "format": { "type": "string", "maxLength": 32 },
+        "category": { "type": "string", "enum": ["portfolio", "client-logo", "journal", "art-library"] },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["slug", "filename", "url", "altVi", "category", "updatedAt"]
     }
   },
   "firestore": {
@@ -238,6 +283,14 @@
     "/newsletterSubscribers/{subId}": {
       "schema": { "$ref": "#/entities/NewsletterSubscriber" },
       "description": "Newsletter email subscribers (write-only for public, read for admins)."
+    },
+    "/clientLogos/{logoId}": {
+      "schema": { "$ref": "#/entities/ClientLogo" },
+      "description": "Verified client & partner logos for marquee showcase."
+    },
+    "/mediaLibrary/{mediaId}": {
+      "schema": { "$ref": "#/entities/MediaAsset" },
+      "description": "SEO image metadata catalog managed by studio admins."
     }
   }
 }

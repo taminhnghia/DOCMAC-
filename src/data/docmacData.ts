@@ -36,10 +36,45 @@ export interface ProjectItem {
   deliverables: string[];
   palette: string[];
   coverImage: string;
+  coverAltVi?: string;
+  coverAltEn?: string;
+  coverTitle?: string;
+  coverCaptionVi?: string;
+  coverCaptionEn?: string;
+  coverWidth?: number;
+  coverHeight?: number;
   isSampleVisual: boolean;
   status: 'published' | 'draft';
   featured: boolean;
   orderIndex: number;
+}
+
+export interface ClientLogoItem {
+  id: string;
+  name: string;
+  monogram: string;
+  sector: string;
+  logoUrl?: string;
+  websiteUrl?: string;
+  altText: string;
+  orderIndex: number;
+  active: boolean;
+}
+
+export interface MediaAssetItem {
+  id: string;
+  slug: string;
+  filename: string;
+  url: string;
+  altVi: string;
+  altEn: string;
+  title: string;
+  caption?: string;
+  width: number;
+  height: number;
+  sizeKb: number;
+  format: string;
+  category: 'portfolio' | 'client-logo' | 'journal' | 'art-library';
 }
 
 export interface ServiceItem {
@@ -699,4 +734,81 @@ export const DESIGN_STYLES = [
   { id: 'Organic', nameVi: 'Tự nhiên (Organic)', nameEn: 'Organic', mood: 'Botanical ink lines, unbleached paper, earthy warmth.', palette: ['#F5F2EB', '#596B60', '#B49B70', '#444444'] },
   { id: 'Vietnamese Folk Art', nameVi: 'Mỹ thuật Dân gian Việt', nameEn: 'Vietnamese Folk Art', mood: 'Woodblock rhythm, Do paper fibers, natural mineral pigments.', palette: ['#A00000', '#111111', '#E7DFD2', '#B49B70'] },
   { id: 'Experimental', nameVi: 'Thể nghiệm (Experimental)', nameEn: 'Experimental', mood: 'Boundary-pushing composition, kinetic digital expression.', palette: ['#111111', '#A00000', '#FFFFFF', '#596B60'] },
+];
+
+// Strictly derived from verified projects listed on docmac.design.
+// Typographic wordmarks display gracefully until admins upload official SVG/PNG logos via Admin CMS.
+export const INITIAL_CLIENT_LOGOS: ClientLogoItem[] = [
+  {
+    id: 'trau-viet',
+    name: 'Trầu Việt',
+    monogram: 'TV',
+    sector: 'Heritage & Gifting',
+    altText: 'Logo Trầu Việt — Dự án nhận diện & bao bì bởi Độc Mác Design',
+    orderIndex: 1,
+    active: true,
+  },
+  {
+    id: 'nong-farm-to-grill',
+    name: 'Nong – Farm to Grill',
+    monogram: 'NF',
+    sector: 'F&B & Hospitality',
+    altText: 'Logo Nong – Farm to Grill — Dự án thương hiệu & nội thất Độc Mác',
+    orderIndex: 2,
+    active: true,
+  },
+  {
+    id: 'fenice-bar',
+    name: 'Fenice Bar',
+    monogram: 'FB',
+    sector: 'Nightlife & Lounge',
+    altText: 'Logo Fenice Bar — Dự án không gian thương hiệu Độc Mác',
+    orderIndex: 3,
+    active: true,
+  },
+  {
+    id: 'lagoon-bar',
+    name: 'Lagoon Bar',
+    monogram: 'LB',
+    sector: 'Hospitality Space',
+    altText: 'Logo Lagoon Bar — Thiết kế kiến trúc nội thất Độc Mác',
+    orderIndex: 4,
+    active: true,
+  },
+  {
+    id: 'xom-cai-coffee',
+    name: 'Xóm Cải Coffee',
+    monogram: 'XC',
+    sector: 'Coffee & Craft',
+    altText: 'Logo Xóm Cải Coffee — Nhận diện & không gian quán cà phê Độc Mác',
+    orderIndex: 5,
+    active: true,
+  },
+  {
+    id: 'miami-caffe',
+    name: 'Miami Caffế',
+    monogram: 'MC',
+    sector: 'Beverage & Café',
+    altText: 'Logo Miami Caffế — Thương hiệu & trải nghiệm không gian Độc Mác',
+    orderIndex: 6,
+    active: true,
+  },
+  {
+    id: 'mikenco',
+    name: 'Mikenco',
+    monogram: 'MK',
+    sector: 'Local Fashion',
+    altText: 'Logo Mikenco — Không gian thương mại & thời trang Độc Mác',
+    orderIndex: 7,
+    active: true,
+  },
+  {
+    id: 'pavet-fashion',
+    name: 'Pavet',
+    monogram: 'PV',
+    sector: 'Fashion & Retail',
+    altText: 'Logo Pavet Local Fashion — Showroom & nội thất bán lẻ Độc Mác',
+    orderIndex: 8,
+    active: true,
+  },
 ];

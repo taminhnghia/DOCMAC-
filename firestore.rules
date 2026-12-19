@@ -75,7 +75,8 @@ service cloud.firestore {
         && data.keys().hasOnly([
           'slug', 'titleVi', 'titleEn', 'clientName', 'category', 'industry', 'style', 'year',
           'summaryVi', 'summaryEn', 'challengeVi', 'challengeEn', 'conceptVi', 'conceptEn',
-          'coverImage', 'isSampleVisual', 'status', 'featured', 'orderIndex', 'updatedAt'
+          'coverImage', 'coverAltVi', 'coverAltEn', 'coverTitle', 'coverCaptionVi', 'coverCaptionEn',
+          'coverWidth', 'coverHeight', 'isSampleVisual', 'status', 'featured', 'orderIndex', 'updatedAt'
         ])
         && data.slug is string && data.slug.size() >= 1 && data.slug.size() <= 120 && data.slug.matches('^[a-z0-9\\-]+$')
         && data.titleVi is string && data.titleVi.size() >= 1 && data.titleVi.size() <= 160
@@ -92,6 +93,13 @@ service cloud.firestore {
         && (!('conceptVi' in data) || (data.conceptVi is string && data.conceptVi.size() <= 1200))
         && (!('conceptEn' in data) || (data.conceptEn is string && data.conceptEn.size() <= 1200))
         && (!('coverImage' in data) || (data.coverImage is string && data.coverImage.size() <= 500))
+        && (!('coverAltVi' in data) || (data.coverAltVi is string && data.coverAltVi.size() <= 200))
+        && (!('coverAltEn' in data) || (data.coverAltEn is string && data.coverAltEn.size() <= 200))
+        && (!('coverTitle' in data) || (data.coverTitle is string && data.coverTitle.size() <= 160))
+        && (!('coverCaptionVi' in data) || (data.coverCaptionVi is string && data.coverCaptionVi.size() <= 300))
+        && (!('coverCaptionEn' in data) || (data.coverCaptionEn is string && data.coverCaptionEn.size() <= 300))
+        && (!('coverWidth' in data) || (data.coverWidth is number && data.coverWidth >= 0 && data.coverWidth <= 12000))
+        && (!('coverHeight' in data) || (data.coverHeight is number && data.coverHeight >= 0 && data.coverHeight <= 12000))
         && (!('isSampleVisual' in data) || data.isSampleVisual is bool)
         && data.status in ['published', 'draft']
         && (!('featured' in data) || data.featured is bool)
@@ -228,6 +236,43 @@ service cloud.firestore {
         && data.email is string && data.email.size() >= 5 && data.email.size() <= 160
         && data.lang in ['vi', 'en']
         && data.createdAt == request.time;
+    }
+
+    function isValidClientLogo(data) {
+      return data.keys().hasAll(['name', 'monogram', 'active', 'updatedAt'])
+        && data.keys().hasOnly([
+          'name', 'monogram', 'sector', 'logoUrl', 'websiteUrl', 'altText', 'orderIndex', 'active', 'updatedAt'
+        ])
+        && data.name is string && data.name.size() >= 1 && data.name.size() <= 120
+        && data.monogram is string && data.monogram.size() >= 1 && data.monogram.size() <= 6
+        && (!('sector' in data) || (data.sector is string && data.sector.size() <= 80))
+        && (!('logoUrl' in data) || (data.logoUrl is string && data.logoUrl.size() <= 500))
+        && (!('websiteUrl' in data) || (data.websiteUrl is string && data.websiteUrl.size() <= 300))
+        && (!('altText' in data) || (data.altText is string && data.altText.size() <= 200))
+        && (!('orderIndex' in data) || (data.orderIndex is number && data.orderIndex >= 0 && data.orderIndex <= 999))
+        && data.active is bool
+        && data.updatedAt == request.time;
+    }
+
+    function isValidMediaAsset(data) {
+      return data.keys().hasAll(['slug', 'filename', 'url', 'altVi', 'category', 'updatedAt'])
+        && data.keys().hasOnly([
+          'slug', 'filename', 'url', 'altVi', 'altEn', 'title', 'caption',
+          'width', 'height', 'sizeKb', 'format', 'category', 'updatedAt'
+        ])
+        && data.slug is string && data.slug.size() >= 1 && data.slug.size() <= 120 && data.slug.matches('^[a-z0-9\\-]+$')
+        && data.filename is string && data.filename.size() >= 1 && data.filename.size() <= 160
+        && data.url is string && data.url.size() >= 1 && data.url.size() <= 500
+        && data.altVi is string && data.altVi.size() >= 1 && data.altVi.size() <= 200
+        && (!('altEn' in data) || (data.altEn is string && data.altEn.size() <= 200))
+        && (!('title' in data) || (data.title is string && data.title.size() <= 160))
+        && (!('caption' in data) || (data.caption is string && data.caption.size() <= 300))
+        && (!('width' in data) || (data.width is number && data.width >= 0 && data.width <= 12000))
+        && (!('height' in data) || (data.height is number && data.height >= 0 && data.height <= 12000))
+        && (!('sizeKb' in data) || (data.sizeKb is number && data.sizeKb >= 0 && data.sizeKb <= 20000))
+        && (!('format' in data) || (data.format is string && data.format.size() <= 32))
+        && data.category in ['portfolio', 'client-logo', 'journal', 'art-library']
+        && data.updatedAt == request.time;
     }
 
     // ---------------------------------------------------------
@@ -388,6 +433,22 @@ service cloud.firestore {
       allow get, list, delete: if isAdmin();
       allow create: if isValidId(subId) && isValidNewsletter(incoming());
       allow update: if false;
+    }
+
+    // Verified Client Logos (Public read, Admin-only writes)
+    match /clientLogos/{logoId} {
+      allow get: if isValidId(logoId);
+      allow list: if true;
+      allow create, update: if isValidId(logoId) && isAdmin() && isValidClientLogo(incoming());
+      allow delete: if isValidId(logoId) && isAdmin();
+    }
+
+    // SEO Media Asset Catalog (Public read for SEO metadata, Admin-only writes)
+    match /mediaLibrary/{mediaId} {
+      allow get: if isValidId(mediaId);
+      allow list: if true;
+      allow create, update: if isValidId(mediaId) && isAdmin() && isValidMediaAsset(incoming());
+      allow delete: if isValidId(mediaId) && isAdmin();
     }
   }
 }

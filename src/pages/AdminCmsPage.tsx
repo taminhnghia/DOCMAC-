@@ -15,10 +15,13 @@ import { useStudio } from '../context/StudioContext';
 import { db, handleFirestoreError, OperationType } from '../lib/firebase';
 import {
   INITIAL_ART_LIBRARY,
+  INITIAL_CLIENT_LOGOS,
   INITIAL_JOURNAL,
   INITIAL_PROJECTS,
+  MediaAssetItem,
   STUDIO_VISUALS,
 } from '../data/docmacData';
+import { SeoImageUploader } from '../components/SeoImageUploader';
 
 interface LeadRecord {
   id: string;
@@ -46,7 +49,7 @@ const PIPELINE_STAGES = [
   'lost',
 ] as const;
 
-type AdminTab = 'crm' | 'brand-cms' | 'portfolio' | 'editorial' | 'portal';
+type AdminTab = 'crm' | 'brand-cms' | 'portfolio' | 'editorial' | 'portal' | 'media-seo' | 'client-logos';
 
 export function AdminCmsPage() {
   const {
@@ -57,6 +60,7 @@ export function AdminCmsPage() {
     signInWithGoogle,
     siteSettings,
     projects,
+    clientLogos,
     refreshCmsData,
   } = useStudio();
 
@@ -76,6 +80,11 @@ export function AdminCmsPage() {
   const [newProjYear, setNewProjYear] = useState('2026');
   const [newProjSummaryVi, setNewProjSummaryVi] = useState('');
   const [newProjCover, setNewProjCover] = useState(STUDIO_VISUALS.packagingStudy);
+  const [newProjAltVi, setNewProjAltVi] = useState('');
+  const [newProjAltEn, setNewProjAltEn] = useState('');
+  const [newProjCoverTitle, setNewProjCoverTitle] = useState('');
+  const [newProjCoverWidth, setNewProjCoverWidth] = useState<number | undefined>(undefined);
+  const [newProjCoverHeight, setNewProjCoverHeight] = useState<number | undefined>(undefined);
 
   // Add Journal post state
   const [postSlug, setPostSlug] = useState('');
@@ -90,6 +99,16 @@ export function AdminCmsPage() {
   const [cpScope, setCpScope] = useState('Brand Identity & Packaging');
   const [cpPhase, setCpPhase] = useState('02. Research');
   const [cpProgress, setCpProgress] = useState(30);
+
+  // Media library state
+  const [mediaAssets, setMediaAssets] = useState<MediaAssetItem[]>([]);
+
+  // Client logo form state
+  const [logoName, setLogoName] = useState('');
+  const [logoMonogram, setLogoMonogram] = useState('');
+  const [logoSector, setLogoSector] = useState('Brand & Hospitality');
+  const [logoUrl, setLogoUrl] = useState('');
+  const [logoAlt, setLogoAlt] = useState('');
 
   useEffect(() => {
     setCmsForm(siteSettings);
@@ -134,9 +153,38 @@ export function AdminCmsPage() {
     return query(collection(db, 'leads'), limit(50));
   }
 
+  const loadMediaLibrary = async () => {
+    try {
+      const snap = await getDocs(query(collection(db, 'mediaLibrary'), limit(60)));
+      setMediaAssets(
+        snap.docs.map((d) => {
+          const data = d.data();
+          return {
+            id: d.id,
+            slug: String(data.slug || d.id),
+            filename: String(data.filename || d.id),
+            url: String(data.url || ''),
+            altVi: String(data.altVi || ''),
+            altEn: String(data.altEn || ''),
+            title: String(data.title || ''),
+            caption: data.caption ? String(data.caption) : undefined,
+            width: Number(data.width || 0),
+            height: Number(data.height || 0),
+            sizeKb: Number(data.sizeKb || 0),
+            format: String(data.format || 'webp'),
+            category: (data.category as MediaAssetItem['category']) || 'portfolio',
+          };
+        })
+      );
+    } catch {
+      // ignore if collection is empty
+    }
+  };
+
   useEffect(() => {
     if (authReady && isAdmin) {
       loadLeads();
+      loadMediaLibrary();
     }
   }, [authReady, isAdmin]);
 
@@ -302,6 +350,11 @@ export function AdminCmsPage() {
         conceptVi: newProjSummaryVi.trim().slice(0, 1200),
         conceptEn: newProjSummaryVi.trim().slice(0, 1200),
         coverImage: newProjCover.trim().slice(0, 500),
+        coverAltVi: (newProjAltVi || newProjTitleVi).trim().slice(0, 200),
+        coverAltEn: (newProjAltEn || newProjTitleEn).trim().slice(0, 200),
+        coverTitle: (newProjCoverTitle || newProjTitleVi).trim().slice(0, 160),
+        coverWidth: newProjCoverWidth,
+        coverHeight: newProjCoverHeight,
         isSampleVisual: false,
         status: 'published',
         featured: true,
@@ -312,10 +365,79 @@ export function AdminCmsPage() {
       setNewProjTitleVi('');
       setNewProjTitleEn('');
       setNewProjSummaryVi('');
+      setNewProjAltVi('');
+      setNewProjAltEn('');
+      setNewProjCoverTitle('');
+      setNewProjCoverWidth(undefined);
+      setNewProjCoverHeight(undefined);
       await refreshCmsData();
       notify(t('Đã xuất bản dự án mới lên Portfolio.', 'New project published to Portfolio.'));
     } catch (error) {
       handleFirestoreError(error, OperationType.CREATE, `projects/${cleanSlug}`);
+    }
+  };
+
+  const handleSeedClientLogos = async () => {
+    try {
+      for (const logo of INITIAL_CLIENT_LOGOS) {
+        await setDoc(doc(db, 'clientLogos', logo.id), {
+          name: logo.name,
+          monogram: logo.monogram,
+          sector: logo.sector,
+          altText: logo.altText,
+          orderIndex: logo.orderIndex,
+          active: logo.active,
+          updatedAt: serverTimestamp(),
+        });
+      }
+      await refreshCmsData();
+      notify(t('Đã đồng bộ danh sách logo khách hàng mẫu lên Firestore.', 'Seeded verified client logos to Firestore.'));
+    } catch (error) {
+      handleFirestoreError(error, OperationType.WRITE, 'clientLogos');
+    }
+  };
+
+  const handleAddClientLogo = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!logoName.trim()) return;
+    const id = logoName
+      .normalize('NFD')
+      .replace(/[\u0300-\u036f]/g, '')
+      .replace(/đ/g, 'd')
+      .toLowerCase()
+      .replace(/[^a-z0-9]+/g, '-')
+      .replace(/^-|-$/g, '')
+      .slice(0, 60) || `client-${Date.now()}`;
+    const mono = (logoMonogram.trim() || logoName.trim().slice(0, 2)).toUpperCase().slice(0, 6);
+    try {
+      await setDoc(doc(db, 'clientLogos', id), {
+        name: logoName.trim().slice(0, 120),
+        monogram: mono,
+        sector: logoSector.trim().slice(0, 80),
+        logoUrl: logoUrl.trim().slice(0, 500) || undefined,
+        altText: (logoAlt.trim() || `Logo ${logoName.trim()}`).slice(0, 200),
+        orderIndex: clientLogos.length + 1,
+        active: true,
+        updatedAt: serverTimestamp(),
+      });
+      setLogoName('');
+      setLogoMonogram('');
+      setLogoUrl('');
+      setLogoAlt('');
+      await refreshCmsData();
+      notify(t('Đã thêm logo khách hàng vào marquee trang chủ.', 'Added client logo to homepage marquee.'));
+    } catch (error) {
+      handleFirestoreError(error, OperationType.CREATE, `clientLogos/${id}`);
+    }
+  };
+
+  const handleDeleteClientLogo = async (id: string) => {
+    try {
+      await deleteDoc(doc(db, 'clientLogos', id));
+      await refreshCmsData();
+      notify(t('Đã xóa logo khách hàng.', 'Deleted client logo.'));
+    } catch (error) {
+      handleFirestoreError(error, OperationType.DELETE, `clientLogos/${id}`);
     }
   };
 
@@ -490,8 +612,10 @@ export function AdminCmsPage() {
             { id: 'crm', label: t(`01. CRM & Leads (${leads.length})`, `01. CRM & Leads (${leads.length})`) },
             { id: 'brand-cms', label: t('02. Thương hiệu & Trang chủ', '02. Brand & Homepage CMS') },
             { id: 'portfolio', label: t(`03. Portfolio (${projects.length})`, `03. Portfolio (${projects.length})`) },
-            { id: 'editorial', label: t('04. Tạp chí & Tư liệu', '04. Editorial & Journal') },
-            { id: 'portal', label: t('05. Client Portal', '05. Client Portal Admin') },
+            { id: 'editorial', label: t('04. Tạp chí', '04. Journal') },
+            { id: 'portal', label: t('05. Client Portal', '05. Portal') },
+            { id: 'media-seo', label: t(`06. Ảnh SEO (${mediaAssets.length})`, `06. SEO Media (${mediaAssets.length})`) },
+            { id: 'client-logos', label: t(`07. Logo Khách hàng (${clientLogos.length})`, `07. Client Logos (${clientLogos.length})`) },
           ] as Array<{ id: AdminTab; label: string }>
         ).map((item) => (
           <button
@@ -754,12 +878,39 @@ export function AdminCmsPage() {
                 className="border border-[#111111]/18 px-3.5 py-2.5 text-sm font-mono-tech"
               />
             </div>
+            <div className="border border-[#111111]/12 p-4 bg-[#F5F2EB]/40 space-y-3">
+              <p className="text-[11px] font-mono-tech uppercase tracking-[0.14em] text-[#A00000]">
+                {t('Kéo thả ảnh bìa chuẩn SEO', 'Drag-and-Drop SEO Cover')}
+              </p>
+              <SeoImageUploader
+                compact
+                defaultCategory="portfolio"
+                showGuide={false}
+                onAssetReady={(asset) => {
+                  setNewProjCover(asset.url);
+                  setNewProjAltVi(asset.altVi);
+                  setNewProjAltEn(asset.altEn);
+                  setNewProjCoverTitle(asset.title);
+                  setNewProjCoverWidth(asset.width);
+                  setNewProjCoverHeight(asset.height);
+                  loadMediaLibrary();
+                  notify(t('Đã áp dụng ảnh & thông tin SEO vào dự án.', 'Applied image & SEO metadata to project form.'));
+                }}
+              />
+            </div>
             <input
               type="text"
               value={newProjCover}
               onChange={(e) => setNewProjCover(e.target.value)}
               placeholder="Cover Image URL"
               className="w-full border border-[#111111]/18 px-3.5 py-2.5 text-xs font-mono-tech"
+            />
+            <input
+              type="text"
+              value={newProjAltVi}
+              onChange={(e) => setNewProjAltVi(e.target.value)}
+              placeholder={t('Alt Text SEO (Tiếng Việt)', 'SEO Alt Text (Vietnamese)')}
+              className="w-full border border-[#111111]/18 px-3.5 py-2 text-xs"
             />
             <textarea
               rows={3}
@@ -912,6 +1063,173 @@ export function AdminCmsPage() {
             {t('Cấp quyền Dự án', 'Create Portal Engagement')}
           </button>
         </form>
+      )}
+
+      {/* TAB 6: DRAG & DROP SEO MEDIA LIBRARY */}
+      {tab === 'media-seo' && (
+        <div className="space-y-8">
+          <SeoImageUploader
+            defaultCategory="portfolio"
+            onAssetReady={() => {
+              loadMediaLibrary();
+              notify(t('Đã lưu hình ảnh chuẩn SEO vào Media Library.', 'Saved SEO media asset to library.'));
+            }}
+          />
+
+          <div className="space-y-4">
+            <h3 className="font-editorial text-2xl text-[#111111]">
+              {t('Thư viện Metadata Ảnh Đã Lưu', 'Saved SEO Media Catalog')}
+            </h3>
+            {mediaAssets.length === 0 ? (
+              <p className="bg-white border border-[#111111]/12 p-8 text-sm text-[#444444]">
+                {t(
+                  'Chưa có hình ảnh nào được lưu trong Media Library. Hãy kéo thả ảnh ở khung trên để tối ưu WebP và lưu metadata SEO.',
+                  'No SEO media assets saved yet. Drop an image above to optimize and catalog it.'
+                )}
+              </p>
+            ) : (
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
+                {mediaAssets.map((item) => (
+                  <div key={item.id} className="bg-white border border-[#111111]/12 p-4 space-y-3">
+                    <div className="aspect-[16/10] bg-[#E7DFD2] overflow-hidden">
+                      <img
+                        src={item.url}
+                        alt={item.altVi}
+                        title={item.title}
+                        referrerPolicy="no-referrer"
+                        className="w-full h-full object-cover"
+                      />
+                    </div>
+                    <div className="space-y-1 text-xs">
+                      <p className="font-mono-tech text-[#111111] truncate">{item.filename}</p>
+                      <p className="text-[#444444] line-clamp-2">{item.altVi}</p>
+                      <p className="font-mono-tech text-[11px] text-[#596B60]">
+                        {item.width}×{item.height}px · {item.sizeKb}KB · {item.category}
+                      </p>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            )}
+          </div>
+        </div>
+      )}
+
+      {/* TAB 7: CLIENT LOGOS MARQUEE MANAGER */}
+      {tab === 'client-logos' && (
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+          <form onSubmit={handleAddClientLogo} className="lg:col-span-5 bg-white border border-[#111111]/12 p-7 space-y-4">
+            <div className="flex items-center justify-between gap-2">
+              <h2 className="font-editorial text-2xl text-[#111111]">
+                {t('Thêm Logo Khách hàng', 'Add Client Logo')}
+              </h2>
+              <button
+                type="button"
+                onClick={handleSeedClientLogos}
+                className="text-[11px] font-mono-tech uppercase text-[#A00000] hover:underline cursor-pointer"
+              >
+                {t('Đồng bộ mẫu', 'Seed defaults')}
+              </button>
+            </div>
+            <input
+              type="text"
+              required
+              value={logoName}
+              onChange={(e) => setLogoName(e.target.value)}
+              placeholder={t('Tên thương hiệu (VD: Trầu Việt)', 'Brand name (e.g. Trau Viet)')}
+              className="w-full border border-[#111111]/18 px-3.5 py-2.5 text-sm"
+            />
+            <div className="grid grid-cols-2 gap-3">
+              <input
+                type="text"
+                value={logoMonogram}
+                onChange={(e) => setLogoMonogram(e.target.value)}
+                placeholder="Monogram (TV)"
+                maxLength={6}
+                className="border border-[#111111]/18 px-3.5 py-2.5 text-sm font-mono-tech uppercase"
+              />
+              <input
+                type="text"
+                value={logoSector}
+                onChange={(e) => setLogoSector(e.target.value)}
+                placeholder={t('Ngành hàng', 'Sector')}
+                className="border border-[#111111]/18 px-3.5 py-2.5 text-sm"
+              />
+            </div>
+
+            <div className="border border-[#111111]/12 p-4 bg-[#F5F2EB]/40 space-y-2">
+              <p className="text-[11px] font-mono-tech uppercase text-[#A00000]">
+                {t('Kéo thả file logo (SVG / PNG / WebP)', 'Drop Logo (SVG / PNG / WebP)')}
+              </p>
+              <SeoImageUploader
+                compact
+                defaultCategory="client-logo"
+                showGuide={false}
+                onAssetReady={(asset) => {
+                  setLogoUrl(asset.url);
+                  setLogoAlt(asset.altVi);
+                  loadMediaLibrary();
+                }}
+              />
+            </div>
+
+            <input
+              type="text"
+              value={logoUrl}
+              onChange={(e) => setLogoUrl(e.target.value)}
+              placeholder={t('URL Logo (tùy chọn — bỏ trống sẽ hiện wordmark)', 'Logo URL (optional — wordmark fallback)')}
+              className="w-full border border-[#111111]/18 px-3.5 py-2 text-xs font-mono-tech"
+            />
+            <input
+              type="text"
+              value={logoAlt}
+              onChange={(e) => setLogoAlt(e.target.value)}
+              placeholder={t('Alt Text SEO cho logo', 'SEO alt text for logo')}
+              className="w-full border border-[#111111]/18 px-3.5 py-2 text-xs"
+            />
+            <button
+              type="submit"
+              className="w-full py-3 text-xs font-mono-tech uppercase text-white cursor-pointer"
+              style={{ backgroundColor: 'var(--docmac-crimson)' }}
+            >
+              {t('Lưu Logo vào Marquee', 'Save Logo to Marquee')}
+            </button>
+          </form>
+
+          <div className="lg:col-span-7 bg-white border border-[#111111]/12 divide-y divide-[#111111]/10">
+            {clientLogos.map((logo) => (
+              <div key={logo.id} className="p-4 flex items-center justify-between gap-4">
+                <div className="flex items-center gap-4 min-w-0">
+                  {logo.logoUrl ? (
+                    <img
+                      src={logo.logoUrl}
+                      alt={logo.altText}
+                      className="h-9 w-20 object-contain grayscale border border-[#111111]/10 p-1 bg-white"
+                    />
+                  ) : (
+                    <span className="w-10 h-10 border border-[#111111]/20 flex items-center justify-center font-mono-tech text-xs text-[#111111] shrink-0">
+                      {logo.monogram}
+                    </span>
+                  )}
+                  <div className="min-w-0">
+                    <p className="font-editorial text-lg text-[#111111] truncate">{logo.name}</p>
+                    <p className="text-xs font-mono-tech text-[#444444] truncate">
+                      {logo.sector} · {logo.logoUrl ? 'Image Logo' : 'Typographic Wordmark'}
+                    </p>
+                  </div>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => handleDeleteClientLogo(logo.id)}
+                  aria-label={`Delete ${logo.name}`}
+                  className="p-2 text-[#444444] hover:text-[#A00000] cursor-pointer"
+                >
+                  <Trash2 className="w-4 h-4" />
+                </button>
+              </div>
+            ))}
+          </div>
+        </div>
       )}
     </div>
   );

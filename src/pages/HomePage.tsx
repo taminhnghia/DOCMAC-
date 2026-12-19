@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
-import { ArrowRight, ArrowUpRight } from 'lucide-react';
+import { ArrowRight, ArrowUpRight, LayoutGrid, List } from 'lucide-react';
 import { useStudio } from '../context/StudioContext';
 import {
   SERVICES_DATA,
@@ -8,13 +8,17 @@ import {
   WORKING_PROCESS,
 } from '../data/docmacData';
 import { MediaFrame } from '../components/MediaFrame';
+import { ClientLogoMarquee } from '../components/ClientLogoMarquee';
 
 export function HomePage() {
   const { lang, t, siteSettings, projects, artLibrary, journalPosts } = useStudio();
   const [activeServiceIdx, setActiveServiceIdx] = useState(0);
   const [activeStepIdx, setActiveStepIdx] = useState(0);
+  const [showcaseMode, setShowcaseMode] = useState<'grid' | 'index'>('grid');
+  const [hoveredProjIdx, setHoveredProjIdx] = useState(0);
 
   const featuredProjects = projects.filter((p) => p.status === 'published').slice(0, 6);
+  const activePreviewProject = featuredProjects[hoveredProjIdx] || featuredProjects[0];
   const activeService = SERVICES_DATA[activeServiceIdx] || SERVICES_DATA[0];
   const activeStep = WORKING_PROCESS[activeStepIdx] || WORKING_PROCESS[0];
 
@@ -105,6 +109,63 @@ export function HomePage() {
         </div>
       </div>
 
+      {/* Client Logo Infinite Marquee (docmac.design / Moreau inspired) */}
+      <ClientLogoMarquee />
+
+      {/* Concise Studio Snapshot Strip (Thông tin doanh nghiệp ngắn gọn) */}
+      <section
+        aria-label={t('Thông tin doanh nghiệp', 'Company Snapshot')}
+        className="bg-[#F5F2EB] border-b border-[#111111]/12"
+      >
+        <div className="max-w-[1440px] mx-auto px-5 sm:px-8 lg:px-12 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 divide-y sm:divide-y-0 sm:divide-x divide-[#111111]/12">
+          <div className="py-6 lg:pr-6">
+            <p className="text-[10px] font-mono-tech uppercase tracking-[0.18em] text-[#A00000] mb-1">
+              {t('Pháp nhân', 'Legal Entity')}
+            </p>
+            <p className="text-sm font-medium text-[#111111] leading-snug">
+              {t('Công ty TNHH Thiết kế Độc Mác', 'DOCMAC Design Co., Ltd.')}
+            </p>
+          </div>
+          <div className="py-6 sm:px-6">
+            <p className="text-[10px] font-mono-tech uppercase tracking-[0.18em] text-[#444444]/80 mb-1">
+              {t('Thành lập', 'Established')}
+            </p>
+            <p className="text-sm font-medium text-[#111111] leading-snug font-mono-tech">
+              2017 · HCMC
+            </p>
+          </div>
+          <div className="py-6 sm:px-6">
+            <p className="text-[10px] font-mono-tech uppercase tracking-[0.18em] text-[#444444]/80 mb-1">
+              {t('Xưởng sáng tạo', 'Studio Address')}
+            </p>
+            <p className="text-sm text-[#111111] leading-snug">
+              {lang === 'vi'
+                ? '35 Lê Văn Huân, P. Tân Bình, TP. HCM'
+                : '35 Le Van Huan, Tan Binh, HCMC'}
+            </p>
+          </div>
+          <div className="py-6 sm:px-6">
+            <p className="text-[10px] font-mono-tech uppercase tracking-[0.18em] text-[#444444]/80 mb-1">
+              {t('Liên hệ nhanh', 'Direct Desk')}
+            </p>
+            <p className="text-sm text-[#111111] leading-snug font-mono-tech text-[13px]">
+              0908 942 208
+            </p>
+            <p className="text-xs text-[#444444] mt-0.5">{siteSettings.contactEmail}</p>
+          </div>
+          <div className="py-6 lg:pl-6 flex flex-col justify-between gap-2">
+            <div>
+              <p className="text-[10px] font-mono-tech uppercase tracking-[0.18em] text-[#444444]/80 mb-1">
+                {t('Lĩnh vực cốt lõi', 'Core Scope')}
+              </p>
+              <p className="text-xs text-[#111111] leading-relaxed">
+                Branding · Packaging · Illustration · Interior
+              </p>
+            </div>
+          </div>
+        </div>
+      </section>
+
       {/* SECTION 04: Studio Manifesto */}
       <section className="max-w-[1440px] mx-auto px-5 sm:px-8 lg:px-12 py-24 lg:py-32">
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-16 items-start">
@@ -178,10 +239,10 @@ export function HomePage() {
         </div>
       </section>
 
-      {/* SECTION 05: Featured Works (Asymmetric Editorial Gallery) */}
+      {/* SECTION 05: Featured Works (Taranto / Gega / Moreau Inspired Showcase) */}
       <section className="bg-white border-y border-[#111111]/10 py-24 lg:py-32">
         <div className="max-w-[1440px] mx-auto px-5 sm:px-8 lg:px-12">
-          <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 pb-12 border-b border-[#111111]/12">
+          <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 pb-10 border-b border-[#111111]/12">
             <div className="space-y-3">
               <p className="text-xs font-mono-tech uppercase tracking-[0.2em] text-[#A00000]">
                 {t('Tuyển chọn Tác phẩm', 'Selected Works')}
@@ -190,54 +251,165 @@ export function HomePage() {
                 {t('Dự án Tiêu biểu', 'Featured Case Studies')}
               </h2>
             </div>
-            <Link
-              to="/works"
-              className="inline-flex items-center gap-2 text-xs font-mono-tech uppercase tracking-[0.16em] text-[#111111] hover:text-[#A00000] transition-colors whitespace-nowrap"
-            >
-              {t('Xem toàn bộ danh mục dự án', 'View All Portfolio Works')}
-              <ArrowUpRight className="w-4 h-4" />
-            </Link>
+
+            <div className="flex flex-wrap items-center gap-4">
+              <div className="inline-flex border border-[#111111]/15 bg-[#F5F2EB]/60">
+                <button
+                  type="button"
+                  onClick={() => setShowcaseMode('grid')}
+                  className={`inline-flex items-center gap-1.5 px-3.5 py-2 text-[11px] font-mono-tech uppercase cursor-pointer transition-colors ${
+                    showcaseMode === 'grid'
+                      ? 'bg-[#111111] text-white'
+                      : 'text-[#444444] hover:text-[#111111]'
+                  }`}
+                >
+                  <LayoutGrid className="w-3.5 h-3.5" />
+                  {t('Triển lãm', 'Gallery')}
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setShowcaseMode('index')}
+                  className={`inline-flex items-center gap-1.5 px-3.5 py-2 text-[11px] font-mono-tech uppercase cursor-pointer transition-colors ${
+                    showcaseMode === 'index'
+                      ? 'bg-[#111111] text-white'
+                      : 'text-[#444444] hover:text-[#111111]'
+                  }`}
+                >
+                  <List className="w-3.5 h-3.5" />
+                  {t('Mục lục tương tác', 'Interactive Index')}
+                </button>
+              </div>
+
+              <Link
+                to="/works"
+                className="inline-flex items-center gap-2 text-xs font-mono-tech uppercase tracking-[0.16em] text-[#111111] hover:text-[#A00000] transition-colors whitespace-nowrap"
+              >
+                {t('Xem tất cả', 'View All')}
+                <ArrowUpRight className="w-4 h-4" />
+              </Link>
+            </div>
           </div>
 
-          <div className="mt-12 grid grid-cols-1 md:grid-cols-12 gap-y-14 md:gap-x-10">
-            {featuredProjects.map((project, index) => {
-              const isWide = index === 0 || index === 3;
-              return (
-                <article
-                  key={project.id}
-                  className={isWide ? 'md:col-span-7' : 'md:col-span-5'}
-                >
-                  <Link to={`/works/${project.slug}`} className="block group">
-                    <MediaFrame
-                      src={project.coverImage}
-                      alt={lang === 'vi' ? project.titleVi : project.titleEn}
-                      aspectClass={isWide ? 'aspect-[16/10]' : 'aspect-[4/3]'}
-                      sampleNotice={
-                        project.isSampleVisual
-                          ? t('Ảnh biên tập mẫu · Cập nhật ảnh gốc qua CMS', 'Editorial visual · Replaceable via CMS')
-                          : undefined
-                      }
-                    />
-                    <div className="mt-4 space-y-2">
-                      <div className="flex items-center gap-2 text-xs font-mono-tech text-[#444444]">
-                        <span>{project.category}</span>
-                        <span aria-hidden="true">·</span>
-                        <span>{project.year}</span>
-                        <span aria-hidden="true">·</span>
-                        <span>{project.style}</span>
+          {showcaseMode === 'grid' ? (
+            <div className="mt-12 grid grid-cols-1 md:grid-cols-12 gap-y-14 md:gap-x-10">
+              {featuredProjects.map((project, index) => {
+                const isWide = index === 0 || index === 3;
+                const altText =
+                  (lang === 'vi' ? project.coverAltVi : project.coverAltEn) ||
+                  (lang === 'vi' ? project.titleVi : project.titleEn);
+                return (
+                  <article
+                    key={project.id}
+                    className={isWide ? 'md:col-span-7' : 'md:col-span-5'}
+                  >
+                    <Link to={`/works/${project.slug}`} className="block group">
+                      <MediaFrame
+                        src={project.coverImage}
+                        alt={altText}
+                        title={project.coverTitle || altText}
+                        width={project.coverWidth}
+                        height={project.coverHeight}
+                        aspectClass={isWide ? 'aspect-[16/10]' : 'aspect-[4/3]'}
+                        overlayKicker={`${project.category} · ${project.year}`}
+                        overlayMeta={t('Xem Case Study chi tiết', 'Open Case Study')}
+                        showHoverArrow
+                        sampleNotice={
+                          project.isSampleVisual
+                            ? t('Ảnh biên tập mẫu · Thay trong CMS', 'Editorial visual · CMS replaceable')
+                            : undefined
+                        }
+                      />
+                      <div className="mt-4 space-y-2">
+                        <div className="flex flex-wrap items-center gap-2 text-xs font-mono-tech text-[#444444]">
+                          <span className="text-[#A00000]">0{index + 1}</span>
+                          <span aria-hidden="true">·</span>
+                          <span>{project.category}</span>
+                          <span aria-hidden="true">·</span>
+                          <span>{project.year}</span>
+                          <span aria-hidden="true">·</span>
+                          <span>{project.style}</span>
+                        </div>
+                        <h3 className="font-editorial text-2xl sm:text-[1.75rem] text-[#111111] group-hover:text-[#A00000] transition-colors leading-snug">
+                          {lang === 'vi' ? project.titleVi : project.titleEn}
+                        </h3>
+                        <p className="text-sm text-[#444444] leading-relaxed max-w-xl">
+                          {lang === 'vi' ? project.summaryVi : project.summaryEn}
+                        </p>
                       </div>
-                      <h3 className="font-editorial text-2xl sm:text-[1.75rem] text-[#111111] group-hover:text-[#A00000] transition-colors leading-snug">
-                        {lang === 'vi' ? project.titleVi : project.titleEn}
-                      </h3>
-                      <p className="text-sm text-[#444444] leading-relaxed max-w-xl">
-                        {lang === 'vi' ? project.summaryVi : project.summaryEn}
-                      </p>
-                    </div>
+                    </Link>
+                  </article>
+                );
+              })}
+            </div>
+          ) : (
+            <div className="mt-10 grid grid-cols-1 lg:grid-cols-12 gap-10 items-start">
+              <div className="lg:col-span-7 divide-y divide-[#111111]/12 border-b border-[#111111]/12">
+                {featuredProjects.map((project, idx) => {
+                  const isActive = idx === hoveredProjIdx;
+                  return (
+                    <Link
+                      key={project.id}
+                      to={`/works/${project.slug}`}
+                      onMouseEnter={() => setHoveredProjIdx(idx)}
+                      onFocus={() => setHoveredProjIdx(idx)}
+                      className="py-6 flex items-baseline justify-between gap-6 group transition-colors"
+                    >
+                      <div className="flex items-baseline gap-5 min-w-0">
+                        <span
+                          className={`text-xs font-mono-tech shrink-0 ${
+                            isActive ? 'text-[#A00000] font-semibold' : 'text-[#444444]'
+                          }`}
+                        >
+                          0{idx + 1}
+                        </span>
+                        <div className="min-w-0">
+                          <h3
+                            className={`font-editorial text-2xl sm:text-3xl leading-snug transition-colors ${
+                              isActive ? 'text-[#A00000]' : 'text-[#111111] group-hover:text-[#A00000]'
+                            }`}
+                          >
+                            {lang === 'vi' ? project.titleVi : project.titleEn}
+                          </h3>
+                          <p className="text-xs font-mono-tech text-[#444444] mt-1">
+                            {project.category} · {project.industry} · {project.year}
+                          </p>
+                        </div>
+                      </div>
+                      <ArrowUpRight
+                        className={`w-5 h-5 shrink-0 transition-transform duration-200 ${
+                          isActive ? 'translate-x-1 -translate-y-0.5 text-[#A00000]' : 'text-[#444444]/40'
+                        }`}
+                      />
+                    </Link>
+                  );
+                })}
+              </div>
+
+              {activePreviewProject && (
+                <div className="lg:col-span-5 lg:sticky lg:top-28 space-y-4">
+                  <Link to={`/works/${activePreviewProject.slug}`} className="block group">
+                    <MediaFrame
+                      src={activePreviewProject.coverImage}
+                      alt={
+                        (lang === 'vi' ? activePreviewProject.coverAltVi : activePreviewProject.coverAltEn) ||
+                        (lang === 'vi' ? activePreviewProject.titleVi : activePreviewProject.titleEn)
+                      }
+                      title={activePreviewProject.coverTitle}
+                      width={activePreviewProject.coverWidth}
+                      height={activePreviewProject.coverHeight}
+                      aspectClass="aspect-[4/3]"
+                      overlayKicker={activePreviewProject.style}
+                      overlayMeta={activePreviewProject.clientName}
+                      showHoverArrow
+                    />
                   </Link>
-                </article>
-              );
-            })}
-          </div>
+                  <p className="text-sm text-[#444444] leading-relaxed">
+                    {lang === 'vi' ? activePreviewProject.summaryVi : activePreviewProject.summaryEn}
+                  </p>
+                </div>
+              )}
+            </div>
+          )}
         </div>
       </section>
 

@@ -99,3 +99,25 @@
 .animate-docmac-marquee:hover {
   animation-play-state: paused;
 }
+
+/* Client Logo Infinite Dual-Track Marquee */
+@keyframes docmac-client-marquee {
+  0% { transform: translate3d(0, 0, 0); }
+  100% { transform: translate3d(-50%, 0, 0); }
+}
+
+.animate-client-marquee {
+  display: flex;
+  width: max-content;
+  will-change: transform;
+  animation: docmac-client-marquee 42s linear infinite;
+}
+
+.animate-client-marquee:hover {
+  animation-play-state: paused;
+}
+
+.marquee-mask-edges {
+  -webkit-mask-image: linear-gradient(to right, transparent 0%, black 8%, black 92%, transparent 100%);
+  mask-image: linear-gradient(to right, transparent 0%, black 8%, black 92%, transparent 100%);
+}
