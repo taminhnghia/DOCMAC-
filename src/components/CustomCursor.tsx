@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { motion, useMotionValue, useReducedMotion, useSpring } from 'motion/react';
 
-type CursorMode = 'default' | 'view' | 'zoom' | 'drag' | 'link';
+type CursorMode = 'default' | 'view' | 'zoom' | 'drag' | 'link' | 'hide';
 
 const LABELS: Record<CursorMode, { vi: string; en: string }> = {
   default: { vi: '', en: '' },
@@ -9,6 +9,7 @@ const LABELS: Record<CursorMode, { vi: string; en: string }> = {
   zoom: { vi: 'PHÓNG', en: 'ZOOM' },
   drag: { vi: 'KÉO', en: 'DRAG' },
   link: { vi: '', en: '' },
+  hide: { vi: '', en: '' },
 };
 
 export function CustomCursor({ lang = 'vi' }: { lang?: 'vi' | 'en' }) {
@@ -50,7 +51,7 @@ export function CustomCursor({ lang = 'vi' }: { lang?: 'vi' | 'en' }) {
       const cursorEl = target.closest('[data-cursor]') as HTMLElement | null;
       if (cursorEl) {
         const attr = cursorEl.getAttribute('data-cursor') as CursorMode;
-        if (attr === 'view' || attr === 'zoom' || attr === 'drag') {
+        if (attr === 'view' || attr === 'zoom' || attr === 'drag' || attr === 'hide') {
           setMode(attr);
           return;
         }
@@ -100,9 +101,9 @@ export function CustomCursor({ lang = 'vi' }: { lang?: 'vi' | 'en' }) {
           translateY: '-50%',
         }}
         animate={{
-          width: isLabel ? 0 : pressed ? 10 : 6,
-          height: isLabel ? 0 : pressed ? 10 : 6,
-          opacity: visible && !isLabel ? 1 : 0,
+          width: isLabel || mode === 'hide' ? 0 : pressed ? 10 : 6,
+          height: isLabel || mode === 'hide' ? 0 : pressed ? 10 : 6,
+          opacity: visible && !isLabel && mode !== 'hide' ? 1 : 0,
         }}
         transition={{ duration: 0.14 }}
       >
@@ -123,7 +124,7 @@ export function CustomCursor({ lang = 'vi' }: { lang?: 'vi' | 'en' }) {
           width: ringSize,
           height: ringSize,
           scale: pressed ? 0.9 : 1,
-          opacity: visible ? 1 : 0,
+          opacity: visible && mode !== 'hide' ? 1 : 0,
           backgroundColor: isLabel ? 'var(--docmac-crimson)' : 'rgba(17,17,17,0)',
           borderColor: isLabel
             ? 'rgba(160,0,0,0)'

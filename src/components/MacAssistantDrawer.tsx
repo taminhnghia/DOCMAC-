@@ -1,6 +1,6 @@
-import React, { useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { MessageSquare, Send, X } from 'lucide-react';
+import { ArrowUpRight, RotateCcw, Send, X } from 'lucide-react';
 import { useStudio } from '../context/StudioContext';
 
 interface ChatMessage {
@@ -14,37 +14,54 @@ export function MacAssistantDrawer() {
   const [input, setInput] = useState('');
   const [loading, setLoading] = useState(false);
   const [errorText, setErrorText] = useState('');
+  const endRef = useRef<HTMLDivElement>(null);
+
+  const initialGreeting =
+    lang === 'vi'
+      ? 'Xin chào, tôi là MÁC — trợ lý sáng tạo của Độc Mác Design. Tôi có thể tư vấn dịch vụ, quy trình 6 bước, bao bì di sản, phong cách Wabi-Sabi hoặc ước tính nhanh dự án cho bạn.'
+      : 'Welcome. I am MÁC — DOCMAC Creative Concierge. Ask about our services, 6-step process, heritage packaging, Wabi-Sabi direction, or quick project estimates.';
+
   const [messages, setMessages] = useState<ChatMessage[]>([
-    {
-      role: 'model',
-      text:
-        lang === 'vi'
-          ? 'Xin chào, tôi là MÁC — trợ lý sáng tạo của Độc Mác Design. Tôi có thể giới thiệu năng lực studio, giải thích quy trình thiết kế, gợi ý phong cách mỹ thuật Việt hoặc giúp bạn phác thảo Creative Brief.'
-          : 'Welcome. I am MÁC — DOCMAC Creative Assistant. I can guide you through our disciplines, six-step process, Vietnamese heritage library, or help outline your Creative Brief.',
-    },
+    { role: 'model', text: initialGreeting },
   ]);
+
+  useEffect(() => {
+    if (open) {
+      endRef.current?.scrollIntoView({ behavior: 'smooth' });
+    }
+  }, [messages, loading, open]);
+
+  const resetChat = () => {
+    setErrorText('');
+    setInput('');
+    setMessages([{ role: 'model', text: initialGreeting }]);
+  };
 
   const sendMessage = async (textToSend: string) => {
     const trimmed = textToSend.trim();
     if (!trimmed || loading) return;
 
     setErrorText('');
-    const nextHistory = [...messages, { role: 'user' as const, text: trimmed }];
-    setMessages(nextHistory);
+    const priorHistory = messages.slice(-6);
+    setMessages((prev) => [...prev, { role: 'user', text: trimmed }]);
     setInput('');
     setLoading(true);
 
     try {
       const cmsContext = `Published Projects: ${projects
+        .slice(0, 12)
         .map((p) => `${p.titleEn} (${p.category}, ${p.style})`)
-        .join('; ')}. Art Library Topics: ${artLibrary.map((a) => a.titleEn).join('; ')}.`;
+        .join('; ')}. Art Library Topics: ${artLibrary
+        .slice(0, 8)
+        .map((a) => a.titleEn)
+        .join('; ')}.`;
 
       const res = await fetch('/api/mac-assistant', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           message: trimmed,
-          history: messages.slice(-6),
+          history: priorHistory,
           lang,
           cmsContext,
         }),
@@ -55,7 +72,7 @@ export function MacAssistantDrawer() {
         setErrorText(
           data.message ||
             data.error ||
-            t('Trợ lý MÁC tạm thời chưa kết nối được với máy chủ Gemini API.', 'MÁC could not reach the Gemini API backend.')
+            t('MÁC tạm bận trong giây lát. Vui lòng thử lại.', 'MÁC is briefly busy. Please try again.')
         );
         return;
       }
@@ -63,7 +80,7 @@ export function MacAssistantDrawer() {
       setMessages((prev) => [...prev, { role: 'model', text: data.reply! }]);
     } catch {
       setErrorText(
-        t('Mất kết nối tới máy chủ trợ lý MÁC. Vui lòng thử lại.', 'Network error contacting MÁC server.')
+        t('Không thể kết nối tới máy chủ trợ lý MÁC. Vui lòng thử lại.', 'Network error contacting MÁC server.')
       );
     } finally {
       setLoading(false);
@@ -75,52 +92,100 @@ export function MacAssistantDrawer() {
     sendMessage(input);
   };
 
+  const quickPrompts = [
+    t('Báo giá bao bì & nhận diện', 'Packaging & branding cost'),
+    t('Tư vấn bao bì di sản', 'Heritage packaging advice'),
+    t('Quy trình 6 bước của Độc Mác?', '6-step design process?'),
+    t('Gợi ý phong cách Wabi-Sabi', 'Wabi-Sabi direction'),
+  ];
+
   return (
     <>
       {!open && (
         <button
           type="button"
+          data-cursor="hide"
           onClick={() => setOpen(true)}
           aria-label="Open MÁC Creative Assistant"
-          className="fixed bottom-6 right-6 z-40 inline-flex items-center gap-2.5 px-5 py-3.5 bg-[#111111] text-white border border-white/15 shadow-lg hover:bg-[#A00000] transition-colors cursor-pointer"
+          className="fixed bottom-[calc(4.5rem+env(safe-area-inset-bottom))] lg:bottom-6 right-4 lg:right-6 z-[45] group flex items-center gap-3 pl-2 pr-5 py-2 rounded-full bg-[#111111]/95 backdrop-blur-md text-white border border-white/15 shadow-[0_12px_32px_rgba(17,17,17,0.28)] hover:shadow-[0_14px_38px_rgba(160,0,0,0.3)] hover:border-[#B49B70]/60 hover:-translate-y-0.5 transition-all duration-300 cursor-pointer"
         >
-          <MessageSquare className="w-4 h-4" />
-          <span className="text-xs font-mono-tech uppercase tracking-[0.16em]">
-            {t('Hỏi MÁC', 'Ask MÁC')}
+          {/* Bespoke Seal Monogram Avatar */}
+          <span className="relative w-9 h-9 rounded-full bg-[#A00000] flex items-center justify-center shrink-0 border border-white/20 shadow-inner">
+            <span className="font-editorial text-lg leading-none text-white italic pr-0.5">M</span>
+            <span
+              aria-hidden="true"
+              className="absolute -bottom-0.5 -right-0.5 w-2.5 h-2.5 rounded-full bg-[#4ADE80] ring-2 ring-[#111111]"
+            />
+          </span>
+
+          {/* Crisp Editorial Typography */}
+          <span className="text-left leading-tight">
+            <span className="block text-xs font-medium tracking-[0.06em] text-white group-hover:text-[#E7DFD2] transition-colors">
+              {t('Hỏi MÁC', 'Ask MÁC')}
+            </span>
+            <span className="block text-[10px] font-mono-tech tracking-[0.12em] uppercase text-[#B49B70]">
+              {t('Tư vấn Studio', 'Concierge')}
+            </span>
           </span>
         </button>
       )}
 
       {open && (
         <aside
+          data-cursor="hide"
           aria-label="MÁC Creative Assistant"
-          className="fixed bottom-5 right-5 z-50 w-[calc(100vw-2.5rem)] max-w-md h-[540px] max-h-[82vh] bg-[#F5F2EB] border border-[#111111]/20 shadow-2xl flex flex-col"
+          className="fixed bottom-[calc(4.5rem+env(safe-area-inset-bottom))] lg:bottom-6 right-3 sm:right-5 lg:right-6 z-50 w-[calc(100vw-1.5rem)] max-w-[390px] h-[540px] max-h-[75vh] rounded-2xl overflow-hidden bg-[#F5F2EB] border border-[#111111]/15 shadow-[0_24px_64px_rgba(17,17,17,0.32)] flex flex-col"
         >
-          <div className="bg-[#111111] text-white px-5 py-4 flex items-center justify-between">
-            <div>
-              <p className="text-xs font-mono-tech uppercase tracking-[0.18em] text-[#E7DFD2]">
-                MÁC · Creative Assistant
-              </p>
-              <p className="text-[11px] text-white/60">DOCMAC Design Concierge</p>
+          {/* Luxury Obsidian Header */}
+          <div className="bg-[#111111] text-white px-4 py-3.5 flex items-center justify-between gap-3 border-b border-white/10">
+            <div className="flex items-center gap-3 min-w-0">
+              <span className="relative w-9 h-9 rounded-full bg-[#A00000] flex items-center justify-center shrink-0 border border-white/20">
+                <span className="font-editorial text-lg leading-none text-white italic pr-0.5">M</span>
+                <span
+                  aria-hidden="true"
+                  className="absolute -bottom-0.5 -right-0.5 w-2.5 h-2.5 rounded-full bg-[#4ADE80] ring-2 ring-[#111111]"
+                />
+              </span>
+              <div className="min-w-0">
+                <p className="text-xs font-medium tracking-[0.08em] uppercase text-white truncate">
+                  MÁC · {t('Trợ lý Độc Mác', 'DOCMAC Concierge')}
+                </p>
+                <p className="text-[10px] font-mono-tech text-[#B49B70] truncate">
+                  {t('Phản hồi tức thì · Song ngữ VI/EN', 'Instant guidance · Bilingual')}
+                </p>
+              </div>
             </div>
-            <button
-              type="button"
-              onClick={() => setOpen(false)}
-              aria-label="Close assistant"
-              className="p-1.5 text-white/75 hover:text-white cursor-pointer"
-            >
-              <X className="w-4 h-4" />
-            </button>
+
+            <div className="flex items-center gap-1 shrink-0">
+              <button
+                type="button"
+                onClick={resetChat}
+                title={t('Làm mới hội thoại', 'Reset conversation')}
+                aria-label="Reset conversation"
+                className="p-1.5 rounded-full text-white/65 hover:text-white hover:bg-white/10 transition-colors cursor-pointer"
+              >
+                <RotateCcw className="w-3.5 h-3.5" />
+              </button>
+              <button
+                type="button"
+                onClick={() => setOpen(false)}
+                aria-label="Close assistant"
+                className="p-1.5 rounded-full text-white/75 hover:text-white hover:bg-white/10 transition-colors cursor-pointer"
+              >
+                <X className="w-4 h-4" />
+              </button>
+            </div>
           </div>
 
-          <div className="flex-1 overflow-y-auto p-4 space-y-3">
+          {/* Conversation Stream */}
+          <div className="flex-1 overflow-y-auto p-4 space-y-3 no-scrollbar">
             {messages.map((msg, i) => (
               <div
                 key={i}
-                className={`p-3.5 text-sm leading-relaxed ${
+                className={`p-3.5 text-[13px] leading-[1.6] whitespace-pre-line ${
                   msg.role === 'user'
-                    ? 'ml-8 bg-[#111111] text-white'
-                    : 'mr-6 bg-white border border-[#111111]/12 text-[#111111]'
+                    ? 'ml-9 rounded-2xl rounded-br-sm bg-[#111111] text-white shadow-sm'
+                    : 'mr-5 rounded-2xl rounded-bl-sm bg-white border border-[#111111]/10 text-[#111111] shadow-sm'
                 }`}
               >
                 {msg.text}
@@ -128,59 +193,80 @@ export function MacAssistantDrawer() {
             ))}
 
             {loading && (
-              <div className="mr-6 p-3.5 bg-white border border-[#111111]/12 text-xs font-mono-tech text-[#444444]">
-                {t('MÁC đang tra cứu dữ liệu studio...', 'MÁC is consulting studio archives...')}
+              <div className="mr-12 px-4 py-3 rounded-2xl rounded-bl-sm bg-white border border-[#111111]/10 inline-flex items-center gap-1.5">
+                <span className="w-1.5 h-1.5 rounded-full bg-[#A00000] animate-bounce [animation-delay:-0.3s]" />
+                <span className="w-1.5 h-1.5 rounded-full bg-[#A00000] animate-bounce [animation-delay:-0.15s]" />
+                <span className="w-1.5 h-1.5 rounded-full bg-[#A00000] animate-bounce" />
+                <span className="ml-1.5 text-[11px] font-mono-tech text-[#444444]">
+                  {t('MÁC đang soạn...', 'Thinking...')}
+                </span>
               </div>
             )}
 
             {errorText && (
-              <div className="p-3 bg-[#A00000]/10 border border-[#A00000]/30 text-xs text-[#A00000]">
+              <div className="p-3 rounded-xl bg-[#A00000]/10 border border-[#A00000]/25 text-xs text-[#A00000]">
                 {errorText}
               </div>
             )}
+            <div ref={endRef} />
           </div>
 
-          {/* Quick prompts */}
-          <div className="px-4 py-2 border-t border-[#111111]/10 flex gap-2 overflow-x-auto bg-white/70">
-            {[
-              t('Tư vấn thiết kế bao bì di sản', 'Heritage packaging advice'),
-              t('Quy trình 6 bước của Độc Mác?', 'Explain the 6-step process'),
-              t('Gợi ý phong cách Wabi-Sabi', 'Suggest a Wabi-Sabi direction'),
-            ].map((q) => (
+          {/* Clean Wrapped Quick Prompts (Zero Ugly Scrollbar!) */}
+          <div className="px-3.5 py-2.5 border-t border-[#111111]/10 flex flex-wrap gap-1.5 bg-white/65">
+            {quickPrompts.map((q) => (
               <button
                 key={q}
                 type="button"
+                disabled={loading}
                 onClick={() => sendMessage(q)}
-                className="px-2.5 py-1.5 text-[11px] font-mono-tech bg-white border border-[#111111]/15 text-[#444444] hover:border-[#A00000] hover:text-[#111111] whitespace-nowrap cursor-pointer"
+                className="px-2.5 py-1 rounded-full text-[11px] bg-white border border-[#111111]/12 text-[#333333] hover:border-[#A00000] hover:text-[#A00000] transition-colors cursor-pointer disabled:opacity-50"
               >
                 {q}
               </button>
             ))}
           </div>
 
-          <form onSubmit={handleSubmit} className="p-3 bg-white border-t border-[#111111]/15 flex gap-2">
+          {/* Message Input */}
+          <form onSubmit={handleSubmit} className="p-3 bg-white border-t border-[#111111]/12 flex items-center gap-2">
             <input
               type="text"
               value={input}
               onChange={(e) => setInput(e.target.value)}
-              placeholder={t('Nhập câu hỏi cho MÁC...', 'Ask MÁC about services, art, or briefs...')}
-              className="flex-1 px-3 py-2 text-sm border border-[#111111]/18 focus:outline-none focus:border-[#A00000] min-w-0"
+              placeholder={t('Nhập câu hỏi cho MÁC...', 'Ask MÁC about services or briefs...')}
+              className="flex-1 px-3.5 py-2 rounded-full text-sm bg-[#F5F2EB]/70 border border-[#111111]/15 focus:outline-none focus:border-[#A00000] focus:bg-white min-w-0 transition-colors"
             />
             <button
               type="submit"
               disabled={loading || !input.trim()}
               aria-label="Send message"
-              className="px-3.5 py-2 text-white cursor-pointer disabled:opacity-40"
+              className="w-9 h-9 rounded-full flex items-center justify-center text-white cursor-pointer disabled:opacity-35 transition-opacity shrink-0"
               style={{ backgroundColor: 'var(--docmac-crimson)' }}
             >
-              <Send className="w-4 h-4" />
+              <Send className="w-3.5 h-3.5" />
             </button>
           </form>
 
-          <div className="px-4 py-2 bg-[#F5F2EB] border-t border-[#111111]/10 flex items-center justify-between text-[11px] font-mono-tech text-[#444444]">
-            <span>{t('Cần báo giá chi tiết?', 'Need a formal proposal?')}</span>
-            <Link to="/start-a-project" onClick={() => setOpen(false)} className="text-[#A00000] underline">
-              {t('Gửi Brief cho Studio', 'Start Project Brief')}
+          {/* Compact Action Footer Links */}
+          <div className="px-3.5 py-2 bg-[#111111] text-white/80 flex items-center justify-between gap-2 text-[10px] font-mono-tech uppercase tracking-[0.06em]">
+            <div className="flex items-center gap-3">
+              <Link to="/quote" onClick={() => setOpen(false)} className="hover:text-[#B49B70] transition-colors">
+                {t('Báo giá', 'Quote')}
+              </Link>
+              <span aria-hidden="true" className="text-white/25">·</span>
+              <Link to="/mockup-3d" onClick={() => setOpen(false)} className="hover:text-[#B49B70] transition-colors">
+                3D
+              </Link>
+              <span aria-hidden="true" className="text-white/25">·</span>
+              <Link to="/audit" onClick={() => setOpen(false)} className="hover:text-[#B49B70] transition-colors">
+                Audit 1-1
+              </Link>
+            </div>
+            <Link
+              to="/start-a-project"
+              onClick={() => setOpen(false)}
+              className="inline-flex items-center gap-0.5 text-[#E7DFD2] hover:text-white transition-colors"
+            >
+              {t('Gửi Brief', 'Brief')} <ArrowUpRight className="w-3 h-3" />
             </Link>
           </div>
         </aside>
