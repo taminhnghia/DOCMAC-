@@ -1,18 +1,36 @@
+import { lazy, Suspense } from 'react';
 import { BrowserRouter, Link, Route, Routes } from 'react-router-dom';
 import { StudioProvider, useStudio } from './context/StudioContext';
 import { ErrorBoundary } from './components/ErrorBoundary';
 import { Preloader } from './components/Preloader';
 import { Layout } from './components/Layout';
 import { HomePage } from './pages/HomePage';
-import { WorksPage } from './pages/WorksPage';
-import { CaseStudyPage } from './pages/CaseStudyPage';
-import { ProcessPage, ServicesPage, StudioPage } from './pages/StudioServicesProcessPages';
-import { ArtLibraryDetailPage, ArtLibraryPage } from './pages/ArtLibraryPage';
-import { ExhibitionPage, JournalDetailPage, JournalPage } from './pages/ExhibitionJournalPages';
-import { ExperiencePage } from './pages/ExperiencePage';
-import { ContactPage, StartProjectPage } from './pages/ContactProjectBuilderPages';
-import { ClientPortalPage } from './pages/ClientPortalPage';
-import { AdminCmsPage } from './pages/AdminCmsPage';
+
+const WorksPage = lazy(() => import('./pages/WorksPage').then((m) => ({ default: m.WorksPage })));
+const CaseStudyPage = lazy(() => import('./pages/CaseStudyPage').then((m) => ({ default: m.CaseStudyPage })));
+const StudioPage = lazy(() => import('./pages/StudioServicesProcessPages').then((m) => ({ default: m.StudioPage })));
+const ServicesPage = lazy(() => import('./pages/StudioServicesProcessPages').then((m) => ({ default: m.ServicesPage })));
+const ProcessPage = lazy(() => import('./pages/StudioServicesProcessPages').then((m) => ({ default: m.ProcessPage })));
+const ArtLibraryPage = lazy(() => import('./pages/ArtLibraryPage').then((m) => ({ default: m.ArtLibraryPage })));
+const ArtLibraryDetailPage = lazy(() => import('./pages/ArtLibraryPage').then((m) => ({ default: m.ArtLibraryDetailPage })));
+const ExhibitionPage = lazy(() => import('./pages/ExhibitionJournalPages').then((m) => ({ default: m.ExhibitionPage })));
+const JournalPage = lazy(() => import('./pages/ExhibitionJournalPages').then((m) => ({ default: m.JournalPage })));
+const JournalDetailPage = lazy(() => import('./pages/ExhibitionJournalPages').then((m) => ({ default: m.JournalDetailPage })));
+const ExperiencePage = lazy(() => import('./pages/ExperiencePage').then((m) => ({ default: m.ExperiencePage })));
+const ContactPage = lazy(() => import('./pages/ContactProjectBuilderPages').then((m) => ({ default: m.ContactPage })));
+const StartProjectPage = lazy(() => import('./pages/ContactProjectBuilderPages').then((m) => ({ default: m.StartProjectPage })));
+const ClientPortalPage = lazy(() => import('./pages/ClientPortalPage').then((m) => ({ default: m.ClientPortalPage })));
+const AdminCmsPage = lazy(() => import('./pages/AdminCmsPage').then((m) => ({ default: m.AdminCmsPage })));
+
+function RouteFallback() {
+  return (
+    <div className="min-h-[60vh] flex items-center justify-center bg-[#F5F2EB]">
+      <span className="text-xs font-mono-tech uppercase tracking-[0.2em] text-[#444444]">
+        Loading...
+      </span>
+    </div>
+  );
+}
 
 function NotFoundPage() {
   const { t } = useStudio();
@@ -39,41 +57,43 @@ export default function App() {
         <BrowserRouter>
           <Preloader />
           <Layout>
-            <Routes>
-              {/* Main Website */}
-              <Route path="/" element={<HomePage />} />
-              <Route path="/studio/*" element={<StudioPage />} />
-              <Route path="/services/*" element={<ServicesPage />} />
-              <Route path="/works" element={<WorksPage />} />
-              <Route path="/works/:slug" element={<CaseStudyPage />} />
-              <Route path="/collections" element={<WorksPage />} />
-              <Route path="/exhibition" element={<ExhibitionPage />} />
-              <Route path="/art-library" element={<ArtLibraryPage />} />
-              <Route path="/art-library/:slug" element={<ArtLibraryDetailPage />} />
-              <Route path="/journal" element={<JournalPage />} />
-              <Route path="/journal/:slug" element={<JournalDetailPage />} />
-              <Route path="/process" element={<ProcessPage />} />
-              <Route path="/clients" element={<StudioPage />} />
-              <Route path="/careers" element={<StudioPage />} />
-              <Route path="/faq" element={<ProcessPage />} />
-              <Route path="/contact" element={<ContactPage />} />
-              <Route path="/start-a-project" element={<StartProjectPage />} />
-              <Route path="/download" element={<ArtLibraryPage />} />
+            <Suspense fallback={<RouteFallback />}>
+              <Routes>
+                {/* Main Website */}
+                <Route path="/" element={<HomePage />} />
+                <Route path="/studio/*" element={<StudioPage />} />
+                <Route path="/services/*" element={<ServicesPage />} />
+                <Route path="/works" element={<WorksPage />} />
+                <Route path="/works/:slug" element={<CaseStudyPage />} />
+                <Route path="/collections" element={<WorksPage />} />
+                <Route path="/exhibition" element={<ExhibitionPage />} />
+                <Route path="/art-library" element={<ArtLibraryPage />} />
+                <Route path="/art-library/:slug" element={<ArtLibraryDetailPage />} />
+                <Route path="/journal" element={<JournalPage />} />
+                <Route path="/journal/:slug" element={<JournalDetailPage />} />
+                <Route path="/process" element={<ProcessPage />} />
+                <Route path="/clients" element={<StudioPage />} />
+                <Route path="/careers" element={<StudioPage />} />
+                <Route path="/faq" element={<ProcessPage />} />
+                <Route path="/contact" element={<ContactPage />} />
+                <Route path="/start-a-project" element={<StartProjectPage />} />
+                <Route path="/download" element={<ArtLibraryPage />} />
 
-              {/* Creative Experience Ecosystem */}
-              <Route path="/experience/*" element={<ExperiencePage />} />
+                {/* Creative Experience Ecosystem */}
+                <Route path="/experience/*" element={<ExperiencePage />} />
 
-              {/* Customer Platform */}
-              <Route path="/login" element={<ClientPortalPage />} />
-              <Route path="/register" element={<ClientPortalPage />} />
-              <Route path="/client-portal/*" element={<ClientPortalPage />} />
+                {/* Customer Platform */}
+                <Route path="/login" element={<ClientPortalPage />} />
+                <Route path="/register" element={<ClientPortalPage />} />
+                <Route path="/client-portal/*" element={<ClientPortalPage />} />
 
-              {/* Administration */}
-              <Route path="/admin/*" element={<AdminCmsPage />} />
+                {/* Administration */}
+                <Route path="/admin/*" element={<AdminCmsPage />} />
 
-              {/* Custom 404 */}
-              <Route path="*" element={<NotFoundPage />} />
-            </Routes>
+                {/* Custom 404 */}
+                <Route path="*" element={<NotFoundPage />} />
+              </Routes>
+            </Suspense>
           </Layout>
         </BrowserRouter>
       </StudioProvider>

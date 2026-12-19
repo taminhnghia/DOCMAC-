@@ -62,7 +62,7 @@ export function Layout({ children }: { children: React.ReactNode }) {
   };
 
   return (
-    <div className="min-h-screen flex flex-col bg-[#F5F2EB] text-[#111111]">
+    <div className="min-h-screen flex flex-col bg-[#F5F2EB] text-[#111111] overflow-x-clip">
       {/* Desktop Contextual Custom Cursor (Taranto / Gega / Moreau style) */}
       <CustomCursor lang={lang} />
 
@@ -84,7 +84,7 @@ export function Layout({ children }: { children: React.ReactNode }) {
             : 'bg-[#F5F2EB]/95 backdrop-blur-md text-[#111111] border-b border-[#111111]/12'
         }`}
       >
-        <div className="max-w-[1440px] mx-auto px-5 sm:px-8 lg:px-12 h-[66px] flex items-center justify-between gap-8">
+        <div className="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-10 h-[58px] sm:h-[64px] flex items-center justify-between gap-4 sm:gap-8">
           {/* Zone 1: Brand Logo & Wordmark */}
           <Link
             to="/"
@@ -240,7 +240,7 @@ export function Layout({ children }: { children: React.ReactNode }) {
       )}
 
       {/* Main Content with smooth editorial route transition */}
-      <main className={`flex-1 ${isHeroRoute ? '' : 'pt-[66px]'}`}>
+      <main className={`flex-1 ${isHeroRoute ? '' : 'pt-[58px] sm:pt-[64px]'}`}>
         {prefersReduced ? (
           children
         ) : (
@@ -260,8 +260,8 @@ export function Layout({ children }: { children: React.ReactNode }) {
 
       {/* Section 16: Compact Mega Footer */}
       <footer className="bg-[#111111] text-white border-t border-white/10">
-        <div className="max-w-[1440px] mx-auto px-5 sm:px-8 lg:px-12 pt-12 pb-8">
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-12 gap-10 pb-10 border-b border-white/12">
+        <div className="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-10 pt-9 pb-6">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-8 pb-8 border-b border-white/12">
             {/* Brand Statement */}
             <div className="lg:col-span-4 space-y-5">
               <Link to="/">

@@ -49,7 +49,9 @@ export const DOCMAC_REAL_PROJECTS: ProjectItem[] = [
     "isSampleVisual": false,
     "status": "published",
     "featured": true,
-    "orderIndex": 1
+    "orderIndex": 1,
+    "thumbImage": "https://cdn.myportfolio.com/d387cbf7-56f2-4c39-9a03-0987702e1ef4/125e355f-384f-4aeb-8db4-d954a5befc49_rwc_0x151x1448x816x640.jpg?h=87397ad2d90df8436dcccfe70129bf4f",
+    "coverSrcSet": "https://cdn.myportfolio.com/d387cbf7-56f2-4c39-9a03-0987702e1ef4/125e355f-384f-4aeb-8db4-d954a5befc49_rwc_0x151x1448x816x640.jpg?h=87397ad2d90df8436dcccfe70129bf4f 640w, https://cdn.myportfolio.com/d387cbf7-56f2-4c39-9a03-0987702e1ef4/125e355f-384f-4aeb-8db4-d954a5befc49_rwc_0x151x1448x816x1280.jpg?h=35fa5448b7e37f23ac46a4f98ce4e043 1280w, https://cdn.myportfolio.com/d387cbf7-56f2-4c39-9a03-0987702e1ef4/125e355f-384f-4aeb-8db4-d954a5befc49_rwc_0x151x1448x816x1448.jpg?h=dbd1b4f01cc9420d2d7cfb9d1b5bfa06 1920w"
   },
   {
     "id": "nong-farm-to-grill-brand-design",
@@ -91,7 +93,9 @@ export const DOCMAC_REAL_PROJECTS: ProjectItem[] = [
     "isSampleVisual": false,
     "status": "published",
     "featured": true,
-    "orderIndex": 2
+    "orderIndex": 2,
+    "thumbImage": "https://cdn.myportfolio.com/d387cbf7-56f2-4c39-9a03-0987702e1ef4/b89d6305-a899-4e49-820c-cb7e97d2452b_rwc_46x125x1449x816x640.jpg?h=72463b3086ff2de1fa912a465562f6cb",
+    "coverSrcSet": "https://cdn.myportfolio.com/d387cbf7-56f2-4c39-9a03-0987702e1ef4/b89d6305-a899-4e49-820c-cb7e97d2452b_rwc_46x125x1449x816x640.jpg?h=72463b3086ff2de1fa912a465562f6cb 640w, https://cdn.myportfolio.com/d387cbf7-56f2-4c39-9a03-0987702e1ef4/b89d6305-a899-4e49-820c-cb7e97d2452b_rwc_46x125x1449x816x1280.jpg?h=fcacb50bf50833b1a58d251179efc0a4 1280w, https://cdn.myportfolio.com/d387cbf7-56f2-4c39-9a03-0987702e1ef4/b89d6305-a899-4e49-820c-cb7e97d2452b_rwc_46x125x1449x816x1449.jpg?h=baac40ddb48d623737b6baacff2aa094 1920w"
   },
   {
     "id": "fenice-bar-interior-design-contruction",
@@ -133,7 +137,9 @@ export const DOCMAC_REAL_PROJECTS: ProjectItem[] = [
     "isSampleVisual": false,
     "status": "published",
     "featured": true,
-    "orderIndex": 3
+    "orderIndex": 3,
+    "thumbImage": "https://cdn.myportfolio.com/d387cbf7-56f2-4c39-9a03-0987702e1ef4/4f634490-062e-4fc2-a5e3-53e0aeb8864c_rwc_0x96x1920x1082x640.jpg?h=9deaa01da6368e27da7ea7900f9f7262",
+    "coverSrcSet": "https://cdn.myportfolio.com/d387cbf7-56f2-4c39-9a03-0987702e1ef4/4f634490-062e-4fc2-a5e3-53e0aeb8864c_rwc_0x96x1920x1082x640.jpg?h=9deaa01da6368e27da7ea7900f9f7262 640w, https://cdn.myportfolio.com/d387cbf7-56f2-4c39-9a03-0987702e1ef4/4f634490-062e-4fc2-a5e3-53e0aeb8864c_rwc_0x96x1920x1082x1280.jpg?h=5e94dc8330b75de8db4160fa3b244416 1280w, https://cdn.myportfolio.com/d387cbf7-56f2-4c39-9a03-0987702e1ef4/4f634490-062e-4fc2-a5e3-53e0aeb8864c_rwc_0x96x1920x1082x1920.jpg?h=bdbf64622ef789e64b6da43fda75f4e3 1920w"
   },
   {
     "id": "cashew-packaging-design-traditional-vietnam-art",
@@ -175,7 +181,9 @@ export const DOCMAC_REAL_PROJECTS: ProjectItem[] = [
     "isSampleVisual": false,
     "status": "published",
     "featured": true,
-    "orderIndex": 4
+    "orderIndex": 4,
+    "thumbImage": "https://cdn.myportfolio.com/d387cbf7-56f2-4c39-9a03-0987702e1ef4/ef4a3f81-8afc-4cf8-8527-dd0e377d600d_rwc_0x91x1824x1028x640.jpg?h=b45409886f356faf6e48125f7f1212f3",
+    "coverSrcSet": "https://cdn.myportfolio.com/d387cbf7-56f2-4c39-9a03-0987702e1ef4/ef4a3f81-8afc-4cf8-8527-dd0e377d600d_rwc_0x91x1824x1028x640.jpg?h=b45409886f356faf6e48125f7f1212f3 640w, https://cdn.myportfolio.com/d387cbf7-56f2-4c39-9a03-0987702e1ef4/ef4a3f81-8afc-4cf8-8527-dd0e377d600d_rwc_0x91x1824x1028x1280.jpg?h=0280ced15cc6ea2e519619edf78fdda8 1280w, https://cdn.myportfolio.com/d387cbf7-56f2-4c39-9a03-0987702e1ef4/ef4a3f81-8afc-4cf8-8527-dd0e377d600d_rwc_0x91x1824x1028x1824.jpg?h=9aeda7dc842437936570eda81c86c7e0 1920w"
   },
   {
     "id": "lagoon-bar-interior-design-contruction",
@@ -217,7 +225,9 @@ export const DOCMAC_REAL_PROJECTS: ProjectItem[] = [
     "isSampleVisual": false,
     "status": "published",
     "featured": true,
-    "orderIndex": 5
+    "orderIndex": 5,
+    "thumbImage": "https://cdn.myportfolio.com/d387cbf7-56f2-4c39-9a03-0987702e1ef4/0633049f-094b-49f9-9f7b-4472f58b8506_carw_16x9x640.jpg?h=a1ade49b6c86206a4305f9c8653159cb",
+    "coverSrcSet": "https://cdn.myportfolio.com/d387cbf7-56f2-4c39-9a03-0987702e1ef4/0633049f-094b-49f9-9f7b-4472f58b8506_carw_16x9x640.jpg?h=a1ade49b6c86206a4305f9c8653159cb 640w, https://cdn.myportfolio.com/d387cbf7-56f2-4c39-9a03-0987702e1ef4/0633049f-094b-49f9-9f7b-4472f58b8506_carw_16x9x1280.jpg?h=6c5777770c3308b327adef3bbde34fbe 1280w, https://cdn.myportfolio.com/d387cbf7-56f2-4c39-9a03-0987702e1ef4/0633049f-094b-49f9-9f7b-4472f58b8506_car_16x9.jpg?h=ecc388f4d3d43e6868648397775395b8 1920w"
   },
   {
     "id": "thiet-ke-nhan-dien-thuong-hieu-yen-sao-nguyet-kim",
@@ -259,7 +269,9 @@ export const DOCMAC_REAL_PROJECTS: ProjectItem[] = [
     "isSampleVisual": false,
     "status": "published",
     "featured": true,
-    "orderIndex": 6
+    "orderIndex": 6,
+    "thumbImage": "https://cdn.myportfolio.com/d387cbf7-56f2-4c39-9a03-0987702e1ef4/a086d729-f5d6-484f-a6c0-1d3067a82815_rwc_0x153x1536x865x640.jpg?h=04a878456ee426e61d8dedce330cdfbe",
+    "coverSrcSet": "https://cdn.myportfolio.com/d387cbf7-56f2-4c39-9a03-0987702e1ef4/a086d729-f5d6-484f-a6c0-1d3067a82815_rwc_0x153x1536x865x640.jpg?h=04a878456ee426e61d8dedce330cdfbe 640w, https://cdn.myportfolio.com/d387cbf7-56f2-4c39-9a03-0987702e1ef4/a086d729-f5d6-484f-a6c0-1d3067a82815_rwc_0x153x1536x865x1280.jpg?h=826a6e88d5448976ebd49f16f025ab28 1280w, https://cdn.myportfolio.com/d387cbf7-56f2-4c39-9a03-0987702e1ef4/a086d729-f5d6-484f-a6c0-1d3067a82815_rwc_0x153x1536x865x1536.jpg?h=b69fc51a7f56ba0c71a98eb4362f03eb 1920w"
   },
   {
     "id": "mid-autumn-corporate-gifts-hand-drawn-art",
@@ -301,7 +313,9 @@ export const DOCMAC_REAL_PROJECTS: ProjectItem[] = [
     "isSampleVisual": false,
     "status": "published",
     "featured": true,
-    "orderIndex": 7
+    "orderIndex": 7,
+    "thumbImage": "https://cdn.myportfolio.com/d387cbf7-56f2-4c39-9a03-0987702e1ef4/56a249bf-c8f1-4912-876e-a46f7111ed3e_rwc_0x87x3840x2164x640.jpg?h=c1cf4ad2a9ff2d7674e94069032767c4",
+    "coverSrcSet": "https://cdn.myportfolio.com/d387cbf7-56f2-4c39-9a03-0987702e1ef4/56a249bf-c8f1-4912-876e-a46f7111ed3e_rwc_0x87x3840x2164x640.jpg?h=c1cf4ad2a9ff2d7674e94069032767c4 640w, https://cdn.myportfolio.com/d387cbf7-56f2-4c39-9a03-0987702e1ef4/56a249bf-c8f1-4912-876e-a46f7111ed3e_rwc_0x87x3840x2164x1280.jpg?h=25842c6d5369157087ba4a4963732b38 1280w, https://cdn.myportfolio.com/d387cbf7-56f2-4c39-9a03-0987702e1ef4/56a249bf-c8f1-4912-876e-a46f7111ed3e_rwc_0x87x3840x2164x3840.jpg?h=dd270621bfed817bc4ea6981c85c530b 1920w"
   },
   {
     "id": "thuong-uyen-wine-traditional-art-vietnam",
@@ -343,7 +357,9 @@ export const DOCMAC_REAL_PROJECTS: ProjectItem[] = [
     "isSampleVisual": false,
     "status": "published",
     "featured": true,
-    "orderIndex": 8
+    "orderIndex": 8,
+    "thumbImage": "https://cdn.myportfolio.com/d387cbf7-56f2-4c39-9a03-0987702e1ef4/1c30e0f2-c16f-4120-a7b9-08c2f3d97d04_rwc_0x226x3840x2164x640.jpg?h=98640fef883ef2920b1a30f7fa52015c",
+    "coverSrcSet": "https://cdn.myportfolio.com/d387cbf7-56f2-4c39-9a03-0987702e1ef4/1c30e0f2-c16f-4120-a7b9-08c2f3d97d04_rwc_0x226x3840x2164x640.jpg?h=98640fef883ef2920b1a30f7fa52015c 640w, https://cdn.myportfolio.com/d387cbf7-56f2-4c39-9a03-0987702e1ef4/1c30e0f2-c16f-4120-a7b9-08c2f3d97d04_rwc_0x226x3840x2164x1280.jpg?h=fc115c5a7fd9b872d86d54239399ba04 1280w, https://cdn.myportfolio.com/d387cbf7-56f2-4c39-9a03-0987702e1ef4/1c30e0f2-c16f-4120-a7b9-08c2f3d97d04_rwc_0x226x3840x2164x3840.jpg?h=e36c3f72f818f4e32cca10eaa6e78488 1920w"
   },
   {
     "id": "docmac-traditional-art-in-vietnam",
@@ -385,7 +401,9 @@ export const DOCMAC_REAL_PROJECTS: ProjectItem[] = [
     "isSampleVisual": false,
     "status": "published",
     "featured": false,
-    "orderIndex": 9
+    "orderIndex": 9,
+    "thumbImage": "https://cdn.myportfolio.com/d387cbf7-56f2-4c39-9a03-0987702e1ef4/4137e160-adeb-465e-894e-61cac6a761b0_rwc_133x234x1721x970x640.jpg?h=90e9fade1b8c40e45dbd7489c286d87c",
+    "coverSrcSet": "https://cdn.myportfolio.com/d387cbf7-56f2-4c39-9a03-0987702e1ef4/4137e160-adeb-465e-894e-61cac6a761b0_rwc_133x234x1721x970x640.jpg?h=90e9fade1b8c40e45dbd7489c286d87c 640w, https://cdn.myportfolio.com/d387cbf7-56f2-4c39-9a03-0987702e1ef4/4137e160-adeb-465e-894e-61cac6a761b0_rwc_133x234x1721x970x1280.jpg?h=72aff8319790fd99bec1cbd3a9232517 1280w, https://cdn.myportfolio.com/d387cbf7-56f2-4c39-9a03-0987702e1ef4/4137e160-adeb-465e-894e-61cac6a761b0_rwc_133x234x1721x970x1721.jpg?h=a6c7761c69ad9c62a6e5f5c333e468d1 1920w"
   },
   {
     "id": "mochi-restaurant-brand-identity-design",
@@ -427,7 +445,9 @@ export const DOCMAC_REAL_PROJECTS: ProjectItem[] = [
     "isSampleVisual": false,
     "status": "published",
     "featured": false,
-    "orderIndex": 10
+    "orderIndex": 10,
+    "thumbImage": "https://cdn.myportfolio.com/d387cbf7-56f2-4c39-9a03-0987702e1ef4/3e8aceda-4689-46f6-8643-947fa7e99d28_rwc_59x0x999x563x640.jpg?h=8e506355ee81e898fefd0fc7e7765dfd",
+    "coverSrcSet": "https://cdn.myportfolio.com/d387cbf7-56f2-4c39-9a03-0987702e1ef4/3e8aceda-4689-46f6-8643-947fa7e99d28_rwc_59x0x999x563x640.jpg?h=8e506355ee81e898fefd0fc7e7765dfd 640w, https://cdn.myportfolio.com/d387cbf7-56f2-4c39-9a03-0987702e1ef4/3e8aceda-4689-46f6-8643-947fa7e99d28_rwc_59x0x999x563x999.jpg?h=07441c8da293be4c2b2237a97371694e 1280w, https://cdn.myportfolio.com/d387cbf7-56f2-4c39-9a03-0987702e1ef4/3e8aceda-4689-46f6-8643-947fa7e99d28_rwc_59x0x999x563x999.jpg?h=07441c8da293be4c2b2237a97371694e 1920w"
   },
   {
     "id": "miami-caffe-brand-interior-design",
@@ -469,7 +489,9 @@ export const DOCMAC_REAL_PROJECTS: ProjectItem[] = [
     "isSampleVisual": false,
     "status": "published",
     "featured": false,
-    "orderIndex": 11
+    "orderIndex": 11,
+    "thumbImage": "https://cdn.myportfolio.com/d387cbf7-56f2-4c39-9a03-0987702e1ef4/cfab59be-c549-49ad-bda0-26e5a806a547_rwc_0x900x1152x649x640.jpg?h=637af16a2e9223e4364edbe1b99acc20",
+    "coverSrcSet": "https://cdn.myportfolio.com/d387cbf7-56f2-4c39-9a03-0987702e1ef4/cfab59be-c549-49ad-bda0-26e5a806a547_rwc_0x900x1152x649x640.jpg?h=637af16a2e9223e4364edbe1b99acc20 640w, https://cdn.myportfolio.com/d387cbf7-56f2-4c39-9a03-0987702e1ef4/cfab59be-c549-49ad-bda0-26e5a806a547_rwc_0x900x1152x649x1152.jpg?h=dc3bff258ac4b3cf66dd20e73981eda8 1280w, https://cdn.myportfolio.com/d387cbf7-56f2-4c39-9a03-0987702e1ef4/cfab59be-c549-49ad-bda0-26e5a806a547_rwc_0x900x1152x649x1152.jpg?h=dc3bff258ac4b3cf66dd20e73981eda8 1920w"
   },
   {
     "id": "maya-maison-dart-brand-design",
@@ -511,7 +533,9 @@ export const DOCMAC_REAL_PROJECTS: ProjectItem[] = [
     "isSampleVisual": false,
     "status": "published",
     "featured": false,
-    "orderIndex": 12
+    "orderIndex": 12,
+    "thumbImage": "https://cdn.myportfolio.com/d387cbf7-56f2-4c39-9a03-0987702e1ef4/acf18e53-c782-4ada-9351-8e9ad305e403_rwc_0x48x1514x853x640.jpg?h=e70d00d3a46118aa054419110407b463",
+    "coverSrcSet": "https://cdn.myportfolio.com/d387cbf7-56f2-4c39-9a03-0987702e1ef4/acf18e53-c782-4ada-9351-8e9ad305e403_rwc_0x48x1514x853x640.jpg?h=e70d00d3a46118aa054419110407b463 640w, https://cdn.myportfolio.com/d387cbf7-56f2-4c39-9a03-0987702e1ef4/acf18e53-c782-4ada-9351-8e9ad305e403_rwc_0x48x1514x853x1280.jpg?h=e4bc0cdad897d9d89c6369ee61d9f272 1280w, https://cdn.myportfolio.com/d387cbf7-56f2-4c39-9a03-0987702e1ef4/acf18e53-c782-4ada-9351-8e9ad305e403_rwc_0x48x1514x853x1514.jpg?h=e74a6ec4ae45f5e54c403f145eb7e783 1920w"
   },
   {
     "id": "xom-cai-coffee-interior-industrial-design",
@@ -553,7 +577,9 @@ export const DOCMAC_REAL_PROJECTS: ProjectItem[] = [
     "isSampleVisual": false,
     "status": "published",
     "featured": false,
-    "orderIndex": 13
+    "orderIndex": 13,
+    "thumbImage": "https://cdn.myportfolio.com/d387cbf7-56f2-4c39-9a03-0987702e1ef4/f0c9f7fa-2d55-4285-ad29-c8d7b995b814_rwc_0x96x1920x1082x640.jpg?h=57ecf0cc3d0d78c5123dd95ccce8bc74",
+    "coverSrcSet": "https://cdn.myportfolio.com/d387cbf7-56f2-4c39-9a03-0987702e1ef4/f0c9f7fa-2d55-4285-ad29-c8d7b995b814_rwc_0x96x1920x1082x640.jpg?h=57ecf0cc3d0d78c5123dd95ccce8bc74 640w, https://cdn.myportfolio.com/d387cbf7-56f2-4c39-9a03-0987702e1ef4/f0c9f7fa-2d55-4285-ad29-c8d7b995b814_rwc_0x96x1920x1082x1280.jpg?h=9e424e91f8bbc85590c404a45afbe066 1280w, https://cdn.myportfolio.com/d387cbf7-56f2-4c39-9a03-0987702e1ef4/f0c9f7fa-2d55-4285-ad29-c8d7b995b814_rwc_0x96x1920x1082x1920.jpg?h=f9a006550feab73d7c743000961aac38 1920w"
   },
   {
     "id": "mikenco-office-interior-popart-design",
@@ -595,7 +621,9 @@ export const DOCMAC_REAL_PROJECTS: ProjectItem[] = [
     "isSampleVisual": false,
     "status": "published",
     "featured": false,
-    "orderIndex": 14
+    "orderIndex": 14,
+    "thumbImage": "https://cdn.myportfolio.com/d387cbf7-56f2-4c39-9a03-0987702e1ef4/736e8d57-0f9f-490c-8f9b-d617766d705d_carw_16x9x640.jpg?h=5fa15dc688c0d8a6a7d25304ab350ab3",
+    "coverSrcSet": "https://cdn.myportfolio.com/d387cbf7-56f2-4c39-9a03-0987702e1ef4/736e8d57-0f9f-490c-8f9b-d617766d705d_carw_16x9x640.jpg?h=5fa15dc688c0d8a6a7d25304ab350ab3 640w, https://cdn.myportfolio.com/d387cbf7-56f2-4c39-9a03-0987702e1ef4/736e8d57-0f9f-490c-8f9b-d617766d705d_carw_16x9x1280.jpg?h=67c496fae5d519186ce58a1fa0d9bf68 1280w, https://cdn.myportfolio.com/d387cbf7-56f2-4c39-9a03-0987702e1ef4/736e8d57-0f9f-490c-8f9b-d617766d705d_car_16x9.jpg?h=b824abdabc76e87d93bdf1a5914fdfa3 1920w"
   },
   {
     "id": "pavet-local-fashion-brand-design",
@@ -637,7 +665,9 @@ export const DOCMAC_REAL_PROJECTS: ProjectItem[] = [
     "isSampleVisual": false,
     "status": "published",
     "featured": false,
-    "orderIndex": 15
+    "orderIndex": 15,
+    "thumbImage": "https://cdn.myportfolio.com/d387cbf7-56f2-4c39-9a03-0987702e1ef4/50208d58-5beb-4ffa-ac81-88ad70ad16f7_carw_16x9x640.jpg?h=c217bf194c26cbc0727956c04e9b1bac",
+    "coverSrcSet": "https://cdn.myportfolio.com/d387cbf7-56f2-4c39-9a03-0987702e1ef4/50208d58-5beb-4ffa-ac81-88ad70ad16f7_carw_16x9x640.jpg?h=c217bf194c26cbc0727956c04e9b1bac 640w, https://cdn.myportfolio.com/d387cbf7-56f2-4c39-9a03-0987702e1ef4/50208d58-5beb-4ffa-ac81-88ad70ad16f7_carw_16x9x1280.jpg?h=adaa40703bddb72ce94f75ee9ae6b358 1280w, https://cdn.myportfolio.com/d387cbf7-56f2-4c39-9a03-0987702e1ef4/50208d58-5beb-4ffa-ac81-88ad70ad16f7_car_16x9.jpg?h=71bec13d62fb877ba1f827b63b4c46f0 1920w"
   },
   {
     "id": "hoa-long-jsc-interior-wabi-sabi-design",
@@ -678,7 +708,9 @@ export const DOCMAC_REAL_PROJECTS: ProjectItem[] = [
     "isSampleVisual": false,
     "status": "published",
     "featured": false,
-    "orderIndex": 16
+    "orderIndex": 16,
+    "thumbImage": "https://cdn.myportfolio.com/d387cbf7-56f2-4c39-9a03-0987702e1ef4/75c90c1c-60d8-4f47-9946-0fdb1fc94a9c_rwc_226x119x1464x825x640.jpg?h=b8b44c66cc509b4682eb4bef6c0ddcad",
+    "coverSrcSet": "https://cdn.myportfolio.com/d387cbf7-56f2-4c39-9a03-0987702e1ef4/75c90c1c-60d8-4f47-9946-0fdb1fc94a9c_rwc_226x119x1464x825x640.jpg?h=b8b44c66cc509b4682eb4bef6c0ddcad 640w, https://cdn.myportfolio.com/d387cbf7-56f2-4c39-9a03-0987702e1ef4/75c90c1c-60d8-4f47-9946-0fdb1fc94a9c_rwc_226x119x1464x825x1280.jpg?h=6c1fe2be6723c8647a2a8c49e6ceb147 1280w, https://cdn.myportfolio.com/d387cbf7-56f2-4c39-9a03-0987702e1ef4/75c90c1c-60d8-4f47-9946-0fdb1fc94a9c_rwc_226x119x1464x825x1464.jpg?h=a6e68cb8573d2d762bfaa9db9c1de63c 1920w"
   },
   {
     "id": "xuyen-tieu-hongkong-brand-design",
@@ -720,7 +752,9 @@ export const DOCMAC_REAL_PROJECTS: ProjectItem[] = [
     "isSampleVisual": false,
     "status": "published",
     "featured": false,
-    "orderIndex": 17
+    "orderIndex": 17,
+    "thumbImage": "https://cdn.myportfolio.com/d387cbf7-56f2-4c39-9a03-0987702e1ef4/73c400d7-a448-4967-bbc2-e041110805e8_carw_16x9x640.jpg?h=c59029ab34abb9eb43cf1754c6018862",
+    "coverSrcSet": "https://cdn.myportfolio.com/d387cbf7-56f2-4c39-9a03-0987702e1ef4/73c400d7-a448-4967-bbc2-e041110805e8_carw_16x9x640.jpg?h=c59029ab34abb9eb43cf1754c6018862 640w, https://cdn.myportfolio.com/d387cbf7-56f2-4c39-9a03-0987702e1ef4/73c400d7-a448-4967-bbc2-e041110805e8_carw_16x9x1280.jpg?h=86bc4fa77946b39cf4e8a9e99df2be94 1280w, https://cdn.myportfolio.com/d387cbf7-56f2-4c39-9a03-0987702e1ef4/73c400d7-a448-4967-bbc2-e041110805e8_car_16x9.jpg?h=e2a7ad4dfde25faee43e7b2152c17799 1920w"
   },
   {
     "id": "dai-bi-pagoda-brand-interior-design",
@@ -762,7 +796,9 @@ export const DOCMAC_REAL_PROJECTS: ProjectItem[] = [
     "isSampleVisual": false,
     "status": "published",
     "featured": false,
-    "orderIndex": 18
+    "orderIndex": 18,
+    "thumbImage": "https://cdn.myportfolio.com/d387cbf7-56f2-4c39-9a03-0987702e1ef4/51ae2bba-ffdf-4227-8a1c-8b7c73911271_rwc_71x272x1302x734x640.jpg?h=c3143122db67aa289c71ec3d74a70f9b",
+    "coverSrcSet": "https://cdn.myportfolio.com/d387cbf7-56f2-4c39-9a03-0987702e1ef4/51ae2bba-ffdf-4227-8a1c-8b7c73911271_rwc_71x272x1302x734x640.jpg?h=c3143122db67aa289c71ec3d74a70f9b 640w, https://cdn.myportfolio.com/d387cbf7-56f2-4c39-9a03-0987702e1ef4/51ae2bba-ffdf-4227-8a1c-8b7c73911271_rwc_71x272x1302x734x1280.jpg?h=2455548a534490b860691a4118fb2836 1280w, https://cdn.myportfolio.com/d387cbf7-56f2-4c39-9a03-0987702e1ef4/51ae2bba-ffdf-4227-8a1c-8b7c73911271_rwc_71x272x1302x734x1302.jpg?h=08a4cad12ed3b9697584510ac1d550c7 1920w"
   },
   {
     "id": "inspired-dallas-coffee-interior-design",
@@ -804,7 +840,9 @@ export const DOCMAC_REAL_PROJECTS: ProjectItem[] = [
     "isSampleVisual": false,
     "status": "published",
     "featured": false,
-    "orderIndex": 19
+    "orderIndex": 19,
+    "thumbImage": "https://cdn.myportfolio.com/d387cbf7-56f2-4c39-9a03-0987702e1ef4/df45e512-0901-4c16-94ae-37ca2ebe1e23_carw_16x9x640.jpg?h=18ab33cbd7b2950e170080c0425ad512",
+    "coverSrcSet": "https://cdn.myportfolio.com/d387cbf7-56f2-4c39-9a03-0987702e1ef4/df45e512-0901-4c16-94ae-37ca2ebe1e23_carw_16x9x640.jpg?h=18ab33cbd7b2950e170080c0425ad512 640w, https://cdn.myportfolio.com/d387cbf7-56f2-4c39-9a03-0987702e1ef4/df45e512-0901-4c16-94ae-37ca2ebe1e23_carw_16x9x1280.jpg?h=6298836cf69999193ab0e548d474ff9b 1280w, https://cdn.myportfolio.com/d387cbf7-56f2-4c39-9a03-0987702e1ef4/df45e512-0901-4c16-94ae-37ca2ebe1e23_car_16x9.jpg?h=1800ad3e406736b969abfff1d4b03679 1920w"
   },
   {
     "id": "zone-your-mind-brand-design",
@@ -845,7 +883,9 @@ export const DOCMAC_REAL_PROJECTS: ProjectItem[] = [
     "isSampleVisual": false,
     "status": "published",
     "featured": false,
-    "orderIndex": 20
+    "orderIndex": 20,
+    "thumbImage": "https://cdn.myportfolio.com/d387cbf7-56f2-4c39-9a03-0987702e1ef4/9295cf70-2073-4473-808e-aecfac7fa758_rwc_363x28x1038x585x640.jpg?h=1745925206620c3f8aff9fce8b468bd6",
+    "coverSrcSet": "https://cdn.myportfolio.com/d387cbf7-56f2-4c39-9a03-0987702e1ef4/9295cf70-2073-4473-808e-aecfac7fa758_rwc_363x28x1038x585x640.jpg?h=1745925206620c3f8aff9fce8b468bd6 640w, https://cdn.myportfolio.com/d387cbf7-56f2-4c39-9a03-0987702e1ef4/9295cf70-2073-4473-808e-aecfac7fa758_rwc_363x28x1038x585x1280.jpg?h=1cf15cc4c3e66bb9334a264d589b7b0a 1280w, https://cdn.myportfolio.com/d387cbf7-56f2-4c39-9a03-0987702e1ef4/9295cf70-2073-4473-808e-aecfac7fa758_rwc_363x28x1038x585x1038.jpg?h=0751bca03e4b70ce0f7780382f3a3958 1920w"
   },
   {
     "id": "hihi-village-brand-interior-design",
@@ -887,7 +927,9 @@ export const DOCMAC_REAL_PROJECTS: ProjectItem[] = [
     "isSampleVisual": false,
     "status": "published",
     "featured": false,
-    "orderIndex": 21
+    "orderIndex": 21,
+    "thumbImage": "https://cdn.myportfolio.com/d387cbf7-56f2-4c39-9a03-0987702e1ef4/7e6e2e6e-5c17-428c-a8c2-c1118987e2f1_rwc_0x85x1448x816x640.jpg?h=f88070dbbc0d1f473074f7242065d607",
+    "coverSrcSet": "https://cdn.myportfolio.com/d387cbf7-56f2-4c39-9a03-0987702e1ef4/7e6e2e6e-5c17-428c-a8c2-c1118987e2f1_rwc_0x85x1448x816x640.jpg?h=f88070dbbc0d1f473074f7242065d607 640w, https://cdn.myportfolio.com/d387cbf7-56f2-4c39-9a03-0987702e1ef4/7e6e2e6e-5c17-428c-a8c2-c1118987e2f1_rwc_0x85x1448x816x1280.jpg?h=880fbbece2d4310ffb8ab4939cee1546 1280w, https://cdn.myportfolio.com/d387cbf7-56f2-4c39-9a03-0987702e1ef4/7e6e2e6e-5c17-428c-a8c2-c1118987e2f1_rwc_0x85x1448x816x1448.jpg?h=25e710f31a3d767e111dfa7bf11ddfa6 1920w"
   },
   {
     "id": "anh-ba-tay-hamburger-brand-design",
@@ -929,7 +971,9 @@ export const DOCMAC_REAL_PROJECTS: ProjectItem[] = [
     "isSampleVisual": false,
     "status": "published",
     "featured": false,
-    "orderIndex": 22
+    "orderIndex": 22,
+    "thumbImage": "https://cdn.myportfolio.com/d387cbf7-56f2-4c39-9a03-0987702e1ef4/5e6721d0-42c1-4458-a5ea-615c3de80aea_rwc_0x58x1599x901x640.jpg?h=6cd2c2baaa58a881a71b94f8047c6b33",
+    "coverSrcSet": "https://cdn.myportfolio.com/d387cbf7-56f2-4c39-9a03-0987702e1ef4/5e6721d0-42c1-4458-a5ea-615c3de80aea_rwc_0x58x1599x901x640.jpg?h=6cd2c2baaa58a881a71b94f8047c6b33 640w, https://cdn.myportfolio.com/d387cbf7-56f2-4c39-9a03-0987702e1ef4/5e6721d0-42c1-4458-a5ea-615c3de80aea_rwc_0x58x1599x901x1280.jpg?h=1bed9b15f90ab1635b2f1385b888cb45 1280w, https://cdn.myportfolio.com/d387cbf7-56f2-4c39-9a03-0987702e1ef4/5e6721d0-42c1-4458-a5ea-615c3de80aea_rwc_0x58x1599x901x1599.jpg?h=4e66264f9b403781aab5e5f901e5abea 1920w"
   },
   {
     "id": "sai-thanh-coffee-brand-interior-design",
@@ -971,7 +1015,9 @@ export const DOCMAC_REAL_PROJECTS: ProjectItem[] = [
     "isSampleVisual": false,
     "status": "published",
     "featured": false,
-    "orderIndex": 23
+    "orderIndex": 23,
+    "thumbImage": "https://cdn.myportfolio.com/d387cbf7-56f2-4c39-9a03-0987702e1ef4/161f4470-fea7-412a-890c-5db44e50b47f_rwc_498x301x2884x1626x640.png?h=a46cc58248138395dd801e660b15347a",
+    "coverSrcSet": "https://cdn.myportfolio.com/d387cbf7-56f2-4c39-9a03-0987702e1ef4/161f4470-fea7-412a-890c-5db44e50b47f_rwc_498x301x2884x1626x640.png?h=a46cc58248138395dd801e660b15347a 640w, https://cdn.myportfolio.com/d387cbf7-56f2-4c39-9a03-0987702e1ef4/161f4470-fea7-412a-890c-5db44e50b47f_rwc_498x301x2884x1626x1280.png?h=42cb036bedfdb40572762a47902c10eb 1280w, https://cdn.myportfolio.com/d387cbf7-56f2-4c39-9a03-0987702e1ef4/161f4470-fea7-412a-890c-5db44e50b47f_rwc_498x301x2884x1626x2884.png?h=75aa3fc31d995037b4aabd6b94c461cf 1920w"
   },
   {
     "id": "mikenco-local-interior-industrial-design",
@@ -1013,7 +1059,9 @@ export const DOCMAC_REAL_PROJECTS: ProjectItem[] = [
     "isSampleVisual": false,
     "status": "published",
     "featured": false,
-    "orderIndex": 24
+    "orderIndex": 24,
+    "thumbImage": "https://cdn.myportfolio.com/d387cbf7-56f2-4c39-9a03-0987702e1ef4/970c2fe8-4926-410b-908e-64df4fb83263_carw_16x9x640.jpg?h=2c26792928d749d4228d5312918b917a",
+    "coverSrcSet": "https://cdn.myportfolio.com/d387cbf7-56f2-4c39-9a03-0987702e1ef4/970c2fe8-4926-410b-908e-64df4fb83263_carw_16x9x640.jpg?h=2c26792928d749d4228d5312918b917a 640w, https://cdn.myportfolio.com/d387cbf7-56f2-4c39-9a03-0987702e1ef4/970c2fe8-4926-410b-908e-64df4fb83263_carw_16x9x1280.jpg?h=92843d672b58ac3d66322a41e48138d3 1280w, https://cdn.myportfolio.com/d387cbf7-56f2-4c39-9a03-0987702e1ef4/970c2fe8-4926-410b-908e-64df4fb83263_car_16x9.jpg?h=8d5a2dc8afe87d5d2c173e3e9642e87a 1920w"
   },
   {
     "id": "mikenco-office-interior-industrial-design",
@@ -1055,7 +1103,9 @@ export const DOCMAC_REAL_PROJECTS: ProjectItem[] = [
     "isSampleVisual": false,
     "status": "published",
     "featured": false,
-    "orderIndex": 25
+    "orderIndex": 25,
+    "thumbImage": "https://cdn.myportfolio.com/d387cbf7-56f2-4c39-9a03-0987702e1ef4/f089c6fb-0841-4265-819d-d2b1413b1241_rwc_0x174x1920x1082x640.jpg?h=4beae89097383c3fa37a47d2b3435a65",
+    "coverSrcSet": "https://cdn.myportfolio.com/d387cbf7-56f2-4c39-9a03-0987702e1ef4/f089c6fb-0841-4265-819d-d2b1413b1241_rwc_0x174x1920x1082x640.jpg?h=4beae89097383c3fa37a47d2b3435a65 640w, https://cdn.myportfolio.com/d387cbf7-56f2-4c39-9a03-0987702e1ef4/f089c6fb-0841-4265-819d-d2b1413b1241_rwc_0x174x1920x1082x1280.jpg?h=fff1c3078998ec6d1b6d9179105a7717 1280w, https://cdn.myportfolio.com/d387cbf7-56f2-4c39-9a03-0987702e1ef4/f089c6fb-0841-4265-819d-d2b1413b1241_rwc_0x174x1920x1082x1920.jpg?h=91e8b3aaf16f905b53fd078273a33b5d 1920w"
   },
   {
     "id": "cubic-architecture-rebranding-design",
@@ -1097,7 +1147,9 @@ export const DOCMAC_REAL_PROJECTS: ProjectItem[] = [
     "isSampleVisual": false,
     "status": "published",
     "featured": false,
-    "orderIndex": 26
+    "orderIndex": 26,
+    "thumbImage": "https://cdn.myportfolio.com/d387cbf7-56f2-4c39-9a03-0987702e1ef4/380be3cf-b4ce-4f47-8f4f-a3cf309e8622_carw_16x9x640.jpg?h=c34bce08f9e17646b890d99c36a78534",
+    "coverSrcSet": "https://cdn.myportfolio.com/d387cbf7-56f2-4c39-9a03-0987702e1ef4/380be3cf-b4ce-4f47-8f4f-a3cf309e8622_carw_16x9x640.jpg?h=c34bce08f9e17646b890d99c36a78534 640w, https://cdn.myportfolio.com/d387cbf7-56f2-4c39-9a03-0987702e1ef4/380be3cf-b4ce-4f47-8f4f-a3cf309e8622_carw_16x9x1280.jpg?h=80467722b7833294fa2666793364f4f5 1280w, https://cdn.myportfolio.com/d387cbf7-56f2-4c39-9a03-0987702e1ef4/380be3cf-b4ce-4f47-8f4f-a3cf309e8622_car_16x9.jpg?h=469030406e9fdc3b5983207f8b99e8d4 1920w"
   },
   {
     "id": "startek-co-rebranding-design",
@@ -1139,7 +1191,9 @@ export const DOCMAC_REAL_PROJECTS: ProjectItem[] = [
     "isSampleVisual": false,
     "status": "published",
     "featured": false,
-    "orderIndex": 27
+    "orderIndex": 27,
+    "thumbImage": "https://cdn.myportfolio.com/d387cbf7-56f2-4c39-9a03-0987702e1ef4/cfda00db-9fa3-4077-b797-11fb58c8a6c3_carw_16x9x640.jpg?h=48bb8d4aaca2c9a37dba2a6eea638ccc",
+    "coverSrcSet": "https://cdn.myportfolio.com/d387cbf7-56f2-4c39-9a03-0987702e1ef4/cfda00db-9fa3-4077-b797-11fb58c8a6c3_carw_16x9x640.jpg?h=48bb8d4aaca2c9a37dba2a6eea638ccc 640w, https://cdn.myportfolio.com/d387cbf7-56f2-4c39-9a03-0987702e1ef4/cfda00db-9fa3-4077-b797-11fb58c8a6c3_carw_16x9x1280.jpg?h=bd63cd68b793ffd5db11a10a9ff66584 1280w, https://cdn.myportfolio.com/d387cbf7-56f2-4c39-9a03-0987702e1ef4/cfda00db-9fa3-4077-b797-11fb58c8a6c3_car_16x9.jpg?h=f8254f6315beb634b6f105d5d4ccd009 1920w"
   },
   {
     "id": "away-coffee-interior-design",
@@ -1180,7 +1234,9 @@ export const DOCMAC_REAL_PROJECTS: ProjectItem[] = [
     "isSampleVisual": false,
     "status": "published",
     "featured": false,
-    "orderIndex": 28
+    "orderIndex": 28,
+    "thumbImage": "https://cdn.myportfolio.com/d387cbf7-56f2-4c39-9a03-0987702e1ef4/0bfd7e33-978a-4da9-a026-ca16d9bab03a_carw_16x9x640.jpg?h=04f3a4a0080848a3222a87fd580cbe6e",
+    "coverSrcSet": "https://cdn.myportfolio.com/d387cbf7-56f2-4c39-9a03-0987702e1ef4/0bfd7e33-978a-4da9-a026-ca16d9bab03a_carw_16x9x640.jpg?h=04f3a4a0080848a3222a87fd580cbe6e 640w, https://cdn.myportfolio.com/d387cbf7-56f2-4c39-9a03-0987702e1ef4/0bfd7e33-978a-4da9-a026-ca16d9bab03a_carw_16x9x1280.jpg?h=958dc70ea829ac8d757e549cd4b2f09b 1280w, https://cdn.myportfolio.com/d387cbf7-56f2-4c39-9a03-0987702e1ef4/0bfd7e33-978a-4da9-a026-ca16d9bab03a_car_16x9.jpg?h=954c35af4ba0d8ee969806aa0b599970 1920w"
   },
   {
     "id": "airbnb-housing-interior-scandinavian-style",
@@ -1222,7 +1278,9 @@ export const DOCMAC_REAL_PROJECTS: ProjectItem[] = [
     "isSampleVisual": false,
     "status": "published",
     "featured": false,
-    "orderIndex": 29
+    "orderIndex": 29,
+    "thumbImage": "https://cdn.myportfolio.com/d387cbf7-56f2-4c39-9a03-0987702e1ef4/867d7099-f040-4c81-87fc-38a4bb3877b9_carw_16x9x640.jpg?h=c3387d3a4985b9859f712202ad8075e4",
+    "coverSrcSet": "https://cdn.myportfolio.com/d387cbf7-56f2-4c39-9a03-0987702e1ef4/867d7099-f040-4c81-87fc-38a4bb3877b9_carw_16x9x640.jpg?h=c3387d3a4985b9859f712202ad8075e4 640w, https://cdn.myportfolio.com/d387cbf7-56f2-4c39-9a03-0987702e1ef4/867d7099-f040-4c81-87fc-38a4bb3877b9_carw_16x9x1280.jpg?h=a83502487233eb0fa2b9a4987691531f 1280w, https://cdn.myportfolio.com/d387cbf7-56f2-4c39-9a03-0987702e1ef4/867d7099-f040-4c81-87fc-38a4bb3877b9_car_16x9.jpg?h=3368b62161288b92553edf6be04e11eb 1920w"
   },
   {
     "id": "seventfloors-studio-interior-minimalism-design",
@@ -1264,7 +1322,9 @@ export const DOCMAC_REAL_PROJECTS: ProjectItem[] = [
     "isSampleVisual": false,
     "status": "published",
     "featured": false,
-    "orderIndex": 30
+    "orderIndex": 30,
+    "thumbImage": "https://cdn.myportfolio.com/d387cbf7-56f2-4c39-9a03-0987702e1ef4/9997d067-e98a-4139-a0e2-365b332daed9_rwc_0x165x1920x1082x640.jpg?h=3bf96033622bf6c0d0d300f4862d9987",
+    "coverSrcSet": "https://cdn.myportfolio.com/d387cbf7-56f2-4c39-9a03-0987702e1ef4/9997d067-e98a-4139-a0e2-365b332daed9_rwc_0x165x1920x1082x640.jpg?h=3bf96033622bf6c0d0d300f4862d9987 640w, https://cdn.myportfolio.com/d387cbf7-56f2-4c39-9a03-0987702e1ef4/9997d067-e98a-4139-a0e2-365b332daed9_rwc_0x165x1920x1082x1280.jpg?h=f3dc7d20d8855a3bf019db9707b88ba2 1280w, https://cdn.myportfolio.com/d387cbf7-56f2-4c39-9a03-0987702e1ef4/9997d067-e98a-4139-a0e2-365b332daed9_rwc_0x165x1920x1082x1920.jpg?h=6449fab1060fd788c5b3ec3f062529c6 1920w"
   },
   {
     "id": "the-tailor-bar-interior-design",
@@ -1305,7 +1365,9 @@ export const DOCMAC_REAL_PROJECTS: ProjectItem[] = [
     "isSampleVisual": false,
     "status": "published",
     "featured": false,
-    "orderIndex": 31
+    "orderIndex": 31,
+    "thumbImage": "https://cdn.myportfolio.com/d387cbf7-56f2-4c39-9a03-0987702e1ef4/98237da7-6a78-40cf-bcb9-6e916d3c225d_carw_16x9x640.jpg?h=f57a6642e4ee9b199973ff322fae8337",
+    "coverSrcSet": "https://cdn.myportfolio.com/d387cbf7-56f2-4c39-9a03-0987702e1ef4/98237da7-6a78-40cf-bcb9-6e916d3c225d_carw_16x9x640.jpg?h=f57a6642e4ee9b199973ff322fae8337 640w, https://cdn.myportfolio.com/d387cbf7-56f2-4c39-9a03-0987702e1ef4/98237da7-6a78-40cf-bcb9-6e916d3c225d_carw_16x9x1280.jpg?h=d6c3b092830c5e6354ef65e8cfe09999 1280w, https://cdn.myportfolio.com/d387cbf7-56f2-4c39-9a03-0987702e1ef4/98237da7-6a78-40cf-bcb9-6e916d3c225d_car_16x9.jpg?h=90a480d7adbb49713ad4c002f1da8730 1920w"
   },
   {
     "id": "viewhome-realestate-rebranding-design",
@@ -1347,6 +1409,8 @@ export const DOCMAC_REAL_PROJECTS: ProjectItem[] = [
     "isSampleVisual": false,
     "status": "published",
     "featured": false,
-    "orderIndex": 32
+    "orderIndex": 32,
+    "thumbImage": "https://cdn.myportfolio.com/d387cbf7-56f2-4c39-9a03-0987702e1ef4/2d4a7e32-63cf-4621-b5a7-f88e039be7a5_carw_16x9x640.jpg?h=7451eceea381af48393b22b78aa25c7f",
+    "coverSrcSet": "https://cdn.myportfolio.com/d387cbf7-56f2-4c39-9a03-0987702e1ef4/2d4a7e32-63cf-4621-b5a7-f88e039be7a5_carw_16x9x640.jpg?h=7451eceea381af48393b22b78aa25c7f 640w, https://cdn.myportfolio.com/d387cbf7-56f2-4c39-9a03-0987702e1ef4/2d4a7e32-63cf-4621-b5a7-f88e039be7a5_carw_16x9x1280.jpg?h=fda9c3573ff46445efbb39e2cc7bea5d 1280w, https://cdn.myportfolio.com/d387cbf7-56f2-4c39-9a03-0987702e1ef4/2d4a7e32-63cf-4621-b5a7-f88e039be7a5_car_16x9.jpg?h=f702e3d3a91581bf2367b982b675dbc3 1920w"
   }
 ];

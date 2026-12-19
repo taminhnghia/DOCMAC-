@@ -9,14 +9,14 @@ export function StudioPage() {
   const { lang, t, siteSettings } = useStudio();
 
   return (
-    <div className="max-w-[1440px] mx-auto px-5 sm:px-8 lg:px-12 py-16 lg:py-24 space-y-24">
+    <div className="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-10 py-8 sm:py-10 lg:py-12 space-y-10 lg:space-y-14">
       {/* Studio Intro */}
-      <section className="grid grid-cols-1 lg:grid-cols-12 gap-12 items-end pb-16 border-b border-[#111111]/12">
-        <div className="lg:col-span-7 space-y-5">
-          <p className="text-xs font-mono-tech uppercase tracking-[0.2em] text-[#A00000]">
+      <section className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-end pb-8 border-b border-[#111111]/12">
+        <div className="lg:col-span-7 space-y-3">
+          <p className="text-[11px] font-mono-tech uppercase tracking-[0.2em] text-[#A00000]">
             {t('Về Độc Mác Design', 'About DOCMAC Design')}
           </p>
-          <h1 className="font-editorial text-4xl sm:text-6xl text-[#111111] leading-[1.06]">
+          <h1 className="font-editorial text-3xl sm:text-4xl lg:text-5xl text-[#111111] leading-[1.08]">
             {t('Mỹ Thuật Có Cội Nguồn. Thiết Kế Có Mục Đích.', 'Art With Roots. Design With Purpose.')}
           </h1>
           <p className="text-base text-[#444444] leading-[1.85] max-w-2xl">
@@ -86,17 +86,17 @@ export function StudioPage() {
               ),
             },
           ].map((item) => (
-            <div key={item.num} className="bg-white border border-[#111111]/12 p-7 space-y-3">
+            <div key={item.num} className="bg-white border border-[#111111]/12 p-5 sm:p-6 space-y-2">
               <span className="text-xs font-mono-tech text-[#A00000]">{item.num}</span>
-              <h2 className="font-editorial text-2xl text-[#111111]">{item.title}</h2>
-              <p className="text-sm text-[#444444] leading-relaxed">{item.body}</p>
+              <h2 className="font-editorial text-xl sm:text-2xl text-[#111111]">{item.title}</h2>
+              <p className="text-xs sm:text-sm text-[#444444] leading-relaxed">{item.body}</p>
             </div>
           ))}
         </div>
       </section>
 
       {/* Team & Careers Honest Note */}
-      <section className="bg-white border border-[#111111]/12 p-8 sm:p-12 grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
+      <section className="bg-white border border-[#111111]/12 p-6 sm:p-8 lg:p-10 grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 items-center">
         <div className="lg:col-span-7 space-y-4">
           <p className="text-xs font-mono-tech uppercase tracking-[0.2em] text-[#A00000]">
             {t('Xưởng Sáng tạo & Tuyển dụng', 'The Atelier & Careers')}
@@ -134,15 +134,15 @@ export function ServicesPage() {
   const { lang, t } = useStudio();
 
   return (
-    <div className="max-w-[1440px] mx-auto px-5 sm:px-8 lg:px-12 py-16 lg:py-24">
-      <div className="pb-14 border-b border-[#111111]/12 space-y-4 max-w-3xl">
-        <p className="text-xs font-mono-tech uppercase tracking-[0.2em] text-[#A00000]">
+    <div className="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-10 py-8 sm:py-10 lg:py-12">
+      <div className="pb-6 border-b border-[#111111]/12 space-y-3 max-w-3xl">
+        <p className="text-[11px] font-mono-tech uppercase tracking-[0.2em] text-[#A00000]">
           {t('Hệ thống Dịch vụ', 'Capabilities & Expertise')}
         </p>
-        <h1 className="font-editorial text-4xl sm:text-6xl text-[#111111] leading-[1.06]">
+        <h1 className="font-editorial text-3xl sm:text-4xl lg:text-5xl text-[#111111] leading-[1.08]">
           {t('Bảy Lĩnh Vực Chuyên Sâu', 'Seven Integrated Creative Disciplines')}
         </h1>
-        <p className="text-base text-[#444444] leading-relaxed">
+        <p className="text-xs sm:text-sm text-[#444444] leading-relaxed">
           {t(
             'Từ chiến lược nền tảng, nhận diện thị giác, bao bì in ấn, minh họa vẽ tay đến kiến trúc không gian Wabi-Sabi và trải nghiệm số.',
             'From foundational brand strategy, visual identity, tactile packaging, and hand-drawn art to Wabi-Sabi brand spaces and flagship digital platforms.'
@@ -150,63 +150,86 @@ export function ServicesPage() {
         </p>
       </div>
 
-      <div className="divide-y divide-[#111111]/12">
+      {/* Single-row scrollable quick-jump index */}
+      <nav aria-label={t('Chọn nhanh dịch vụ', 'Quick jump to service')} className="py-3 border-b border-[#111111]/10 flex items-center gap-2 overflow-x-auto no-scrollbar">
         {SERVICES_DATA.map((service) => (
-          <section
+          <a
             key={service.slug}
-            id={service.slug}
-            className="py-16 grid grid-cols-1 lg:grid-cols-12 gap-10 items-center scroll-mt-24"
+            href={`#${service.slug}`}
+            className="px-3 py-1.5 bg-white border border-[#111111]/12 hover:border-[#A00000] hover:text-[#A00000] text-[11px] font-mono-tech whitespace-nowrap shrink-0 transition-colors"
           >
-            <div className="lg:col-span-6 space-y-5">
-              <p className="text-xs font-mono-tech text-[#A00000] uppercase tracking-[0.2em]">
-                {service.number} / 07
-              </p>
-              <h2 className="font-editorial text-3xl sm:text-4xl text-[#111111]">
-                {lang === 'vi' ? service.titleVi : service.titleEn}
-              </h2>
-              <p className="text-base text-[#444444] leading-[1.8]">
-                {lang === 'vi' ? service.descriptionVi : service.descriptionEn}
-              </p>
-              <div className="pt-2">
-                <p className="text-xs font-mono-tech uppercase text-[#444444] mb-3">
-                  {t('Hạng mục bàn giao tiêu biểu', 'Core Deliverables')}
-                </p>
-                <ul className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-sm text-[#111111]">
-                  {(lang === 'vi' ? service.deliverablesVi : service.deliverablesEn).map((del) => (
-                    <li key={del} className="flex items-baseline gap-2">
-                      <span className="text-[#A00000] font-mono-tech text-xs">—</span>
-                      <span>{del}</span>
-                    </li>
-                  ))}
-                </ul>
-              </div>
-              <div className="pt-4 flex flex-wrap items-center gap-5">
-                <Link
-                  to={`/start-a-project?service=${encodeURIComponent(service.titleEn)}`}
-                  className="inline-flex items-center gap-2 px-6 py-3 text-xs font-mono-tech uppercase tracking-[0.14em] text-white"
-                  style={{ backgroundColor: 'var(--docmac-crimson)' }}
-                >
-                  {t('Tư vấn dịch vụ này', 'Inquire About Service')}
-                  <ArrowRight className="w-3.5 h-3.5" />
-                </Link>
-                <Link
-                  to={`/works/${service.relatedProjectSlug}`}
-                  className="text-xs font-mono-tech uppercase tracking-[0.14em] text-[#111111] hover:text-[#A00000] underline underline-offset-4"
-                >
-                  {t('Xem Case Study tiêu biểu', 'View Featured Case Study')}
-                </Link>
-              </div>
-            </div>
-
-            <div className="lg:col-span-6">
-              <MediaFrame
-                src={service.image}
-                alt={lang === 'vi' ? service.titleVi : service.titleEn}
-                aspectClass="aspect-[16/10]"
-              />
-            </div>
-          </section>
+            {service.number}. {lang === 'vi' ? service.titleVi : service.titleEn}
+          </a>
         ))}
+      </nav>
+
+      <div className="divide-y divide-[#111111]/12">
+        {SERVICES_DATA.map((service, idx) => {
+          const isReversed = idx % 2 === 1;
+          return (
+            <section
+              key={service.slug}
+              id={service.slug}
+              className="py-8 lg:py-10 grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-10 items-center scroll-mt-24"
+            >
+              <div className={`lg:col-span-5 space-y-4 ${isReversed ? 'lg:order-2' : ''}`}>
+                <p className="text-xs font-mono-tech text-[#A00000] uppercase tracking-[0.2em]">
+                  {service.number} / 07
+                </p>
+                <h2 className="font-editorial text-3xl sm:text-4xl text-[#111111] leading-tight">
+                  {lang === 'vi' ? service.titleVi : service.titleEn}
+                </h2>
+                <p className="text-sm sm:text-base text-[#444444] leading-[1.75]">
+                  {lang === 'vi' ? service.descriptionVi : service.descriptionEn}
+                </p>
+                <div className="pt-1">
+                  <p className="text-[11px] font-mono-tech uppercase text-[#444444] mb-2.5 tracking-[0.12em]">
+                    {t('Hạng mục bàn giao tiêu biểu', 'Core Deliverables')}
+                  </p>
+                  <ul className="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs sm:text-sm text-[#111111]">
+                    {(lang === 'vi' ? service.deliverablesVi : service.deliverablesEn).map((del) => (
+                      <li key={del} className="flex items-baseline gap-2">
+                        <span className="text-[#A00000] font-mono-tech text-xs">—</span>
+                        <span>{del}</span>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+                <div className="pt-3 flex flex-wrap items-center gap-4">
+                  <Link
+                    to={`/start-a-project?service=${encodeURIComponent(service.titleEn)}`}
+                    className="inline-flex items-center gap-2 px-5 py-2.5 text-xs font-mono-tech uppercase tracking-[0.14em] text-white"
+                    style={{ backgroundColor: 'var(--docmac-crimson)' }}
+                  >
+                    {t('Tư vấn dịch vụ này', 'Inquire About Service')}
+                    <ArrowRight className="w-3.5 h-3.5" />
+                  </Link>
+                  <Link
+                    to={`/works/${service.relatedProjectSlug}`}
+                    className="text-xs font-mono-tech uppercase tracking-[0.12em] text-[#111111] hover:text-[#A00000] underline underline-offset-4"
+                  >
+                    {t('Xem Case Study tiêu biểu', 'View Case Study')}
+                  </Link>
+                </div>
+              </div>
+
+              <div className={`lg:col-span-7 ${isReversed ? 'lg:order-1' : ''}`}>
+                <Link to={`/works/${service.relatedProjectSlug}`} data-cursor="view" className="block group">
+                  <MediaFrame
+                    src={service.image}
+                    alt={`${lang === 'vi' ? service.titleVi : service.titleEn} — DOCMAC Design`}
+                    aspectClass="aspect-[16/10]"
+                    priority={idx < 2}
+                    overlayKicker={`${service.number} · ${service.titleEn}`}
+                    overlayMeta={t('Xem dự án thực tế', 'Open Featured Case Study')}
+                    showHoverArrow
+                    className="border border-[#111111]/10 bg-white p-2"
+                  />
+                </Link>
+              </div>
+            </section>
+          );
+        })}
       </div>
     </div>
   );
@@ -216,15 +239,15 @@ export function ProcessPage() {
   const { lang, t } = useStudio();
 
   return (
-    <div className="max-w-[1440px] mx-auto px-5 sm:px-8 lg:px-12 py-16 lg:py-24 space-y-16">
-      <div className="max-w-3xl space-y-4">
-        <p className="text-xs font-mono-tech uppercase tracking-[0.2em] text-[#A00000]">
+    <div className="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-10 py-8 sm:py-10 lg:py-12 space-y-8 lg:space-y-10">
+      <div className="max-w-3xl space-y-3">
+        <p className="text-[11px] font-mono-tech uppercase tracking-[0.2em] text-[#A00000]">
           {t('Phương pháp Làm việc', 'Studio Methodology')}
         </p>
-        <h1 className="font-editorial text-4xl sm:text-6xl text-[#111111] leading-[1.06]">
+        <h1 className="font-editorial text-3xl sm:text-4xl lg:text-5xl text-[#111111] leading-[1.08]">
           {t('Quy Trình Sáng Tạo Sáu Bước', 'Six-Step Collaborative Process')}
         </h1>
-        <p className="text-base text-[#444444] leading-relaxed">
+        <p className="text-xs sm:text-sm text-[#444444] leading-relaxed">
           {t(
             'Mỗi dự án tại Độc Mác được vận hành minh bạch theo từng cột mốc, kết hợp tương tác trực tiếp trên Client Portal để đảm bảo chất lượng mỹ thuật và tiến độ.',
             'Every commission unfolds through six transparent milestones synchronized with our Client Portal for direct feedback, proofing, and sign-off.'
@@ -232,12 +255,12 @@ export function ProcessPage() {
         </p>
       </div>
 
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-5">
         {WORKING_PROCESS.map((step) => (
-          <div key={step.number} className="bg-white border border-[#111111]/12 p-8 flex flex-col justify-between gap-6">
-            <div className="space-y-3">
-              <span className="font-mono-tech text-sm text-[#A00000]">{step.number}</span>
-              <h2 className="font-editorial text-3xl text-[#111111]">
+          <div key={step.number} className="bg-white border border-[#111111]/12 p-5 sm:p-6 flex flex-col justify-between gap-4">
+            <div className="space-y-2">
+              <span className="font-mono-tech text-xs text-[#A00000]">{step.number}</span>
+              <h2 className="font-editorial text-2xl text-[#111111]">
                 {lang === 'vi' ? step.titleVi : step.titleEn}
               </h2>
               <p className="text-xs font-mono-tech uppercase text-[#444444]">
@@ -255,7 +278,7 @@ export function ProcessPage() {
         ))}
       </div>
 
-      <div className="bg-[#111111] text-white p-10 sm:p-14 flex flex-col md:flex-row items-start md:items-center justify-between gap-8">
+      <div className="bg-[#111111] text-white p-6 sm:p-8 lg:p-10 flex flex-col md:flex-row items-start md:items-center justify-between gap-6">
         <div className="space-y-2 max-w-xl">
           <h2 className="font-editorial text-3xl">
             {t('Sẵn sàng khởi động giai đoạn 01 — Khám phá?', 'Ready to begin Phase 01 — Discover?')}

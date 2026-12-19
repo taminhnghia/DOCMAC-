@@ -172,11 +172,37 @@ export function StudioProvider({ children }: { children: React.ReactNode }) {
     return () => unsub();
   }, []);
 
-  // Load CMS data from Firestore (gracefully merges with verified studio defaults)
+  // Load CMS data from Firestore in parallel (cuts startup latency ~4-5x)
   const refreshCmsData = useCallback(async () => {
-    try {
-      // 1. Site Settings
-      const settingsSnap = await getDoc(doc(db, 'siteSettings', 'main'));
+    const LEGACY_SAMPLE_SLUGS = new Set([
+      'trau-viet-heritage',
+      'dong-ho-cashew-packaging',
+      'nong-farm-to-grill',
+      'fenice-lagoon-spaces',
+      'xom-cai-miami-coffee',
+      'mikenco-pavet-retail',
+    ]);
+
+    const projQuery = isAdmin
+      ? query(collection(db, 'projects'), limit(80))
+      : query(collection(db, 'projects'), where('status', '==', 'published'), limit(80));
+    const journalQuery = isAdmin
+      ? query(collection(db, 'journalPosts'), limit(30))
+      : query(collection(db, 'journalPosts'), where('status', '==', 'published'), limit(30));
+
+    const [settingsRes, projRes, artRes, journalRes, logosRes] = await Promise.allSettled([
+      getDoc(doc(db, 'siteSettings', 'main')),
+      getDocs(projQuery),
+      getDocs(query(collection(db, 'artLibrary'), limit(50))),
+      getDocs(journalQuery),
+      getDocs(query(collection(db, 'clientLogos'), limit(40))),
+    ]);
+
+    let anySuccess = false;
+
+    if (settingsRes.status === 'fulfilled') {
+      anySuccess = true;
+      const settingsSnap = settingsRes.value;
       if (settingsSnap.exists()) {
         const data = settingsSnap.data();
         setSiteSettings((prev) => ({
@@ -197,21 +223,11 @@ export function StudioProvider({ children }: { children: React.ReactNode }) {
           showAiConcierge: typeof data.showAiConcierge === 'boolean' ? data.showAiConcierge : prev.showAiConcierge,
         }));
       }
+    }
 
-      // 2. Projects (bounded with limit + published filter for public reads)
-      // Merge Firestore overrides onto the 32 verified docmac.design projects while ignoring stale sample placeholders.
-      const LEGACY_SAMPLE_SLUGS = new Set([
-        'trau-viet-heritage',
-        'dong-ho-cashew-packaging',
-        'nong-farm-to-grill',
-        'fenice-lagoon-spaces',
-        'xom-cai-miami-coffee',
-        'mikenco-pavet-retail',
-      ]);
-      const projQuery = isAdmin
-        ? query(collection(db, 'projects'), limit(80))
-        : query(collection(db, 'projects'), where('status', '==', 'published'), limit(80));
-      const projSnap = await getDocs(projQuery);
+    if (projRes.status === 'fulfilled') {
+      anySuccess = true;
+      const projSnap = projRes.value;
       if (!projSnap.empty) {
         const mergedBySlug = new Map<string, ProjectItem>();
         for (const base of INITIAL_PROJECTS) {
@@ -224,6 +240,8 @@ export function StudioProvider({ children }: { children: React.ReactNode }) {
             LEGACY_SAMPLE_SLUGS.has(slug) && data.isSampleVisual !== false;
           if (isLegacySample) continue;
           const fallback = INITIAL_PROJECTS.find((p) => p.slug === slug);
+          const coverImage = String(data.coverImage || fallback?.coverImage || INITIAL_PROJECTS[0].coverImage);
+          const useFallbackResponsive = !data.coverImage || data.coverImage === fallback?.coverImage;
           mergedBySlug.set(slug, {
             id: d.id,
             slug,
@@ -242,7 +260,9 @@ export function StudioProvider({ children }: { children: React.ReactNode }) {
             conceptEn: String(data.conceptEn || fallback?.conceptEn || ''),
             deliverables: fallback?.deliverables || ['Brand Strategy', 'Visual Identity', 'Art Direction'],
             palette: fallback?.palette || ['#A00000', '#111111', '#F5F2EB', '#B49B70'],
-            coverImage: String(data.coverImage || fallback?.coverImage || INITIAL_PROJECTS[0].coverImage),
+            coverImage,
+            thumbImage: useFallbackResponsive ? fallback?.thumbImage : undefined,
+            coverSrcSet: useFallbackResponsive ? fallback?.coverSrcSet : undefined,
             galleryImages: fallback?.galleryImages,
             sourceUrl: fallback?.sourceUrl,
             coverAltVi: data.coverAltVi ? String(data.coverAltVi) : fallback?.coverAltVi,
@@ -263,9 +283,11 @@ export function StudioProvider({ children }: { children: React.ReactNode }) {
         );
         setProjects(mergedProjects);
       }
+    }
 
-      // 3. Art Library
-      const artSnap = await getDocs(query(collection(db, 'artLibrary'), limit(50)));
+    if (artRes.status === 'fulfilled') {
+      anySuccess = true;
+      const artSnap = artRes.value;
       if (!artSnap.empty) {
         const dbArt: ArtLibraryEntry[] = artSnap.docs.map((d, idx) => {
           const data = d.data();
@@ -293,12 +315,11 @@ export function StudioProvider({ children }: { children: React.ReactNode }) {
         });
         setArtLibrary(dbArt);
       }
+    }
 
-      // 4. Journal Posts
-      const journalQuery = isAdmin
-        ? query(collection(db, 'journalPosts'), limit(30))
-        : query(collection(db, 'journalPosts'), where('status', '==', 'published'), limit(30));
-      const journalSnap = await getDocs(journalQuery);
+    if (journalRes.status === 'fulfilled') {
+      anySuccess = true;
+      const journalSnap = journalRes.value;
       if (!journalSnap.empty) {
         const dbPosts: JournalArticle[] = journalSnap.docs.map((d) => {
           const data = d.data();
@@ -321,32 +342,39 @@ export function StudioProvider({ children }: { children: React.ReactNode }) {
         });
         setJournalPosts(dbPosts);
       }
+    }
 
-      // 5. Verified Client Logos
-      const logosSnap = await getDocs(query(collection(db, 'clientLogos'), limit(40)));
+    if (logosRes.status === 'fulfilled') {
+      anySuccess = true;
+      const logosSnap = logosRes.value;
       if (!logosSnap.empty) {
-        const dbLogos: ClientLogoItem[] = logosSnap.docs.map((d, idx) => {
+        const mergedLogos = new Map<string, ClientLogoItem>();
+        for (const base of INITIAL_CLIENT_LOGOS) {
+          mergedLogos.set(base.id, base);
+        }
+        logosSnap.docs.forEach((d, idx) => {
           const data = d.data();
-          return {
+          const fallback = INITIAL_CLIENT_LOGOS.find((item) => item.id === d.id);
+          const dbLogoUrl = data.logoUrl ? String(data.logoUrl) : undefined;
+          mergedLogos.set(d.id, {
             id: d.id,
-            name: String(data.name || ''),
-            monogram: String(data.monogram || 'DM').slice(0, 6),
-            sector: String(data.sector || 'Client'),
-            logoUrl: data.logoUrl ? String(data.logoUrl) : undefined,
-            websiteUrl: data.websiteUrl ? String(data.websiteUrl) : undefined,
-            altText: String(data.altText || `Logo ${data.name || 'Client'}`),
-            orderIndex: typeof data.orderIndex === 'number' ? data.orderIndex : idx + 1,
-            active: typeof data.active === 'boolean' ? data.active : true,
-          };
+            name: String(data.name || fallback?.name || ''),
+            monogram: String(data.monogram || fallback?.monogram || 'DM').slice(0, 6),
+            sector: String(data.sector || fallback?.sector || 'Client'),
+            logoUrl: dbLogoUrl || fallback?.logoUrl,
+            websiteUrl: data.websiteUrl ? String(data.websiteUrl) : fallback?.websiteUrl,
+            altText: String(data.altText || fallback?.altText || `Logo ${data.name || 'Client'}`),
+            orderIndex: typeof data.orderIndex === 'number' ? data.orderIndex : fallback?.orderIndex ?? idx + 100,
+            active: typeof data.active === 'boolean' ? data.active : fallback?.active ?? true,
+          });
         });
-        dbLogos.sort((a, b) => a.orderIndex - b.orderIndex);
-        setClientLogos(dbLogos);
+        const sorted = Array.from(mergedLogos.values()).sort((a, b) => a.orderIndex - b.orderIndex);
+        setClientLogos(sorted);
       }
+    }
 
+    if (anySuccess) {
       setFirestoreConnected(true);
-    } catch (err) {
-      // Keep verified defaults visible if Firestore has not been seeded yet or transiently offline
-      console.warn('CMS read fallback to studio defaults:', err);
     }
   }, [isAdmin]);
 

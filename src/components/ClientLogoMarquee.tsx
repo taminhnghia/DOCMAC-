@@ -29,32 +29,33 @@ export function ClientLogoMarquee({ logos, className = '' }: ClientLogoMarqueePr
   if (activeLogos.length === 0) return null;
 
   const renderTrack = (prefix: string) => (
-    <div className="flex items-center gap-10 sm:gap-12 pr-10 sm:pr-12">
+    <div className="flex items-center gap-7 sm:gap-10 lg:gap-12 pr-7 sm:pr-10 lg:pr-12">
       {activeLogos.map((client) => {
         const inner = (
-          <div className="group flex items-center gap-2.5 shrink-0 select-none opacity-75 hover:opacity-100 transition-opacity duration-200">
+          <div
+            title={`${client.name} · ${client.sector}`}
+            className="group flex items-center justify-center shrink-0 select-none h-10 sm:h-12 px-1 opacity-80 hover:opacity-100 transition-opacity duration-200"
+          >
             {client.logoUrl ? (
               <img
                 src={client.logoUrl}
                 alt={client.altText || `Logo ${client.name}`}
-                title={`${client.name} · ${client.sector}`}
                 loading="lazy"
+                decoding="async"
                 referrerPolicy="no-referrer"
-                className="h-8 sm:h-9 w-auto max-w-[128px] object-contain grayscale contrast-125 transition-all duration-300 group-hover:grayscale-0 group-hover:contrast-100"
+                className="h-8 sm:h-10 w-auto max-w-[104px] sm:max-w-[124px] object-contain mix-blend-multiply grayscale contrast-115 transition-all duration-300 group-hover:grayscale-0 group-hover:contrast-100 group-hover:scale-105"
               />
             ) : (
-              <>
+              <div className="flex items-center gap-2">
                 <span className="w-6 h-6 border border-[#111111]/25 group-hover:border-[#A00000] group-hover:bg-[#A00000] group-hover:text-white transition-colors flex items-center justify-center font-mono-tech text-[9px] tracking-[0.06em] text-[#111111]">
                   {client.monogram}
                 </span>
-                <div className="flex items-baseline gap-2 leading-none">
-                  <span
-                    className={`${getWordmarkClass(client.wordmarkStyle)} text-[#111111] whitespace-nowrap group-hover:text-[#A00000] transition-colors`}
-                  >
-                    {client.name}
-                  </span>
-                </div>
-              </>
+                <span
+                  className={`${getWordmarkClass(client.wordmarkStyle)} text-[#111111] whitespace-nowrap group-hover:text-[#A00000] transition-colors`}
+                >
+                  {client.name}
+                </span>
+              </div>
             )}
           </div>
         );
@@ -82,14 +83,17 @@ export function ClientLogoMarquee({ logos, className = '' }: ClientLogoMarqueePr
   return (
     <section
       aria-label={t('Khách hàng và đối tác tiêu biểu', 'Selected clients and partners')}
-      className={`bg-white border-b border-[#111111]/12 py-6 sm:py-7 overflow-hidden ${className}`}
+      className={`bg-white border-b border-[#111111]/12 py-4 sm:py-5 overflow-hidden ${className}`}
     >
-      <div className="max-w-[1440px] mx-auto px-5 sm:px-8 lg:px-12 mb-4 flex items-center justify-between gap-4">
-        <p className="text-[11px] font-mono-tech uppercase tracking-[0.2em] text-[#444444]">
-          {t(`${activeLogos.length} Khách hàng & Thương hiệu tiêu biểu`, `${activeLogos.length} Verified Clients & Brands`)}
+      <div className="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-10 mb-2.5 flex items-center justify-between gap-4">
+        <p className="text-[10px] sm:text-[11px] font-mono-tech uppercase tracking-[0.18em] text-[#444444]">
+          {t(
+            `Đồng hành cùng ${activeLogos.length}+ thương hiệu tiêu biểu`,
+            `Trusted by ${activeLogos.length}+ Verified Brands`
+          )}
         </p>
-        <p className="hidden sm:block text-[11px] font-mono-tech text-[#444444]/70">
-          {t('Nguồn: docmac.design · Thay file SVG/PNG tại /admin', 'Source: docmac.design · Upload SVG/PNG in /admin')}
+        <p className="hidden sm:block text-[10px] font-mono-tech uppercase tracking-[0.14em] text-[#444444]/65">
+          {t('Di chuột để xem màu gốc · Tự động tạm dừng', 'Hover for original mark · Pauses on hover')}
         </p>
       </div>
 

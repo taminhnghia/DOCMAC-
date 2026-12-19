@@ -1,8 +1,10 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { ArrowUpRight } from 'lucide-react';
 
 interface MediaFrameProps {
   src: string;
+  srcSet?: string;
+  sizes?: string;
   alt: string;
   title?: string;
   width?: number;
@@ -20,6 +22,8 @@ interface MediaFrameProps {
 
 export function MediaFrame({
   src,
+  srcSet,
+  sizes,
   alt,
   title,
   width,
@@ -36,18 +40,25 @@ export function MediaFrame({
 }: MediaFrameProps) {
   const [failed, setFailed] = useState(false);
 
+  useEffect(() => {
+    setFailed(false);
+  }, [src]);
+
   return (
     <figure className={`group ${className}`}>
       <div className={`relative overflow-hidden bg-[#E7DFD2] ${aspectClass}`}>
         {!failed ? (
           <img
             src={src}
+            srcSet={srcSet}
+            sizes={sizes}
             alt={alt}
             title={title || alt}
             width={width}
             height={height}
             loading={priority ? 'eager' : 'lazy'}
             decoding={priority ? 'sync' : 'async'}
+            fetchPriority={priority ? 'high' : 'auto'}
             referrerPolicy="no-referrer"
             onError={() => setFailed(true)}
             className={`w-full h-full object-cover transition-transform duration-700 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-[1.045] ${imgClassName}`}

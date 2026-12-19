@@ -19,8 +19,8 @@ export function Preloader() {
     } catch {
       // ignore storage errors
     }
-    const exitTimer = window.setTimeout(() => setExiting(true), 950);
-    const hideTimer = window.setTimeout(() => setVisible(false), 1350);
+    const exitTimer = window.setTimeout(() => setExiting(true), 320);
+    const hideTimer = window.setTimeout(() => setVisible(false), 620);
     return () => {
       window.clearTimeout(exitTimer);
       window.clearTimeout(hideTimer);

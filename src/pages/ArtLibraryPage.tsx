@@ -49,17 +49,17 @@ export function ArtLibraryPage() {
   }, [artLibrary, queryText, selectedCategory]);
 
   return (
-    <div className="max-w-[1440px] mx-auto px-5 sm:px-8 lg:px-12 py-16 lg:py-24">
+    <div className="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-10 py-8 sm:py-10 lg:py-12">
       {/* Archival Masthead */}
-      <div className="pb-12 border-b border-[#111111]/12 grid grid-cols-1 lg:grid-cols-12 gap-8 items-end">
-        <div className="lg:col-span-8 space-y-4">
-          <p className="text-xs font-mono-tech uppercase tracking-[0.2em] text-[#A00000]">
+      <div className="pb-6 border-b border-[#111111]/12 grid grid-cols-1 lg:grid-cols-12 gap-5 items-end">
+        <div className="lg:col-span-8 space-y-2.5">
+          <p className="text-[11px] font-mono-tech uppercase tracking-[0.2em] text-[#A00000]">
             {t('Thư viện Tri thức Mỹ thuật', 'DOCMAC Art Library')}
           </p>
-          <h1 className="font-editorial text-4xl sm:text-6xl text-[#111111] leading-[1.06]">
+          <h1 className="font-editorial text-3xl sm:text-4xl lg:text-5xl text-[#111111] leading-[1.08]">
             {t('Lưu Trữ Di Sản Mỹ Thuật Việt Nam', 'Vietnamese Visual Heritage Archive')}
           </h1>
-          <p className="text-base text-[#444444] max-w-2xl leading-relaxed">
+          <p className="text-xs sm:text-sm text-[#444444] max-w-2xl leading-relaxed">
             {t(
               'Hồ sơ nghiên cứu loại hình, vùng miền, chất liệu, bảng màu khoáng chất và khả năng ứng dụng đương đại của mỹ thuật truyền thống Việt Nam.',
               'Curatorial monographs cataloging regional techniques, mineral palettes, symbolic motifs, and contemporary design applications across Vietnamese fine art.'
@@ -69,45 +69,45 @@ export function ArtLibraryPage() {
         <div className="lg:col-span-4 lg:text-right">
           <Link
             to="/exhibition"
-            className="inline-flex items-center gap-2 px-6 py-3 bg-[#111111] text-white text-xs font-mono-tech uppercase tracking-[0.14em] hover:bg-[#A00000] transition-colors"
+            className="inline-flex items-center gap-2 px-5 py-2.5 bg-[#111111] text-white text-xs font-mono-tech uppercase tracking-[0.14em] hover:bg-[#A00000] transition-colors"
           >
             {t('Mở Triển lãm Kỹ thuật số', 'Enter Virtual Exhibition')}
           </Link>
         </div>
       </div>
 
-      {/* Filters */}
-      <div className="py-7 border-b border-[#111111]/12 flex flex-col md:flex-row gap-4 items-stretch md:items-center justify-between">
-        <div className="relative max-w-sm w-full">
-          <Search className="w-4 h-4 text-[#444444] absolute left-3.5 top-1/2 -translate-y-1/2" />
+      {/* Compact Single-Row Filters */}
+      <div className="py-3.5 border-b border-[#111111]/12 flex flex-col md:flex-row gap-3 items-stretch md:items-center justify-between">
+        <div className="relative md:max-w-xs w-full shrink-0">
+          <Search className="w-3.5 h-3.5 text-[#444444] absolute left-3 top-1/2 -translate-y-1/2" />
           <input
             type="search"
             value={queryText}
             onChange={(e) => setQueryText(e.target.value)}
             placeholder={t('Tìm loại hình, vùng miền, chất liệu...', 'Search craft, region, medium...')}
-            className="w-full bg-white border border-[#111111]/15 pl-10 pr-4 py-2.5 text-sm text-[#111111] focus:outline-none focus:border-[#A00000]"
+            className="w-full h-9 bg-white border border-[#111111]/15 pl-9 pr-3 text-xs sm:text-sm text-[#111111] focus:outline-none focus:border-[#A00000]"
           />
         </div>
-        <div className="flex flex-wrap gap-2">
+        <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar">
           {categories.map((cat) => (
             <button
               key={cat}
               type="button"
               onClick={() => setSelectedCategory(cat)}
-              className={`px-3.5 py-2 text-xs font-mono-tech cursor-pointer transition-colors ${
+              className={`px-3 py-1.5 text-[11px] font-mono-tech whitespace-nowrap shrink-0 cursor-pointer transition-colors ${
                 selectedCategory === cat
                   ? 'bg-[#111111] text-white'
                   : 'bg-white border border-[#111111]/12 text-[#444444] hover:border-[#111111]'
               }`}
             >
-              {cat === 'All' ? t('Tất cả tư liệu', 'All Archives') : cat}
+              {cat === 'All' ? t('Tất cả', 'All') : cat}
             </button>
           ))}
         </div>
       </div>
 
       {/* Archive Grid */}
-      <div className="mt-12 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-10">
+      <div className="mt-6 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5 sm:gap-6">
         {filtered.map((item) => {
           const isSaved = savedIds.includes(item.id);
           return (

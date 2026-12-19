@@ -55,14 +55,14 @@ export function HorizontalShowcaseRail({ projects }: HorizontalShowcaseRailProps
   return (
     <section
       aria-label={t('Triển lãm kéo ngang', 'Horizontal Exhibition Rail')}
-      className="bg-[#111111] text-white py-12 lg:py-14 overflow-hidden border-y border-white/10"
+      className="bg-[#111111] text-white py-9 sm:py-10 lg:py-12 overflow-hidden border-y border-white/10"
     >
-      <div className="max-w-[1440px] mx-auto px-5 sm:px-8 lg:px-12 mb-7 flex flex-col sm:flex-row sm:items-end justify-between gap-4">
-        <div className="space-y-1.5">
+      <div className="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-10 mb-5 flex flex-col sm:flex-row sm:items-end justify-between gap-3">
+        <div className="space-y-1">
           <p className="text-[11px] font-mono-tech uppercase tracking-[0.2em] text-[#B49B70]">
             {t('Hành lang Triển lãm', 'Exhibition Reel')}
           </p>
-          <h2 className="font-editorial text-2xl sm:text-4xl text-white">
+          <h2 className="font-editorial text-2xl sm:text-3xl lg:text-4xl text-white">
             {t('Kéo để Khám phá Tác phẩm', 'Drag Through the Archive')}
           </h2>
         </div>
@@ -96,7 +96,7 @@ export function HorizontalShowcaseRail({ projects }: HorizontalShowcaseRailProps
         onPointerMove={handlePointerMove}
         onPointerUp={handlePointerUp}
         onPointerLeave={handlePointerUp}
-        className={`flex gap-5 sm:gap-6 overflow-x-auto px-5 sm:px-8 lg:px-12 pb-4 select-none [scrollbar-width:none] [&::-webkit-scrollbar]:hidden ${
+        className={`flex gap-4 sm:gap-5 overflow-x-auto no-scrollbar px-4 sm:px-6 lg:px-10 pb-3 select-none ${
           isDragging ? 'cursor-grabbing' : 'cursor-grab'
         }`}
       >
@@ -108,7 +108,7 @@ export function HorizontalShowcaseRail({ projects }: HorizontalShowcaseRailProps
             <article
               key={project.id}
               data-cursor="view"
-              className="shrink-0 w-[78vw] sm:w-[340px] lg:w-[380px] group"
+              className="shrink-0 w-[74vw] sm:w-[310px] lg:w-[340px] group"
             >
               <Link
                 to={`/works/${project.slug}`}
@@ -120,13 +120,16 @@ export function HorizontalShowcaseRail({ projects }: HorizontalShowcaseRailProps
               >
                 <div className="relative aspect-[4/3] overflow-hidden bg-[#1D1D1D]">
                   <img
-                    src={project.coverImage}
+                    src={project.thumbImage || project.coverImage}
+                    srcSet={project.coverSrcSet}
+                    sizes="(max-width: 640px) 78vw, 380px"
                     alt={altText}
                     title={project.coverTitle || title}
                     width={project.coverWidth}
                     height={project.coverHeight}
                     draggable={false}
                     loading="lazy"
+                    decoding="async"
                     referrerPolicy="no-referrer"
                     className="w-full h-full object-cover transition-transform duration-700 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-[1.06]"
                   />

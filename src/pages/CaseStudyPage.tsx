@@ -37,7 +37,7 @@ export function CaseStudyPage() {
   return (
     <div>
       {/* 01. Full-screen Project Hero */}
-      <section className="relative min-h-[70vh] bg-[#111111] text-white flex items-end overflow-hidden">
+      <section className="relative min-h-[50vh] sm:min-h-[60vh] bg-[#111111] text-white flex items-end overflow-hidden">
         <img
           src={project.coverImage}
           alt={
@@ -52,16 +52,16 @@ export function CaseStudyPage() {
         />
         <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/40 to-black/25" />
 
-        <div className="relative z-10 max-w-[1440px] w-full mx-auto px-5 sm:px-8 lg:px-12 py-16">
+        <div className="relative z-10 max-w-[1440px] w-full mx-auto px-4 sm:px-6 lg:px-10 py-10 sm:py-12">
           <Link
             to="/works"
-            className="inline-flex items-center gap-2 text-xs font-mono-tech uppercase tracking-[0.16em] text-white/75 hover:text-white mb-6"
+            className="inline-flex items-center gap-2 text-[11px] font-mono-tech uppercase tracking-[0.16em] text-white/75 hover:text-white mb-4"
           >
             <ArrowLeft className="w-3.5 h-3.5" />
             {t('Danh mục Dự án', 'All Works')}
           </Link>
 
-          <div className="flex flex-wrap items-center gap-2 text-xs font-mono-tech text-[#E7DFD2] mb-3">
+          <div className="flex flex-wrap items-center gap-2 text-[11px] font-mono-tech text-[#E7DFD2] mb-2">
             <span>{project.category}</span>
             <span aria-hidden="true">·</span>
             <span>{project.industry}</span>
@@ -69,15 +69,15 @@ export function CaseStudyPage() {
             <span>{project.year}</span>
           </div>
 
-          <h1 className="font-editorial text-4xl sm:text-6xl leading-[1.08] max-w-4xl">
+          <h1 className="font-editorial text-3xl sm:text-4xl lg:text-5xl leading-[1.08] max-w-4xl">
             {lang === 'vi' ? project.titleVi : project.titleEn}
           </h1>
         </div>
       </section>
 
       {/* 02–06. Overview & Accession Metadata */}
-      <section className="max-w-[1440px] mx-auto px-5 sm:px-8 lg:px-12 py-16 lg:py-24">
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 border-b border-[#111111]/12 pb-16">
+      <section className="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-10 py-9 sm:py-12">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 border-b border-[#111111]/12 pb-10">
           <div className="lg:col-span-7 space-y-5">
             <p className="text-xs font-mono-tech uppercase tracking-[0.2em] text-[#A00000]">
               {t('Tổng quan Dự án', 'Project Overview')}

@@ -44,6 +44,8 @@ export interface ProjectItem {
   coverWidth?: number;
   coverHeight?: number;
   galleryImages?: string[];
+  thumbImage?: string;
+  coverSrcSet?: string;
   sourceUrl?: string;
   isSampleVisual: boolean;
   status: 'published' | 'draft';
@@ -185,8 +187,8 @@ export const SERVICES_DATA: ServiceItem[] = [
       'Every enduring brand begins with a clear point of view. DOCMAC partners with founders to research market tensions, uncover cultural roots, and define positioning that guides every design expression.',
     deliverablesVi: ['Nghiên cứu & Khám phá thương hiệu', 'Định vị & Kiến trúc thương hiệu', 'Tuyên ngôn & Giọng nói thương hiệu', 'Định hướng sáng tạo tổng thể'],
     deliverablesEn: ['Brand Discovery & Cultural Audit', 'Positioning & Brand Architecture', 'Verbal Identity & Manifesto', 'Master Creative Direction'],
-    image: STUDIO_VISUALS.heroAtelier,
-    relatedProjectSlug: 'thiet-ke-thuong-hieu-bao-bi-my-thuat-trau-viet',
+    image: 'https://cdn.myportfolio.com/d387cbf7-56f2-4c39-9a03-0987702e1ef4/5d8d8f01-22bb-4341-922f-f33a1ec20735_rw_1200.jpg?h=d0181c4925db13f04e70b79b5ebcd3c4',
+    relatedProjectSlug: 'maya-maison-dart-brand-design',
   },
   {
     number: '02',
@@ -201,7 +203,7 @@ export const SERVICES_DATA: ServiceItem[] = [
       'From disciplined geometric grids to tactile hand-crafted strokes, we craft cohesive identity systems engineered to travel seamlessly from physical craft to digital flagship.',
     deliverablesVi: ['Logo & Hệ thống biểu tượng', 'Hệ màu sắc & Typography Việt–Anh', 'Brand Guidelines toàn diện', 'Ấn phẩm ứng dụng thương hiệu'],
     deliverablesEn: ['Logo & Geometric Emblem System', 'Color Palette & Bilingual Typography', 'Comprehensive Brand Guidelines', 'Brand Collateral & Touchpoints'],
-    image: STUDIO_VISUALS.craftSketching,
+    image: 'https://cdn.myportfolio.com/d387cbf7-56f2-4c39-9a03-0987702e1ef4/e78dfb46-1045-43fb-8104-c8e81693ed59_rw_1920.jpg?h=206591307019f894a854561597d9d7bd',
     relatedProjectSlug: 'nong-farm-to-grill-brand-design',
   },
   {
@@ -217,8 +219,8 @@ export const SERVICES_DATA: ServiceItem[] = [
       'Packaging is the brand made tangible. We choreograph paper stocks, blind debossing, handmade seals, and print production specs so every unboxing feels intentional.',
     deliverablesVi: ['Ý tưởng & Kết cấu bao bì', 'Minh họa nhãn mác độc quyền', 'Tư vấn chất liệu & Kỹ thuật in', 'Mockup & Giám sát sản xuất mẫu'],
     deliverablesEn: ['Structural & Graphic Packaging', 'Bespoke Label Illustration', 'Material & Print Specification', 'Prototyping & Print Supervision'],
-    image: STUDIO_VISUALS.packagingStudy,
-    relatedProjectSlug: 'cashew-packaging-design-traditional-vietnam-art',
+    image: 'https://cdn.myportfolio.com/d387cbf7-56f2-4c39-9a03-0987702e1ef4/d4b583d9-dcdb-4623-90fa-9e50aeb18667_rw_1920.jpg?h=dd82b5dcce414f4ba90d248071257bb4',
+    relatedProjectSlug: 'thiet-ke-thuong-hieu-bao-bi-my-thuat-trau-viet',
   },
   {
     number: '04',
@@ -233,7 +235,7 @@ export const SERVICES_DATA: ServiceItem[] = [
       'Rejecting stock clichés, our illustrators draw by hand with ink and pigment—translating Dong Ho woodblocks, lacquer depth, and native motifs into proprietary brand art.',
     deliverablesVi: ['Minh họa vẽ tay độc quyền', 'Họa tiết hoa văn thương hiệu (Key Visual)', 'Tranh kể chuyện văn hóa', 'Bộ sưu tập quà tặng & Lịch nghệ thuật'],
     deliverablesEn: ['Bespoke Hand-Drawn Artworks', 'Proprietary Pattern Systems', 'Cultural Storytelling Prints', 'Seasonal Gift & Edition Art'],
-    image: STUDIO_VISUALS.dongHoCraft,
+    image: 'https://cdn.myportfolio.com/d387cbf7-56f2-4c39-9a03-0987702e1ef4/defb81f4-af04-4404-b743-3a0e8320908e_rw_1200.jpg?h=23ef19b05ab803ae8f61bee8b8360439',
     relatedProjectSlug: 'mid-autumn-corporate-gifts-hand-drawn-art',
   },
   {
@@ -249,7 +251,7 @@ export const SERVICES_DATA: ServiceItem[] = [
       'We orchestrate light, composition, tactile props, and editorial pacing so every campaign frame carries unmistakable gallery-level authority.',
     deliverablesVi: ['Concept & Moodboard chiến dịch', 'Chỉ đạo nhiếp ảnh sản phẩm & Không gian', 'Biên tập ấn phẩm Lookbook / Monograph', 'Định hướng triển lãm thương hiệu'],
     deliverablesEn: ['Campaign Concept & Direction', 'Still-Life & Architectural Shoots', 'Monograph & Editorial Lookbooks', 'Brand Exhibition Curation'],
-    image: STUDIO_VISUALS.lacquerCeramic,
+    image: 'https://cdn.myportfolio.com/d387cbf7-56f2-4c39-9a03-0987702e1ef4/18caa952-ff8a-40cd-954d-30bcbff0fc5c_rw_1200.jpg?h=8c2f42aec478e96c4615b4e419f3cd84',
     relatedProjectSlug: 'docmac-traditional-art-in-vietnam',
   },
   {
@@ -265,7 +267,7 @@ export const SERVICES_DATA: ServiceItem[] = [
       'We translate brand DNA into three-dimensional architecture—uniting raw plaster, charred timber, natural light, and turnkey interior build for hospitality and retail.',
     deliverablesVi: ['Ý tưởng không gian & Bố trí công năng', 'Thiết kế 3D kiến trúc – nội thất', 'Hồ sơ kỹ thuật & Vật liệu Wabi-Sabi', 'Thi công & Giám sát hoàn thiện'],
     deliverablesEn: ['Spatial Concept & Zoning', '3D Interior Architecture', 'Wabi-Sabi Material Specification', 'Turnkey Build & Art Supervision'],
-    image: STUDIO_VISUALS.interiorWabisabi,
+    image: 'https://cdn.myportfolio.com/d387cbf7-56f2-4c39-9a03-0987702e1ef4/532105ce-103b-4fa8-8349-929dc6cccf3d_rw_1200.jpg?h=1fbb8f15a8a6804726aaab7175cc810f',
     relatedProjectSlug: 'fenice-bar-interior-design-contruction',
   },
   {
@@ -281,8 +283,8 @@ export const SERVICES_DATA: ServiceItem[] = [
       'Moving beyond generic templates, we design editorial digital flagships with refined typography, bilingual fluency, and seamless conversion architecture.',
     deliverablesVi: ['UX Architecture & Storytelling', 'UI Design System chuẩn thương hiệu', 'Interactive Portfolio & Exhibition', 'Phát triển Full-stack & CMS'],
     deliverablesEn: ['UX Architecture & Storytelling', 'Bespoke Digital Design Systems', 'Interactive Galleries & Tools', 'Full-Stack & CMS Engineering'],
-    image: STUDIO_VISUALS.heroAtelier,
-    relatedProjectSlug: 'pavet-local-fashion-brand-design',
+    image: 'https://cdn.myportfolio.com/d387cbf7-56f2-4c39-9a03-0987702e1ef4/47320b6d-347f-4a60-a7ba-ba9e17a4b50a_rw_1920.jpg?h=241afcb5f8bc14eb1e6e75a8c06179b1',
+    relatedProjectSlug: 'startek-co-rebranding-design',
   },
 ];
 
@@ -558,24 +560,50 @@ export const DESIGN_STYLES = [
   { id: 'Experimental', nameVi: 'Thể nghiệm (Experimental)', nameEn: 'Experimental', mood: 'Boundary-pushing composition, kinetic digital expression.', palette: ['#111111', '#A00000', '#FFFFFF', '#596B60'] },
 ];
 
-// Verified client roster pulled directly from official docmac.design portfolio projects.
-// Because docmac.design publishes full case-study boards rather than separate transparent SVG logos,
-// each brand renders as a refined monochrome typographic wordmark until admins upload official SVG/PNG marks in /admin.
+// 42 verified official client & partner logos extracted directly from DOCMAC Design's official profile sheet (https://docmac.design/profile-docmac-design-co-ltd).
+// Rendered seamlessly with mix-blend-multiply on crisp white/ivory surfaces. Admins can still override or add SVG/PNG marks in /admin.
 export const INITIAL_CLIENT_LOGOS: ClientLogoItem[] = [
-  { id: 'trau-viet', name: 'TRẦU VIỆT', monogram: 'TV', sector: 'Heritage & Gifting', wordmarkStyle: 'serif', altText: 'Logo Trầu Việt — Độc Mác Design', orderIndex: 1, active: true },
-  { id: 'nong-farm-to-grill', name: 'NONG', monogram: 'NF', sector: 'Farm to Grill', wordmarkStyle: 'wide', altText: 'Logo Nong – Farm to Grill — Độc Mác Design', orderIndex: 2, active: true },
-  { id: 'fenice-bar', name: 'Fenice Bar', monogram: 'FB', sector: 'Lounge & Bar', wordmarkStyle: 'italic', altText: 'Logo Fenice Bar — Độc Mác Design', orderIndex: 3, active: true },
-  { id: 'lagoon-bar', name: 'LAGOON', monogram: 'LB', sector: 'Hospitality Bar', wordmarkStyle: 'wide', altText: 'Logo Lagoon Bar — Độc Mác Design', orderIndex: 4, active: true },
-  { id: 'xuyen-tieu-hongkong', name: 'Xuyên Tiêu HK', monogram: 'XT', sector: 'F&B Brand', wordmarkStyle: 'serif', altText: 'Logo Xuyen Tieu Hongkong — Độc Mác Design', orderIndex: 5, active: true },
-  { id: 'yen-sao-nguyet-kim', name: 'Nguyệt Kim', monogram: 'NK', sector: 'Bird’s Nest', wordmarkStyle: 'italic', altText: 'Logo Yến Sào Nguyệt Kim — Độc Mác Design', orderIndex: 6, active: true },
-  { id: 'mochi-restaurant', name: 'MOCHI', monogram: 'MR', sector: 'Restaurant', wordmarkStyle: 'bold', altText: 'Logo Mochi Restaurant — Độc Mác Design', orderIndex: 7, active: true },
-  { id: 'miami-caffe', name: 'Miami Caffé', monogram: 'MC', sector: 'Café & Space', wordmarkStyle: 'serif', altText: 'Logo Miami Caffé — Độc Mác Design', orderIndex: 8, active: true },
-  { id: 'xom-cai-coffee', name: 'XÓM CẢI', monogram: 'XC', sector: 'Coffee House', wordmarkStyle: 'mono', altText: 'Logo Xóm Cải Coffee — Độc Mác Design', orderIndex: 9, active: true },
-  { id: 'away-coffee', name: 'AWAY', monogram: 'AW', sector: 'Coffee & Interior', wordmarkStyle: 'wide', altText: 'Logo Away Coffee — Độc Mác Design', orderIndex: 10, active: true },
-  { id: 'mikenco', name: 'MIKENCO', monogram: 'MK', sector: 'Local Fashion', wordmarkStyle: 'bold', altText: 'Logo Mikenco — Độc Mác Design', orderIndex: 11, active: true },
-  { id: 'pavet-fashion', name: 'PAVET', monogram: 'PV', sector: 'Fashion Brand', wordmarkStyle: 'wide', altText: 'Logo Pavet Local Fashion — Độc Mác Design', orderIndex: 12, active: true },
-  { id: 'cubic-architecture', name: 'CUBIC', monogram: 'CB', sector: 'Architecture', wordmarkStyle: 'mono', altText: 'Logo Cubic Architecture — Độc Mác Design', orderIndex: 13, active: true },
-  { id: 'startek-co', name: 'STARTEK', monogram: 'ST', sector: 'Technology', wordmarkStyle: 'bold', altText: 'Logo Startek Co. — Độc Mác Design', orderIndex: 14, active: true },
-  { id: 'viewhome-realestate', name: 'ViewHome', monogram: 'VH', sector: 'Real Estate', wordmarkStyle: 'serif', altText: 'Logo ViewHome RealEstate — Độc Mác Design', orderIndex: 15, active: true },
-  { id: 'the-tailor-bar', name: 'The Tailor', monogram: 'TT', sector: 'Cocktail Bar', wordmarkStyle: 'italic', altText: 'Logo The Tailor Bar — Độc Mác Design', orderIndex: 16, active: true },
+  { id: 'vtv', name: 'VTV', monogram: 'VTV', sector: 'National Television', logoUrl: '/assets/clients/vtv.png', altText: 'Logo VTV — Độc Mác Design Client', orderIndex: 1, active: true },
+  { id: 'mercedes-benz', name: 'Mercedes-Benz', monogram: 'MB', sector: 'Automotive', logoUrl: '/assets/clients/mercedes-benz.png', altText: 'Logo Mercedes-Benz — Độc Mác Design Client', orderIndex: 2, active: true },
+  { id: 'richy', name: 'Richy', monogram: 'RC', sector: 'FMCG & Confectionery', logoUrl: '/assets/clients/richy.png', altText: 'Logo Richy — Độc Mác Design Client', orderIndex: 3, active: true },
+  { id: 'mtp-entertainment', name: 'M-TP Entertainment', monogram: 'MTP', sector: 'Entertainment', logoUrl: '/assets/clients/mtp-entertainment.png', altText: 'Logo M-TP Entertainment — Độc Mác Design Client', orderIndex: 4, active: true },
+  { id: 'california-fitness', name: 'California Fitness & Yoga', monogram: 'CF', sector: 'Wellness & Fitness', logoUrl: '/assets/clients/california-fitness.png', altText: 'Logo California Fitness & Yoga — Độc Mác Design Client', orderIndex: 5, active: true },
+  { id: 'pvi-insurance', name: 'PVI Insurance', monogram: 'PVI', sector: 'PetroVietnam Insurance', logoUrl: '/assets/clients/pvi-insurance.png', altText: 'Logo PVI Insurance — Độc Mác Design Client', orderIndex: 6, active: true },
+  { id: 'tvs-securities', name: 'TVS Capital', monogram: 'TVS', sector: 'Investment & Finance', logoUrl: '/assets/clients/tvs-securities.png', altText: 'Logo TVS — Độc Mác Design Client', orderIndex: 7, active: true },
+  { id: 'ancarat', name: 'ANCARAT', monogram: 'AC', sector: 'Fine Jewelry', logoUrl: '/assets/clients/ancarat.png', altText: 'Logo Ancarat — Độc Mác Design Client', orderIndex: 8, active: true },
+  { id: 'hanna-instruments', name: 'Hanna Instruments', monogram: 'HI', sector: 'Precision Technology', logoUrl: '/assets/clients/hanna-instruments.png', altText: 'Logo Hanna Instruments Vietnam — Độc Mác Design Client', orderIndex: 9, active: true },
+  { id: 'gala-royale-le-jardin', name: 'Gala Royale & Le Jardin', monogram: 'GR', sector: 'Events & Hospitality', logoUrl: '/assets/clients/gala-royale-le-jardin.png', altText: 'Logo Gala Royale & Le Jardin — Độc Mác Design Client', orderIndex: 10, active: true },
+  { id: 'nong-farm-to-grill', name: 'NONG – Farm to Grill', monogram: 'NF', sector: 'F&B Brand Design', logoUrl: '/assets/clients/nong-farm-to-grill.png', altText: 'Logo NONG Farm to Grill — Độc Mác Design', orderIndex: 11, active: true },
+  { id: 'mikenco', name: 'MIKENCO®', monogram: 'MK', sector: 'Luxury Fashion', logoUrl: '/assets/clients/mikenco.png', altText: 'Logo Mikenco — Độc Mác Design', orderIndex: 12, active: true },
+  { id: 'the-tailor-bar', name: 'The Tailor', monogram: 'TT', sector: 'Cocktail Bar & Lounge', logoUrl: '/assets/clients/the-tailor-bar.png', altText: 'Logo The Tailor Bar — Độc Mác Design', orderIndex: 13, active: true },
+  { id: 'fenice-bar', name: 'Fenice Cuisine & Bar', monogram: 'FB', sector: 'Fine Bar & Space', logoUrl: '/assets/clients/fenice-bar.png', altText: 'Logo Fenice Cuisine & Bar — Độc Mác Design', orderIndex: 14, active: true },
+  { id: 'lagoon-bar', name: 'LAGOON', monogram: 'LB', sector: 'Hospitality Bar', logoUrl: '/assets/clients/lagoon-bar.png', altText: 'Logo Lagoon Bar — Độc Mác Design', orderIndex: 15, active: true },
+  { id: 'miami-caffe', name: 'Miami Caffé', monogram: 'MC', sector: 'Café & Interior', logoUrl: '/assets/clients/miami-caffe.png', altText: 'Logo Miami Caffé — Độc Mác Design', orderIndex: 16, active: true },
+  { id: 'xuyen-tieu-hongkong', name: 'Xuyên Tiêu', monogram: 'XT', sector: 'Hong Kong Hotpot', logoUrl: '/assets/clients/xuyen-tieu-hongkong.png', altText: 'Logo Xuyên Tiêu Lẩu Hongkong — Độc Mác Design', orderIndex: 17, active: true },
+  { id: 'zone-your-mind', name: "Z'ONE", monogram: 'ZO', sector: 'F&B Brand Identity', logoUrl: '/assets/clients/zone-your-mind.png', altText: "Logo Z'ONE — Độc Mác Design", orderIndex: 18, active: true },
+  { id: 'vuon-nha-gom', name: 'Vườn Nhà Gốm', monogram: 'VG', sector: 'Ceramics & Craft', logoUrl: '/assets/clients/vuon-nha-gom.png', altText: 'Logo Vườn Nhà Gốm — Độc Mác Design', orderIndex: 19, active: true },
+  { id: 'anh-ba-tay', name: 'Anh Ba Tây', monogram: 'AB', sector: 'F&B Brand Design', logoUrl: '/assets/clients/anh-ba-tay.png', altText: 'Logo Anh Ba Tây — Độc Mác Design', orderIndex: 20, active: true },
+  { id: 'dai-bi-pagoda', name: 'Đại Bi Pagoda', monogram: 'DB', sector: 'Heritage Architecture', logoUrl: '/assets/clients/dai-bi-pagoda.png', altText: 'Logo Đại Bi Pagoda — Độc Mác Design', orderIndex: 21, active: true },
+  { id: 'chava-parfum', name: 'CHAVA Parfum de Paris', monogram: 'CV', sector: 'Fragrance & Luxury', logoUrl: '/assets/clients/chava-parfum.png', altText: 'Logo Chava Parfum de Paris — Độc Mác Design', orderIndex: 22, active: true },
+  { id: 'dong-gia-enterprise', name: 'Dong Gia Enterprise', monogram: 'DG', sector: 'Ceramics & Déco', logoUrl: '/assets/clients/dong-gia-enterprise.png', altText: 'Logo Dong Gia Enterprise — Độc Mác Design', orderIndex: 23, active: true },
+  { id: 'meat-and-meet', name: 'MEAT & MEET', monogram: 'MM', sector: 'Korean BBQ', logoUrl: '/assets/clients/meat-and-meet.png', altText: 'Logo Meat & Meet — Độc Mác Design', orderIndex: 24, active: true },
+  { id: 'mori-coffee', name: 'Mori Specialty Coffee', monogram: 'MS', sector: 'Specialty Coffee', logoUrl: '/assets/clients/mori-coffee.png', altText: 'Logo Mori Specialty Coffee — Độc Mác Design', orderIndex: 25, active: true },
+  { id: 'phin-xanh', name: 'Phin Xanh', monogram: 'PX', sector: 'Vietnamese Coffee', logoUrl: '/assets/clients/phin-xanh.png', altText: 'Logo Phin Xanh — Độc Mác Design', orderIndex: 26, active: true },
+  { id: 'chu-dimsum-house', name: 'Chu Dimsum House', monogram: 'CD', sector: 'Dimsum Restaurant', logoUrl: '/assets/clients/chu-dimsum-house.png', altText: 'Logo Chu Dimsum House — Độc Mác Design', orderIndex: 27, active: true },
+  { id: 'dong-tay-bakery', name: 'Đông Tây Bakery', monogram: 'DT', sector: 'Bakery & Coffee', logoUrl: '/assets/clients/dong-tay-bakery.png', altText: 'Logo Đông Tây Bakery & Coffee — Độc Mác Design', orderIndex: 28, active: true },
+  { id: 'thuan-viet', name: 'Thuần Việt', monogram: 'TV', sector: 'Heritage Food & Craft', logoUrl: '/assets/clients/thuan-viet.png', altText: 'Logo Thuần Việt — Độc Mác Design', orderIndex: 29, active: true },
+  { id: 'saigon-silk', name: 'Sài Gòn Silk', monogram: 'SG', sector: 'Heritage Textile', logoUrl: '/assets/clients/saigon-silk.png', altText: 'Logo Sài Gòn Silk — Độc Mác Design', orderIndex: 30, active: true },
+  { id: 'foellie', name: 'Foellie', monogram: 'FL', sector: 'Beauty & Lifestyle', logoUrl: '/assets/clients/foellie.png', altText: 'Logo Foellie — Độc Mác Design', orderIndex: 31, active: true },
+  { id: 'vesper', name: 'Vesper', monogram: 'VP', sector: 'Lifestyle Brand', logoUrl: '/assets/clients/vesper.png', altText: 'Logo Vesper — Độc Mác Design', orderIndex: 32, active: true },
+  { id: 'tulpa', name: 'TULPA', monogram: 'TP', sector: 'Creative Brand', logoUrl: '/assets/clients/tulpa.png', altText: 'Logo Tulpa — Độc Mác Design', orderIndex: 33, active: true },
+  { id: 'bavina', name: 'BAVINA', monogram: 'BV', sector: 'Natural Products', logoUrl: '/assets/clients/bavina.png', altText: 'Logo Bavina — Độc Mác Design', orderIndex: 34, active: true },
+  { id: 'sugar-cuisine', name: 'Sugar Cuisine', monogram: 'SC', sector: 'Culinary Studio', logoUrl: '/assets/clients/sugar-cuisine.png', altText: 'Logo Sugar Cuisine — Độc Mác Design', orderIndex: 35, active: true },
+  { id: 'cocopalm-resort', name: 'CocoPalm Resort & Spa', monogram: 'CP', sector: 'Resort & Spa', logoUrl: '/assets/clients/cocopalm-resort.png', altText: 'Logo CocoPalm Beach Resort & Spa — Độc Mác Design', orderIndex: 36, active: true },
+  { id: 'tu-vien-khanh-an', name: 'Tu Viện Khánh An', monogram: 'KA', sector: 'Cultural Space', logoUrl: '/assets/clients/tu-vien-khanh-an.png', altText: 'Logo Tu Viện Khánh An — Độc Mác Design', orderIndex: 37, active: true },
+  { id: 'unis', name: 'uniS', monogram: 'US', sector: 'Enterprise', logoUrl: '/assets/clients/unis.png', altText: 'Logo uniS — Độc Mác Design', orderIndex: 38, active: true },
+  { id: 'imed', name: 'iMED', monogram: 'IM', sector: 'Healthcare', logoUrl: '/assets/clients/imed.png', altText: 'Logo iMED — Độc Mác Design', orderIndex: 39, active: true },
+  { id: 'vinashisha', name: 'VinaShisha', monogram: 'VS', sector: 'Lounge Brand', logoUrl: '/assets/clients/vinashisha.png', altText: 'Logo VinaShisha — Độc Mác Design', orderIndex: 40, active: true },
+  { id: 'tmark', name: 'Tmark', monogram: 'TM', sector: 'E-Commerce', logoUrl: '/assets/clients/tmark.png', altText: 'Logo Tmark.vn — Độc Mác Design', orderIndex: 41, active: true },
+  { id: 'thuan-thien-shop', name: 'Thuận Thiên', monogram: 'TT', sector: 'Retail Brand', logoUrl: '/assets/clients/thuan-thien-shop.png', altText: 'Logo Thuận Thiên Shop — Độc Mác Design', orderIndex: 42, active: true },
 ];
+

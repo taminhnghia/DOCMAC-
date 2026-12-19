@@ -29,11 +29,11 @@ export function MaskTextReveal({
   );
 }
 
-/** Smooth viewport-triggered editorial reveal */
+/** Smooth viewport-triggered editorial reveal — guaranteed visible */
 export function RevealSection({
   children,
   delay = 0,
-  yOffset = 28,
+  yOffset = 18,
   className = '',
 }: {
   children: React.ReactNode;
@@ -46,10 +46,10 @@ export function RevealSection({
 
   return (
     <motion.div
-      initial={{ opacity: 0, y: yOffset }}
+      initial={{ opacity: 0.9, y: yOffset }}
       whileInView={{ opacity: 1, y: 0 }}
-      viewport={{ once: true, amount: 0.12 }}
-      transition={{ duration: 0.72, delay, ease: EDITORIAL_EASE }}
+      viewport={{ once: true, amount: 0.01 }}
+      transition={{ duration: 0.48, delay, ease: EDITORIAL_EASE }}
       className={className}
     >
       {children}
@@ -57,11 +57,10 @@ export function RevealSection({
   );
 }
 
-/** Exhibition curtain wipe reveal for featured photography */
+/** Exhibition subtle scale-settle reveal (never clips images invisible) */
 export function CurtainReveal({
   children,
   delay = 0,
-  direction = 'up',
   className = '',
 }: {
   children: React.ReactNode;
@@ -72,15 +71,12 @@ export function CurtainReveal({
   const reduced = useReducedMotion();
   if (reduced) return <div className={className}>{children}</div>;
 
-  const hiddenClip =
-    direction === 'left' ? 'inset(0% 100% 0% 0%)' : 'inset(100% 0% 0% 0%)';
-
   return (
     <motion.div
-      initial={{ clipPath: hiddenClip, scale: 1.04 }}
-      whileInView={{ clipPath: 'inset(0% 0% 0% 0%)', scale: 1 }}
-      viewport={{ once: true, amount: 0.15 }}
-      transition={{ duration: 0.9, delay, ease: EDITORIAL_EASE }}
+      initial={{ opacity: 0.95, y: 12, scale: 1.015 }}
+      whileInView={{ opacity: 1, y: 0, scale: 1 }}
+      viewport={{ once: true, amount: 0.01 }}
+      transition={{ duration: 0.5, delay, ease: EDITORIAL_EASE }}
       className={`overflow-hidden ${className}`}
     >
       {children}

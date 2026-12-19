@@ -17,14 +17,14 @@ export function ExhibitionPage() {
 
   return (
     <div className="bg-[#111111] text-white min-h-[85vh]">
-      <div className="max-w-[1440px] mx-auto px-5 sm:px-8 lg:px-12 py-14 lg:py-20 space-y-12">
+      <div className="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-10 py-8 sm:py-10 space-y-6 lg:space-y-8">
         {/* Header & Mode Switcher */}
-        <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 pb-8 border-b border-white/15">
-          <div className="space-y-3">
-            <p className="text-xs font-mono-tech uppercase tracking-[0.22em] text-[#B49B70]">
+        <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 pb-5 border-b border-white/15">
+          <div className="space-y-2">
+            <p className="text-[11px] font-mono-tech uppercase tracking-[0.22em] text-[#B49B70]">
               {t('Triển lãm Kỹ thuật số DOCMAC', 'DOCMAC Virtual Gallery')}
             </p>
-            <h1 className="font-editorial text-4xl sm:text-5xl text-white">
+            <h1 className="font-editorial text-3xl sm:text-4xl lg:text-5xl text-white">
               {t('Đối Thoại Giữa Di Sản & Đương Đại', 'Dialogues: Heritage × Contemporary')}
             </h1>
           </div>
@@ -64,7 +64,7 @@ export function ExhibitionPage() {
                   src={activeWork.imageUrl}
                   alt={lang === 'vi' ? activeWork.titleVi : activeWork.titleEn}
                   referrerPolicy="no-referrer"
-                  className="w-full max-h-[64vh] object-contain mx-auto"
+                  className="w-full max-h-[52vh] sm:max-h-[58vh] object-contain mx-auto"
                 />
                 <button
                   type="button"
@@ -186,17 +186,17 @@ export function JournalPage() {
   const published = journalPosts.filter((p) => p.status === 'published');
 
   return (
-    <div className="max-w-[1440px] mx-auto px-5 sm:px-8 lg:px-12 py-16 lg:py-24">
-      <div className="pb-12 border-b border-[#111111]/12 space-y-4 max-w-3xl">
-        <p className="text-xs font-mono-tech uppercase tracking-[0.2em] text-[#A00000]">
+    <div className="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-10 py-8 sm:py-10 lg:py-12">
+      <div className="pb-6 border-b border-[#111111]/12 space-y-2.5 max-w-3xl">
+        <p className="text-[11px] font-mono-tech uppercase tracking-[0.2em] text-[#A00000]">
           {t('Tạp chí Sáng tạo Độc Mác', 'DOCMAC Journal')}
         </p>
-        <h1 className="font-editorial text-4xl sm:text-6xl text-[#111111] leading-[1.06]">
+        <h1 className="font-editorial text-3xl sm:text-4xl lg:text-5xl text-[#111111] leading-[1.08]">
           {t('Nghiên Cứu Văn Hóa & Tư Duy Thiết Kế', 'Cultural Essays & Design Thinking')}
         </h1>
       </div>
 
-      <div className="mt-12 grid grid-cols-1 md:grid-cols-3 gap-10">
+      <div className="mt-6 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 lg:gap-8">
         {published.map((post) => (
           <article key={post.id} className="group">
             <Link to={`/journal/${post.slug}`} className="block space-y-4">

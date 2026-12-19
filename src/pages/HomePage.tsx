@@ -78,11 +78,14 @@ export function HomePage() {
       {/* 01. Compact Cinematic Hero (72vh so marquee & company info peek above the fold) */}
       <section
         ref={heroRef}
-        className="relative min-h-[70vh] lg:min-h-[74vh] max-h-[690px] w-full flex items-end bg-[#111111] text-white overflow-hidden"
+        className="relative min-h-[54vh] sm:min-h-[64vh] lg:min-h-[68vh] max-h-[600px] w-full flex items-end bg-[#111111] text-white overflow-hidden"
       >
         <motion.img
           src={STUDIO_VISUALS.heroAtelier}
           alt="DOCMAC Design Studio Atelier"
+          loading="eager"
+          decoding="sync"
+          fetchPriority="high"
           referrerPolicy="no-referrer"
           style={prefersReduced ? undefined : { y: heroImgY, scale: heroImgScale }}
           className="absolute inset-0 w-full h-full object-cover object-center opacity-80 will-change-transform"
@@ -91,12 +94,12 @@ export function HomePage() {
 
         <motion.div
           style={prefersReduced ? undefined : { y: heroTextY, opacity: heroTextOpacity }}
-          className="relative z-10 max-w-[1440px] w-full mx-auto px-5 sm:px-8 lg:px-12 pt-28 pb-12 lg:pb-14 will-change-transform"
+          className="relative z-10 max-w-[1440px] w-full mx-auto px-4 sm:px-6 lg:px-10 pt-20 sm:pt-24 pb-8 sm:pb-10 lg:pb-12 will-change-transform"
         >
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-end">
-            <div className="lg:col-span-9 space-y-4">
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-end">
+            <div className="lg:col-span-9 space-y-3">
               <MaskTextReveal delay={0.04}>
-                <p className="text-[11px] font-mono-tech tracking-[0.22em] uppercase text-[#E7DFD2]">
+                <p className="text-[10px] sm:text-[11px] font-mono-tech tracking-[0.2em] uppercase text-[#E7DFD2]">
                   {t(
                     'Independent Creative Design Studio · Est. 2017 · TP. Hồ Chí Minh',
                     'Independent Creative Design Studio · Est. 2017 · Ho Chi Minh City'
@@ -105,7 +108,7 @@ export function HomePage() {
               </MaskTextReveal>
 
               <MaskTextReveal delay={0.12}>
-                <h1 className="font-editorial text-3xl sm:text-5xl lg:text-[4rem] font-medium leading-[1.06] tracking-[-0.015em] text-white max-w-4xl">
+                <h1 className="font-editorial text-[1.95rem] sm:text-4xl lg:text-[3.5rem] font-medium leading-[1.08] tracking-[-0.015em] text-white max-w-4xl">
                   {heroHeadline}
                 </h1>
               </MaskTextReveal>
@@ -164,8 +167,8 @@ export function HomePage() {
         aria-label={t('Thông tin doanh nghiệp', 'Company Snapshot')}
         className="bg-[#F5F2EB] border-b border-[#111111]/12"
       >
-        <div className="max-w-[1440px] mx-auto px-5 sm:px-8 lg:px-12 grid grid-cols-2 lg:grid-cols-5 divide-y sm:divide-y-0 lg:divide-x divide-[#111111]/12">
-          <div className="py-4 pr-4">
+        <div className="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-10 grid grid-cols-2 lg:grid-cols-5 divide-y sm:divide-y-0 lg:divide-x divide-[#111111]/12">
+          <div className="py-3 pr-3">
             <p className="text-[10px] font-mono-tech uppercase tracking-[0.16em] text-[#A00000]">
               {t('Pháp nhân', 'Studio')}
             </p>
@@ -223,9 +226,9 @@ export function HomePage() {
       </section>
 
       {/* 04. Compact Featured Works (All 6 Projects Visible in 2 Clean Rows) */}
-      <section className="bg-white border-b border-[#111111]/10 py-14 lg:py-16">
-        <div className="max-w-[1440px] mx-auto px-5 sm:px-8 lg:px-12">
-          <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 pb-6 border-b border-[#111111]/12">
+      <section className="bg-white border-b border-[#111111]/10 py-9 sm:py-11 lg:py-12">
+        <div className="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-10">
+          <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3 pb-5 border-b border-[#111111]/12">
             <div>
               <p className="text-[11px] font-mono-tech uppercase tracking-[0.2em] text-[#A00000]">
                 {t('Tuyển chọn Tác phẩm', 'Selected Works')}
@@ -274,7 +277,7 @@ export function HomePage() {
           </div>
 
           {showcaseMode === 'grid' ? (
-            <div className="mt-8 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-x-6 gap-y-9">
+            <div className="mt-6 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-x-5 gap-y-7 lg:gap-x-6 lg:gap-y-8">
               {featuredProjects.map((project, index) => {
                 const altText =
                   (lang === 'vi' ? project.coverAltVi : project.coverAltEn) ||
@@ -288,12 +291,15 @@ export function HomePage() {
                     >
                       <CurtainReveal delay={index % 3 * 0.06}>
                         <MediaFrame
-                          src={project.coverImage}
+                          src={project.thumbImage || project.coverImage}
+                          srcSet={project.coverSrcSet}
+                          sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
                           alt={altText}
                           title={project.coverTitle || altText}
                           width={project.coverWidth}
                           height={project.coverHeight}
                           aspectClass="aspect-[16/10]"
+                          priority={index < 3}
                           overlayKicker={`${project.category} · ${project.year}`}
                           overlayMeta={t('Xem Case Study', 'Open Case Study')}
                           showHoverArrow
@@ -373,7 +379,9 @@ export function HomePage() {
                 <div className="lg:col-span-5 lg:sticky lg:top-24 space-y-3">
                   <Link to={`/works/${activePreviewProject.slug}`} data-cursor="view" className="block group">
                     <MediaFrame
-                      src={activePreviewProject.coverImage}
+                      src={activePreviewProject.thumbImage || activePreviewProject.coverImage}
+                      srcSet={activePreviewProject.coverSrcSet}
+                      sizes="(max-width: 1024px) 100vw, 42vw"
                       alt={
                         (lang === 'vi' ? activePreviewProject.coverAltVi : activePreviewProject.coverAltEn) ||
                         (lang === 'vi' ? activePreviewProject.titleVi : activePreviewProject.titleEn)
@@ -418,18 +426,18 @@ export function HomePage() {
       <HorizontalShowcaseRail projects={reelProjects.length > 0 ? reelProjects : featuredProjects} />
 
       {/* 06. Unified Interactive Studio Hub (Services + 6-Step Process + Before/After Slider in ONE crisp view!) */}
-      <section className="max-w-[1440px] mx-auto px-5 sm:px-8 lg:px-12 py-14 lg:py-16">
-        <div className="flex flex-col md:flex-row md:items-end justify-between gap-5 pb-6 border-b border-[#111111]/12">
+      <section className="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-10 py-9 sm:py-11 lg:py-12">
+        <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 pb-5 border-b border-[#111111]/12">
           <div>
             <p className="text-[11px] font-mono-tech uppercase tracking-[0.2em] text-[#A00000]">
               {t('Năng lực & Quy trình', 'Capabilities & Craft')}
             </p>
-            <h2 className="font-editorial text-2xl sm:text-4xl text-[#111111] mt-1">
+            <h2 className="font-editorial text-2xl sm:text-3xl lg:text-4xl text-[#111111] mt-1">
               {t('Khám phá Cách Độc Mác Làm Việc', 'How DOCMAC Crafts Brands')}
             </h2>
           </div>
 
-          <div className="inline-flex border border-[#111111]/15 bg-white">
+          <div className="flex border border-[#111111]/15 bg-white overflow-x-auto no-scrollbar max-w-full">
             {(
               [
                 { id: 'services', label: t('01. 7 Dịch vụ', '01. Disciplines') },
@@ -591,9 +599,9 @@ export function HomePage() {
       </section>
 
       {/* 07. Compact Dark Heritage Wing + 3D Tilt Cards */}
-      <section className="bg-[#111111] text-white py-14 lg:py-16">
-        <div className="max-w-[1440px] mx-auto px-5 sm:px-8 lg:px-12">
-          <div className="flex flex-col md:flex-row md:items-end justify-between gap-5 pb-8 border-b border-white/15">
+      <section className="bg-[#111111] text-white py-9 sm:py-11 lg:py-12">
+        <div className="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-10">
+          <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 pb-6 border-b border-white/15">
             <div>
               <p className="text-[11px] font-mono-tech uppercase tracking-[0.2em] text-[#B49B70]">
                 {t('Thư viện Di sản Mỹ thuật', 'Curatorial Wing')}
@@ -655,7 +663,7 @@ export function HomePage() {
       </section>
 
       {/* 08. Compact Creative Tools + Journal Split Grid */}
-      <section className="max-w-[1440px] mx-auto px-5 sm:px-8 lg:px-12 py-14 lg:py-16 grid grid-cols-1 lg:grid-cols-12 gap-12">
+      <section className="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-10 py-9 sm:py-11 lg:py-12 grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10">
         {/* Left: Interactive Creative Lab (Compact 2×2 + 2) */}
         <div className="lg:col-span-7 space-y-6">
           <div className="flex items-end justify-between gap-4 pb-4 border-b border-[#111111]/12">
@@ -750,10 +758,10 @@ export function HomePage() {
 
       {/* 09. Crisp Final Crimson CTA */}
       <section
-        className="text-white py-14 lg:py-16"
+        className="text-white py-9 sm:py-11 lg:py-12"
         style={{ backgroundColor: 'var(--docmac-crimson)' }}
       >
-        <div className="max-w-[1440px] mx-auto px-5 sm:px-8 lg:px-12 flex flex-col lg:flex-row lg:items-center justify-between gap-8">
+        <div className="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-10 flex flex-col lg:flex-row lg:items-center justify-between gap-6">
           <div className="space-y-2 max-w-2xl">
             <p className="text-[11px] font-mono-tech uppercase tracking-[0.2em] text-white/75">
               {t('Bắt đầu Dự án Mới', 'Commission & Collaboration')}

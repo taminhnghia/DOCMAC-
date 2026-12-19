@@ -76,33 +76,35 @@ export function WorksPage() {
   const activePreview = filtered[hoveredIdx] || filtered[0];
   const lightboxProject = lightboxIdx !== null ? filtered[lightboxIdx] : null;
 
+  const hasFilters = searchTerm.trim() !== '' || selectedCategory !== 'All' || selectedStyle !== 'All';
+
   return (
-    <div className="max-w-[1440px] mx-auto px-5 sm:px-8 lg:px-12 py-16 lg:py-24">
-      {/* Header */}
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 pb-12 border-b border-[#111111]/12 items-end">
-        <div className="lg:col-span-7 space-y-4">
-          <p className="text-xs font-mono-tech uppercase tracking-[0.2em] text-[#A00000]">
+    <div className="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-10 py-7 sm:py-9 lg:py-11">
+      {/* Compact Header */}
+      <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-4 pb-5 border-b border-[#111111]/12">
+        <div className="space-y-1.5 max-w-2xl">
+          <p className="text-[11px] font-mono-tech uppercase tracking-[0.2em] text-[#A00000]">
             {t(
               `Danh mục Tác phẩm · ${publishedProjects.length} dự án xác thực`,
               `Selected Archive · ${publishedProjects.length} Verified Works`
             )}
           </p>
-          <h1 className="font-editorial text-4xl sm:text-6xl text-[#111111] leading-[1.06]">
+          <h1 className="font-editorial text-3xl sm:text-4xl lg:text-5xl text-[#111111] leading-[1.08]">
             {t('Dự án & Case Studies', 'Portfolio & Case Studies')}
           </h1>
-          <p className="text-base text-[#444444] max-w-2xl leading-relaxed">
+          <p className="text-xs sm:text-sm text-[#444444] leading-relaxed">
             {t(
-              'Tổng hợp các dự án thương hiệu, bao bì, minh họa mỹ thuật và không gian tiêu biểu từ hành trình sáng tạo của Độc Mác Design.',
-              'Curated commissions spanning brand identity, tactile packaging, Vietnamese folk illustration, and Wabi-Sabi hospitality architecture.'
+              'Tổng hợp dự án thương hiệu, bao bì, minh họa mỹ thuật và không gian tiêu biểu từ Độc Mác Design.',
+              'Curated commissions spanning brand identity, packaging, folk illustration, and Wabi-Sabi brand spaces.'
             )}
           </p>
         </div>
 
-        <div className="lg:col-span-5 flex flex-wrap items-center lg:justify-end gap-2">
+        <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar shrink-0">
           <button
             type="button"
             onClick={() => setViewMode('gallery')}
-            className={`inline-flex items-center gap-1.5 px-3.5 py-2.5 text-xs font-mono-tech uppercase cursor-pointer border transition-colors ${
+            className={`inline-flex items-center gap-1.5 px-3 py-2 text-[11px] font-mono-tech uppercase whitespace-nowrap shrink-0 cursor-pointer border transition-colors ${
               viewMode === 'gallery'
                 ? 'bg-[#111111] text-white border-[#111111]'
                 : 'bg-white text-[#444444] border-[#111111]/15 hover:text-[#111111]'
@@ -114,19 +116,19 @@ export function WorksPage() {
           <button
             type="button"
             onClick={() => setViewMode('grid3')}
-            className={`inline-flex items-center gap-1.5 px-3.5 py-2.5 text-xs font-mono-tech uppercase cursor-pointer border transition-colors ${
+            className={`inline-flex items-center gap-1.5 px-3 py-2 text-[11px] font-mono-tech uppercase whitespace-nowrap shrink-0 cursor-pointer border transition-colors ${
               viewMode === 'grid3'
                 ? 'bg-[#111111] text-white border-[#111111]'
                 : 'bg-white text-[#444444] border-[#111111]/15 hover:text-[#111111]'
             }`}
           >
             <Grid3X3 className="w-3.5 h-3.5" />
-            {t('Lưới 3 cột', '3-Col Grid')}
+            {t('Lưới', 'Grid')}
           </button>
           <button
             type="button"
             onClick={() => setViewMode('index')}
-            className={`inline-flex items-center gap-1.5 px-3.5 py-2.5 text-xs font-mono-tech uppercase cursor-pointer border transition-colors ${
+            className={`inline-flex items-center gap-1.5 px-3 py-2 text-[11px] font-mono-tech uppercase whitespace-nowrap shrink-0 cursor-pointer border transition-colors ${
               viewMode === 'index'
                 ? 'bg-[#111111] text-white border-[#111111]'
                 : 'bg-white text-[#444444] border-[#111111]/15 hover:text-[#111111]'
@@ -138,53 +140,84 @@ export function WorksPage() {
         </div>
       </div>
 
-      {/* Filter & Search Bar */}
-      <div className="py-8 border-b border-[#111111]/12 grid grid-cols-1 lg:grid-cols-12 gap-5 items-center">
-        <div className="lg:col-span-4 relative">
-          <Search className="w-4 h-4 text-[#444444] absolute left-3.5 top-1/2 -translate-y-1/2" />
+      {/* Single-Row Compact Filter Toolbar */}
+      <div className="py-3 border-b border-[#111111]/12 flex flex-col md:flex-row md:items-center gap-2.5">
+        <div className="relative flex-1 min-w-0 md:max-w-sm">
+          <Search className="w-3.5 h-3.5 text-[#444444] absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
           <input
             type="search"
             value={searchTerm}
             onChange={(e) => setSearchTerm(e.target.value)}
             placeholder={t('Tìm dự án, ngành hàng, từ khóa...', 'Search works, industry, keyword...')}
-            className="w-full bg-white border border-[#111111]/15 pl-10 pr-4 py-2.5 text-sm text-[#111111] focus:outline-none focus:border-[#A00000]"
+            className="w-full h-9 bg-white border border-[#111111]/15 pl-9 pr-3 text-xs sm:text-sm text-[#111111] focus:outline-none focus:border-[#A00000]"
           />
         </div>
 
-        <div className="lg:col-span-5 flex flex-wrap gap-2">
-          {categories.map((cat) => (
-            <button
-              key={cat}
-              type="button"
-              onClick={() => setSelectedCategory(cat)}
-              className={`px-3.5 py-2 text-xs font-mono-tech transition-colors cursor-pointer whitespace-nowrap ${
-                selectedCategory === cat
-                  ? 'bg-[#A00000] text-white'
-                  : 'bg-white border border-[#111111]/12 text-[#444444] hover:border-[#111111]'
-              }`}
-            >
-              {cat === 'All' ? t('Tất cả dịch vụ', 'All Disciplines') : cat}
-            </button>
-          ))}
-        </div>
-
-        <div className="lg:col-span-3 flex items-center lg:justify-end gap-2">
-          <label htmlFor="style-filter" className="text-xs font-mono-tech text-[#444444] uppercase">
-            {t('Phong cách:', 'Style:')}
-          </label>
+        <div className="grid grid-cols-2 sm:flex items-center gap-2 flex-wrap md:flex-nowrap md:ml-auto">
           <select
-            id="style-filter"
-            value={selectedStyle}
-            onChange={(e) => setSelectedStyle(e.target.value)}
-            className="bg-white border border-[#111111]/15 px-3 py-2 text-xs font-mono-tech text-[#111111] focus:outline-none focus:border-[#A00000]"
+            aria-label={t('Lọc theo dịch vụ', 'Filter by discipline')}
+            value={selectedCategory}
+            onChange={(e) => setSelectedCategory(e.target.value)}
+            className="h-9 bg-white border border-[#111111]/15 px-2.5 text-xs font-mono-tech text-[#111111] focus:outline-none focus:border-[#A00000] min-w-0"
           >
-            {styles.map((s) => (
-              <option key={s} value={s}>
-                {s === 'All' ? t('Tất cả', 'All') : s}
+            {categories.map((cat) => (
+              <option key={cat} value={cat}>
+                {cat === 'All' ? t('Dịch vụ: Tất cả', 'Discipline: All') : cat}
               </option>
             ))}
           </select>
+
+          <select
+            id="style-filter"
+            aria-label={t('Lọc theo phong cách', 'Filter by style')}
+            value={selectedStyle}
+            onChange={(e) => setSelectedStyle(e.target.value)}
+            className="h-9 bg-white border border-[#111111]/15 px-2.5 text-xs font-mono-tech text-[#111111] focus:outline-none focus:border-[#A00000] min-w-0"
+          >
+            {styles.map((s) => (
+              <option key={s} value={s}>
+                {s === 'All' ? t('Phong cách: Tất cả', 'Style: All') : s}
+              </option>
+            ))}
+          </select>
+
+          <div className="col-span-2 sm:col-span-1 flex items-center justify-between sm:justify-end gap-2 pl-1">
+            <span className="text-[11px] font-mono-tech text-[#444444] whitespace-nowrap">
+              {filtered.length}/{publishedProjects.length} {t('dự án', 'works')}
+            </span>
+            {hasFilters && (
+              <button
+                type="button"
+                onClick={() => {
+                  setSearchTerm('');
+                  setSelectedCategory('All');
+                  setSelectedStyle('All');
+                }}
+                className="h-8 px-2.5 border border-[#A00000]/35 text-[11px] font-mono-tech uppercase text-[#A00000] hover:bg-[#A00000] hover:text-white transition-colors cursor-pointer whitespace-nowrap"
+              >
+                {t('Xóa lọc', 'Reset')}
+              </button>
+            )}
+          </div>
         </div>
+      </div>
+
+      {/* Single-Row Scrollable Quick Category Strip (Mobile + Desktop) */}
+      <div className="py-2.5 border-b border-[#111111]/10 flex items-center gap-1.5 overflow-x-auto no-scrollbar">
+        {categories.map((cat) => (
+          <button
+            key={cat}
+            type="button"
+            onClick={() => setSelectedCategory(cat)}
+            className={`px-3 py-1 text-[11px] font-mono-tech transition-colors cursor-pointer whitespace-nowrap shrink-0 ${
+              selectedCategory === cat
+                ? 'bg-[#A00000] text-white'
+                : 'bg-white border border-[#111111]/12 text-[#444444] hover:border-[#111111]'
+            }`}
+          >
+            {cat === 'All' ? t('Tất cả', 'All') : cat}
+          </button>
+        ))}
       </div>
 
       {/* Results */}
@@ -206,7 +239,7 @@ export function WorksPage() {
           </button>
         </div>
       ) : viewMode === 'gallery' ? (
-        <div className="mt-12 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-12 gap-y-14 md:gap-x-10">
+        <div className="mt-6 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-12 gap-y-8 md:gap-x-6">
           {filtered.map((project, idx) => {
             const altText =
               (lang === 'vi' ? project.coverAltVi : project.coverAltEn) ||
@@ -220,12 +253,15 @@ export function WorksPage() {
                   <Link to={`/works/${project.slug}`} data-cursor="view" className="block group">
                     <CurtainReveal delay={idx % 2 === 0 ? 0 : 0.08}>
                       <MediaFrame
-                        src={project.coverImage}
+                        src={project.thumbImage || project.coverImage}
+                        srcSet={project.coverSrcSet}
+                        sizes="(max-width: 1024px) 100vw, 55vw"
                         alt={altText}
                         title={project.coverTitle || altText}
                         width={project.coverWidth}
                         height={project.coverHeight}
                         aspectClass={idx % 3 === 0 ? 'aspect-[16/10]' : 'aspect-[4/3]'}
+                        priority={idx < 2}
                         overlayKicker={`${project.category} · ${project.year}`}
                         overlayMeta={t('Mở Case Study', 'Open Case Study')}
                         showHoverArrow
@@ -267,7 +303,7 @@ export function WorksPage() {
           })}
         </div>
       ) : viewMode === 'grid3' ? (
-        <div className="mt-12 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-x-8 gap-y-12">
+        <div className="mt-6 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-x-5 gap-y-7 lg:gap-x-6 lg:gap-y-8">
           {filtered.map((project, idx) => {
             const altText =
               (lang === 'vi' ? project.coverAltVi : project.coverAltEn) ||
@@ -278,12 +314,15 @@ export function WorksPage() {
                   <div className="relative">
                     <Link to={`/works/${project.slug}`} data-cursor="view" className="block">
                       <MediaFrame
-                        src={project.coverImage}
+                        src={project.thumbImage || project.coverImage}
+                        srcSet={project.coverSrcSet}
+                        sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
                         alt={altText}
                         title={project.coverTitle || altText}
                         width={project.coverWidth}
                         height={project.coverHeight}
                         aspectClass="aspect-[4/3]"
+                        priority={idx < 3}
                         overlayKicker={project.style}
                         overlayMeta={project.year}
                         showHoverArrow
@@ -313,7 +352,7 @@ export function WorksPage() {
           })}
         </div>
       ) : (
-        <div className="mt-10 grid grid-cols-1 lg:grid-cols-12 gap-10 items-start">
+        <div className="mt-6 grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
           <div className="lg:col-span-7 bg-white border border-[#111111]/12 divide-y divide-[#111111]/10">
             {filtered.map((project, idx) => {
               const isActive = idx === hoveredIdx;

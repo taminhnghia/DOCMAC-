@@ -114,8 +114,8 @@ export function StartProjectPage() {
   }
 
   return (
-    <div className="max-w-5xl mx-auto px-5 sm:px-8 py-16 lg:py-24 space-y-10">
-      <div className="space-y-4">
+    <div className="max-w-5xl mx-auto px-4 sm:px-6 py-8 sm:py-10 lg:py-12 space-y-6">
+      <div className="space-y-2.5">
         <p className="text-xs font-mono-tech uppercase tracking-[0.2em] text-[#A00000]">
           {t('Đăng ký Dự án & Creative Brief', 'Project Inquiry & Brief Builder')}
         </p>
