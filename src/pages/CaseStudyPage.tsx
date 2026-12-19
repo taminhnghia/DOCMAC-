@@ -2,7 +2,6 @@ import { useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { ArrowLeft, ArrowRight, Maximize2, X } from 'lucide-react';
 import { useStudio } from '../context/StudioContext';
-import { STUDIO_VISUALS } from '../data/docmacData';
 import { MediaFrame } from '../components/MediaFrame';
 
 export function CaseStudyPage() {
@@ -200,22 +199,38 @@ export function CaseStudyPage() {
               </p>
             </div>
 
-            <div className="md:col-span-7">
-              <MediaFrame
-                src={STUDIO_VISUALS.craftSketching}
-                alt={t('Phác thảo và hoàn thiện chi tiết thủ công', 'Behind the scenes sketching & craft refinement')}
-                aspectClass="aspect-[4/3]"
-                caption={t(
-                  'Fig. 02 — Quá trình nghiên cứu nét vẽ tay, tỷ lệ và thử nghiệm vật liệu tại xưởng Độc Mác.',
-                  'Fig. 02 — Behind the scenes: hand-drawn exploration and material swatch proofing.'
-                )}
-              />
+            <div className="md:col-span-7 space-y-6">
+              {(project.galleryImages && project.galleryImages.length > 0
+                ? project.galleryImages.slice(0, 2)
+                : []
+              ).map((boardUrl, idx) => (
+                <div key={boardUrl} className="relative group">
+                  <MediaFrame
+                    src={boardUrl}
+                    alt={`${lang === 'vi' ? project.titleVi : project.titleEn} — Board ${idx + 2}`}
+                    aspectClass="aspect-[16/10]"
+                    caption={t(
+                      `Fig. 0${idx + 2} — Bảng trình bày chi tiết gốc từ docmac.design (${project.clientName}).`,
+                      `Fig. 0${idx + 2} — Original presentation board from docmac.design (${project.clientName}).`
+                    )}
+                  />
+                  <button
+                    type="button"
+                    onClick={() => setLightboxSrc(boardUrl)}
+                    aria-label="Open full-screen board viewer"
+                    className="absolute top-3 right-3 bg-[#111111]/80 text-white px-3 py-1.5 text-[11px] font-mono-tech uppercase inline-flex items-center gap-1.5 hover:bg-[#A00000] transition-colors cursor-pointer"
+                  >
+                    <Maximize2 className="w-3 h-3" />
+                    {t('Phóng to', 'Inspect')}
+                  </button>
+                </div>
+              ))}
             </div>
           </div>
         </div>
 
         {/* 21–24. Credits, Start Similar Project & Next Navigation */}
-        <div className="py-16 grid grid-cols-1 lg:grid-cols-12 gap-10 items-center border-b border-[#111111]/12">
+        <div className="py-14 grid grid-cols-1 lg:grid-cols-12 gap-8 items-center border-b border-[#111111]/12">
           <div className="lg:col-span-7 space-y-2">
             <p className="text-xs font-mono-tech uppercase tracking-[0.18em] text-[#444444]">
               {t('Thực hiện bởi', 'Creative Credits')}
@@ -224,10 +239,20 @@ export function CaseStudyPage() {
               DOCMAC Design Studio · Ho Chi Minh City, Vietnam
             </p>
           </div>
-          <div className="lg:col-span-5 flex flex-wrap lg:justify-end gap-4">
+          <div className="lg:col-span-5 flex flex-wrap lg:justify-end gap-3">
+            {project.sourceUrl && (
+              <a
+                href={project.sourceUrl}
+                target="_blank"
+                rel="noreferrer"
+                className="px-5 py-3.5 text-xs font-mono-tech tracking-[0.1em] uppercase border border-[#111111]/25 text-[#111111] hover:border-[#A00000] hover:text-[#A00000] transition-colors"
+              >
+                {t('Xem bản gốc docmac.design', 'View on docmac.design')} ↗
+              </a>
+            )}
             <Link
               to={`/start-a-project?ref=${encodeURIComponent(project.titleEn)}`}
-              className="px-7 py-3.5 text-xs font-medium tracking-[0.14em] uppercase text-white"
+              className="px-6 py-3.5 text-xs font-medium tracking-[0.14em] uppercase text-white"
               style={{ backgroundColor: 'var(--docmac-crimson)' }}
             >
               {t('Khởi tạo Dự án Tương tự', 'Start a Similar Project')}

@@ -23,7 +23,8 @@ import {
   handleFirestoreError,
   OperationType,
   testFirestoreConnection,
-  BOOTSTRAPPED_ADMIN_EMAIL,
+  isBootstrappedAdminEmail,
+  isSuperAdminEmail,
 } from '../lib/firebase';
 import {
   ArtLibraryEntry,
@@ -46,6 +47,7 @@ interface StudioContextValue {
   user: User | null;
   authReady: boolean;
   isAdmin: boolean;
+  isSuperAdmin: boolean;
   firestoreConnected: boolean;
   signInWithGoogle: () => Promise<void>;
   signOutUser: () => Promise<void>;
@@ -90,6 +92,7 @@ export function StudioProvider({ children }: { children: React.ReactNode }) {
   const [user, setUser] = useState<User | null>(null);
   const [authReady, setAuthReady] = useState(false);
   const [isAdmin, setIsAdmin] = useState(false);
+  const [isSuperAdmin, setIsSuperAdmin] = useState(false);
   const [firestoreConnected, setFirestoreConnected] = useState(true);
 
   const [siteSettings, setSiteSettings] = useState<SiteSettingsData>(DEFAULT_SITE_SETTINGS);
@@ -127,8 +130,10 @@ export function StudioProvider({ children }: { children: React.ReactNode }) {
     const unsub = onAuthStateChanged(auth, async (firebaseUser) => {
       setUser(firebaseUser);
       if (firebaseUser) {
+        const superAdmin =
+          isSuperAdminEmail(firebaseUser.email) && firebaseUser.emailVerified;
         const isBootstrappedAdmin =
-          firebaseUser.email === BOOTSTRAPPED_ADMIN_EMAIL && firebaseUser.emailVerified;
+          isBootstrappedAdminEmail(firebaseUser.email) && firebaseUser.emailVerified;
         let hasAdminDoc = false;
         if (!isBootstrappedAdmin) {
           try {
@@ -138,6 +143,7 @@ export function StudioProvider({ children }: { children: React.ReactNode }) {
             hasAdminDoc = false;
           }
         }
+        setIsSuperAdmin(superAdmin);
         setIsAdmin(isBootstrappedAdmin || hasAdminDoc);
 
         // Ensure user profile exists in /users/{uid} (strictly role: 'client')
@@ -159,6 +165,7 @@ export function StudioProvider({ children }: { children: React.ReactNode }) {
         }
       } else {
         setIsAdmin(false);
+        setIsSuperAdmin(false);
       }
       setAuthReady(true);
     });
@@ -192,24 +199,41 @@ export function StudioProvider({ children }: { children: React.ReactNode }) {
       }
 
       // 2. Projects (bounded with limit + published filter for public reads)
+      // Merge Firestore overrides onto the 32 verified docmac.design projects while ignoring stale sample placeholders.
+      const LEGACY_SAMPLE_SLUGS = new Set([
+        'trau-viet-heritage',
+        'dong-ho-cashew-packaging',
+        'nong-farm-to-grill',
+        'fenice-lagoon-spaces',
+        'xom-cai-miami-coffee',
+        'mikenco-pavet-retail',
+      ]);
       const projQuery = isAdmin
-        ? query(collection(db, 'projects'), limit(50))
-        : query(collection(db, 'projects'), where('status', '==', 'published'), limit(50));
+        ? query(collection(db, 'projects'), limit(80))
+        : query(collection(db, 'projects'), where('status', '==', 'published'), limit(80));
       const projSnap = await getDocs(projQuery);
       if (!projSnap.empty) {
-        const dbProjects: ProjectItem[] = projSnap.docs.map((d) => {
+        const mergedBySlug = new Map<string, ProjectItem>();
+        for (const base of INITIAL_PROJECTS) {
+          mergedBySlug.set(base.slug, base);
+        }
+        for (const d of projSnap.docs) {
           const data = d.data();
-          const fallback = INITIAL_PROJECTS.find((p) => p.slug === data.slug);
-          return {
+          const slug = String(data.slug || d.id);
+          const isLegacySample =
+            LEGACY_SAMPLE_SLUGS.has(slug) && data.isSampleVisual !== false;
+          if (isLegacySample) continue;
+          const fallback = INITIAL_PROJECTS.find((p) => p.slug === slug);
+          mergedBySlug.set(slug, {
             id: d.id,
-            slug: String(data.slug || d.id),
+            slug,
             titleVi: String(data.titleVi || fallback?.titleVi || ''),
             titleEn: String(data.titleEn || fallback?.titleEn || ''),
             clientName: String(data.clientName || fallback?.clientName || 'DOCMAC Studio'),
             category: String(data.category || fallback?.category || 'Branding'),
             industry: String(data.industry || fallback?.industry || 'Creative'),
             style: String(data.style || fallback?.style || 'Heritage'),
-            year: String(data.year || '2025'),
+            year: String(data.year || fallback?.year || '2025'),
             summaryVi: String(data.summaryVi || fallback?.summaryVi || ''),
             summaryEn: String(data.summaryEn || fallback?.summaryEn || ''),
             challengeVi: String(data.challengeVi || fallback?.challengeVi || ''),
@@ -219,6 +243,8 @@ export function StudioProvider({ children }: { children: React.ReactNode }) {
             deliverables: fallback?.deliverables || ['Brand Strategy', 'Visual Identity', 'Art Direction'],
             palette: fallback?.palette || ['#A00000', '#111111', '#F5F2EB', '#B49B70'],
             coverImage: String(data.coverImage || fallback?.coverImage || INITIAL_PROJECTS[0].coverImage),
+            galleryImages: fallback?.galleryImages,
+            sourceUrl: fallback?.sourceUrl,
             coverAltVi: data.coverAltVi ? String(data.coverAltVi) : fallback?.coverAltVi,
             coverAltEn: data.coverAltEn ? String(data.coverAltEn) : fallback?.coverAltEn,
             coverTitle: data.coverTitle ? String(data.coverTitle) : fallback?.coverTitle,
@@ -226,14 +252,16 @@ export function StudioProvider({ children }: { children: React.ReactNode }) {
             coverCaptionEn: data.coverCaptionEn ? String(data.coverCaptionEn) : fallback?.coverCaptionEn,
             coverWidth: typeof data.coverWidth === 'number' ? data.coverWidth : fallback?.coverWidth,
             coverHeight: typeof data.coverHeight === 'number' ? data.coverHeight : fallback?.coverHeight,
-            isSampleVisual: typeof data.isSampleVisual === 'boolean' ? data.isSampleVisual : true,
+            isSampleVisual: typeof data.isSampleVisual === 'boolean' ? data.isSampleVisual : false,
             status: data.status === 'draft' ? 'draft' : 'published',
-            featured: typeof data.featured === 'boolean' ? data.featured : true,
-            orderIndex: typeof data.orderIndex === 'number' ? data.orderIndex : 99,
-          };
-        });
-        dbProjects.sort((a, b) => a.orderIndex - b.orderIndex);
-        setProjects(dbProjects);
+            featured: typeof data.featured === 'boolean' ? data.featured : Boolean(fallback?.featured),
+            orderIndex: typeof data.orderIndex === 'number' ? data.orderIndex : fallback?.orderIndex ?? 99,
+          });
+        }
+        const mergedProjects = Array.from(mergedBySlug.values()).sort(
+          (a, b) => a.orderIndex - b.orderIndex
+        );
+        setProjects(mergedProjects);
       }
 
       // 3. Art Library
@@ -422,6 +450,7 @@ export function StudioProvider({ children }: { children: React.ReactNode }) {
         user,
         authReady,
         isAdmin,
+        isSuperAdmin,
         firestoreConnected,
         signInWithGoogle,
         signOutUser,

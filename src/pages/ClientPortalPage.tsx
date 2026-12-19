@@ -47,7 +47,7 @@ interface MoodboardRecord {
 }
 
 export function ClientPortalPage() {
-  const { t, user, authReady, isAdmin, signInWithGoogle, signOutUser } = useStudio();
+  const { t, user, authReady, isAdmin, isSuperAdmin, signInWithGoogle, signOutUser } = useStudio();
 
   const [projects, setProjects] = useState<ClientProjectRecord[]>([]);
   const [selectedId, setSelectedId] = useState<string | null>(null);
@@ -277,7 +277,7 @@ export function ClientPortalPage() {
               className="inline-flex items-center gap-2 px-4 py-2.5 bg-[#111111] text-white text-xs font-mono-tech uppercase"
             >
               <ShieldCheck className="w-3.5 h-3.5" />
-              Admin CMS
+              {isSuperAdmin ? 'Super Admin CMS' : 'Admin CMS'}
             </Link>
           )}
           <button

@@ -241,6 +241,19 @@
         "updatedAt": { "type": "string", "format": "date-time" }
       },
       "required": ["slug", "filename", "url", "altVi", "category", "updatedAt"]
+    },
+    "AdminEntry": {
+      "title": "AdminEntry",
+      "description": "Delegated admin record managed exclusively by the verified Super Admin.",
+      "type": "object",
+      "properties": {
+        "email": { "type": "string", "maxLength": 160 },
+        "displayName": { "type": "string", "maxLength": 120 },
+        "role": { "type": "string", "enum": ["admin"] },
+        "grantedBy": { "type": "string", "maxLength": 128 },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["email", "role", "grantedBy", "updatedAt"]
     }
   },
   "firestore": {
@@ -291,6 +304,10 @@
     "/mediaLibrary/{mediaId}": {
       "schema": { "$ref": "#/entities/MediaAsset" },
       "description": "SEO image metadata catalog managed by studio admins."
+    },
+    "/admins/{adminId}": {
+      "schema": { "$ref": "#/entities/AdminEntry" },
+      "description": "Delegated admin roster (read by self/admin; list/write restricted to Super Admin)."
     }
   }
 }

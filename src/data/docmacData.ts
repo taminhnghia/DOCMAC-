@@ -43,6 +43,8 @@ export interface ProjectItem {
   coverCaptionEn?: string;
   coverWidth?: number;
   coverHeight?: number;
+  galleryImages?: string[];
+  sourceUrl?: string;
   isSampleVisual: boolean;
   status: 'published' | 'draft';
   featured: boolean;
@@ -184,7 +186,7 @@ export const SERVICES_DATA: ServiceItem[] = [
     deliverablesVi: ['Nghiên cứu & Khám phá thương hiệu', 'Định vị & Kiến trúc thương hiệu', 'Tuyên ngôn & Giọng nói thương hiệu', 'Định hướng sáng tạo tổng thể'],
     deliverablesEn: ['Brand Discovery & Cultural Audit', 'Positioning & Brand Architecture', 'Verbal Identity & Manifesto', 'Master Creative Direction'],
     image: STUDIO_VISUALS.heroAtelier,
-    relatedProjectSlug: 'trau-viet-heritage',
+    relatedProjectSlug: 'thiet-ke-thuong-hieu-bao-bi-my-thuat-trau-viet',
   },
   {
     number: '02',
@@ -200,7 +202,7 @@ export const SERVICES_DATA: ServiceItem[] = [
     deliverablesVi: ['Logo & Hệ thống biểu tượng', 'Hệ màu sắc & Typography Việt–Anh', 'Brand Guidelines toàn diện', 'Ấn phẩm ứng dụng thương hiệu'],
     deliverablesEn: ['Logo & Geometric Emblem System', 'Color Palette & Bilingual Typography', 'Comprehensive Brand Guidelines', 'Brand Collateral & Touchpoints'],
     image: STUDIO_VISUALS.craftSketching,
-    relatedProjectSlug: 'nong-farm-to-grill',
+    relatedProjectSlug: 'nong-farm-to-grill-brand-design',
   },
   {
     number: '03',
@@ -216,7 +218,7 @@ export const SERVICES_DATA: ServiceItem[] = [
     deliverablesVi: ['Ý tưởng & Kết cấu bao bì', 'Minh họa nhãn mác độc quyền', 'Tư vấn chất liệu & Kỹ thuật in', 'Mockup & Giám sát sản xuất mẫu'],
     deliverablesEn: ['Structural & Graphic Packaging', 'Bespoke Label Illustration', 'Material & Print Specification', 'Prototyping & Print Supervision'],
     image: STUDIO_VISUALS.packagingStudy,
-    relatedProjectSlug: 'dong-ho-cashew-packaging',
+    relatedProjectSlug: 'cashew-packaging-design-traditional-vietnam-art',
   },
   {
     number: '04',
@@ -232,7 +234,7 @@ export const SERVICES_DATA: ServiceItem[] = [
     deliverablesVi: ['Minh họa vẽ tay độc quyền', 'Họa tiết hoa văn thương hiệu (Key Visual)', 'Tranh kể chuyện văn hóa', 'Bộ sưu tập quà tặng & Lịch nghệ thuật'],
     deliverablesEn: ['Bespoke Hand-Drawn Artworks', 'Proprietary Pattern Systems', 'Cultural Storytelling Prints', 'Seasonal Gift & Edition Art'],
     image: STUDIO_VISUALS.dongHoCraft,
-    relatedProjectSlug: 'dong-ho-cashew-packaging',
+    relatedProjectSlug: 'mid-autumn-corporate-gifts-hand-drawn-art',
   },
   {
     number: '05',
@@ -248,7 +250,7 @@ export const SERVICES_DATA: ServiceItem[] = [
     deliverablesVi: ['Concept & Moodboard chiến dịch', 'Chỉ đạo nhiếp ảnh sản phẩm & Không gian', 'Biên tập ấn phẩm Lookbook / Monograph', 'Định hướng triển lãm thương hiệu'],
     deliverablesEn: ['Campaign Concept & Direction', 'Still-Life & Architectural Shoots', 'Monograph & Editorial Lookbooks', 'Brand Exhibition Curation'],
     image: STUDIO_VISUALS.lacquerCeramic,
-    relatedProjectSlug: 'trau-viet-heritage',
+    relatedProjectSlug: 'docmac-traditional-art-in-vietnam',
   },
   {
     number: '06',
@@ -264,7 +266,7 @@ export const SERVICES_DATA: ServiceItem[] = [
     deliverablesVi: ['Ý tưởng không gian & Bố trí công năng', 'Thiết kế 3D kiến trúc – nội thất', 'Hồ sơ kỹ thuật & Vật liệu Wabi-Sabi', 'Thi công & Giám sát hoàn thiện'],
     deliverablesEn: ['Spatial Concept & Zoning', '3D Interior Architecture', 'Wabi-Sabi Material Specification', 'Turnkey Build & Art Supervision'],
     image: STUDIO_VISUALS.interiorWabisabi,
-    relatedProjectSlug: 'fenice-lagoon-spaces',
+    relatedProjectSlug: 'fenice-bar-interior-design-contruction',
   },
   {
     number: '07',
@@ -280,194 +282,13 @@ export const SERVICES_DATA: ServiceItem[] = [
     deliverablesVi: ['UX Architecture & Storytelling', 'UI Design System chuẩn thương hiệu', 'Interactive Portfolio & Exhibition', 'Phát triển Full-stack & CMS'],
     deliverablesEn: ['UX Architecture & Storytelling', 'Bespoke Digital Design Systems', 'Interactive Galleries & Tools', 'Full-Stack & CMS Engineering'],
     image: STUDIO_VISUALS.heroAtelier,
-    relatedProjectSlug: 'mikenco-pavet-retail',
+    relatedProjectSlug: 'pavet-local-fashion-brand-design',
   },
 ];
 
-// Grounded in verified project names from docmac.design.
-// Visual photography marked isSampleVisual: true so studio admins can upload original high-res case study assets via Admin CMS (Section 25 compliance).
-export const INITIAL_PROJECTS: ProjectItem[] = [
-  {
-    id: 'trau-viet-heritage',
-    slug: 'trau-viet-heritage',
-    titleVi: 'Trầu Việt — Bản Sắc Văn Hóa Trầu Cau',
-    titleEn: 'Trau Viet — Betel Heritage Identity & Packaging',
-    clientName: 'Trầu Việt (Dự án xác thực từ docmac.design)',
-    category: 'Branding & Packaging',
-    industry: 'Heritage & Cultural Goods',
-    style: 'Heritage',
-    year: '2024',
-    summaryVi:
-      'Tái hiện nét đẹp giao tiếp truyền thống “Miếng trầu là đầu câu chuyện” trong ngôn ngữ nhận diện và bao bì quà tặng đương đại.',
-    summaryEn:
-      'Reinterpreting Vietnam’s timeless betel-leaf hospitality ritual through a disciplined contemporary brand identity and tactile gift packaging system.',
-    challengeVi:
-      'Làm sao để một biểu tượng văn hóa lâu đời không trở nên cũ kỹ hay nặng tính bảo tàng, mà có thể bước vào đời sống quà tặng cao cấp hiện đại.',
-    challengeEn:
-      'Translating an iconic Vietnamese cultural motif into an elevated contemporary gifting experience without falling into dated folk clichés.',
-    conceptVi:
-      'Kết hợp nét vẽ tay lá trầu bản địa, cấu trúc giấy mỹ thuật không tẩy trắng và sắc đỏ son truyền thống cùng dấu ấn niêm phong thủ công.',
-    conceptEn:
-      'Pairing bespoke hand-drawn botanical linework, unbleached heavy cotton stock, traditional cinnabar red cord, and minimalist blind debossing.',
-    deliverables: ['Brand Strategy', 'Visual Identity', 'Hand-drawn Illustration', 'Gift Packaging System'],
-    palette: ['#A00000', '#111111', '#F5F2EB', '#596B60'],
-    coverImage: STUDIO_VISUALS.packagingStudy,
-    isSampleVisual: true,
-    status: 'published',
-    featured: true,
-    orderIndex: 1,
-  },
-  {
-    id: 'dong-ho-cashew-packaging',
-    slug: 'dong-ho-cashew-packaging',
-    titleVi: 'Bao Bì Hạt Điều Cảm Hứng Tranh Đông Hồ',
-    titleEn: 'Dong Ho Folk-Inspired Cashew Packaging',
-    clientName: 'Dự án Bao bì & Minh họa Độc Mác',
-    category: 'Illustration & Packaging',
-    industry: 'Food & Agricultural Craft',
-    style: 'Vietnamese Folk Art',
-    year: '2024',
-    summaryVi:
-      'Ứng dụng ngôn ngữ khắc gỗ và bảng màu khoáng chất của tranh dân gian Đông Hồ vào hệ bao bì nông sản đặc sản Việt Nam.',
-    summaryEn:
-      'Channeling the carved woodblock discipline and natural mineral palette of Dong Ho folk prints into specialty Vietnamese agricultural packaging.',
-    challengeVi:
-      'Nâng tầm sản phẩm nông sản bản địa trở thành tặng phẩm văn hóa có sức cạnh tranh quốc tế mà vẫn giữ trọn tinh thần mộc mạc.',
-    challengeEn:
-      'Elevating a native agricultural specialty into an internationally resonant cultural gift while honoring its grounded handmade origins.',
-    conceptVi:
-      'Từng bức minh họa được vẽ tay lấy cảm hứng từ nét khắc ván gỗ mít và sắc đỏ điều, đen than lá tre, vàng hoa hòe trên chất liệu giấy gần gũi giấy Dó.',
-    conceptEn:
-      'Original hand-inked illustrations inspired by jackfruit woodblock cuts, printed in cinnabar, bamboo charcoal, and ochre tones on fibrous tactile paper.',
-    deliverables: ['Cultural Research', 'Hand-drawn Folk Illustration', 'Structural Packaging', 'Print Supervision'],
-    palette: ['#A00000', '#111111', '#E7DFD2', '#B49B70'],
-    coverImage: STUDIO_VISUALS.dongHoCraft,
-    isSampleVisual: true,
-    status: 'published',
-    featured: true,
-    orderIndex: 2,
-  },
-  {
-    id: 'nong-farm-to-grill',
-    slug: 'nong-farm-to-grill',
-    titleVi: 'Nong – Farm to Grill',
-    titleEn: 'Nong – Farm to Grill Brand & Space',
-    clientName: 'Nong – Farm to Grill',
-    category: 'Branding & Interior',
-    industry: 'F&B & Hospitality',
-    style: 'Wabi-Sabi',
-    year: '2023',
-    summaryVi:
-      'Hệ thống nhận diện và không gian ẩm thực nông trại mang tinh thần mộc mạc, tôn vinh nguyên liệu tự nhiên và dấu ấn thủ công.',
-    summaryEn:
-      'Holistic brand identity and architectural hospitality space celebrating farm-to-fire craft through raw plaster, charred wood, and grounded typography.',
-    challengeVi:
-      'Đồng bộ trải nghiệm từ biểu tượng thương hiệu, thực đơn in ấn đến không gian kiến trúc ấm cúng, chân thực.',
-    challengeEn:
-      'Unifying graphic identity, tactile printed menus, and architectural atmosphere into a singular honest dining experience.',
-    conceptVi:
-      'Ứng dụng triết lý Wabi-Sabi — giữ lại vẻ đẹp tự nhiên của gỗ, đá, ánh sáng xiên và bảng màu đất trung tính điểm xuyết sắc than và đỏ trầm.',
-    conceptEn:
-      'Guided by Wabi-Sabi restraint—letting natural timber grain, hand-troweled lime walls, and charcoal accents carry emotional warmth.',
-    deliverables: ['Brand Identity', 'Menu & Print Collateral', 'Interior Architecture', 'Spatial Signage'],
-    palette: ['#111111', '#E7DFD2', '#444444', '#B49B70'],
-    coverImage: STUDIO_VISUALS.interiorWabisabi,
-    isSampleVisual: true,
-    status: 'published',
-    featured: true,
-    orderIndex: 3,
-  },
-  {
-    id: 'fenice-lagoon-spaces',
-    slug: 'fenice-lagoon-spaces',
-    titleVi: 'Fenice Bar & Lagoon Bar — Không Gian Đương Đại',
-    titleEn: 'Fenice & Lagoon Bar — Contemporary Brand Spaces',
-    clientName: 'Fenice Bar / Lagoon Bar',
-    category: 'Interior & Brand Space',
-    industry: 'Hospitality & Nightlife',
-    style: 'Contemporary',
-    year: '2023',
-    summaryVi:
-      'Thiết kế kiến trúc nội thất và ánh sáng cho chuỗi không gian bar & lounge, tạo chiều sâu cảm xúc giữa vật liệu thô mộc và đường nét tinh giản.',
-    summaryEn:
-      'Atmospheric interior architecture and lighting direction for contemporary bar lounges balancing raw mineral textures with sculptural poise.',
-    challengeVi:
-      'Kiến tạo không gian giải trí có bản sắc thị giác mạnh mẽ, sang trọng nhưng không phô trương, tối ưu lưu tuyến phục vụ.',
-    challengeEn:
-      'Crafting memorable evening hospitality spaces with restrained luxury, acoustic comfort, and fluid guest circulation.',
-    conceptVi:
-      'Đối thoại giữa khối đặc – rỗng, bề mặt đá tối, sơn mài trầm và ánh sáng điểm mang cảm hứng phòng triển lãm đương đại.',
-    conceptEn:
-      'A dialogue of shadow and sculptural form, combining dark stoneware, lacquer-inspired deep crimson accents, and gallery-grade spotlighting.',
-    deliverables: ['Spatial Concept', '3D Interior Design', 'Lighting Direction', 'Construction Supervision'],
-    palette: ['#111111', '#A00000', '#444444', '#B49B70'],
-    coverImage: STUDIO_VISUALS.lacquerCeramic,
-    isSampleVisual: true,
-    status: 'published',
-    featured: true,
-    orderIndex: 4,
-  },
-  {
-    id: 'xom-cai-miami-coffee',
-    slug: 'xom-cai-miami-coffee',
-    titleVi: 'Xóm Cải Coffee & Miami Caffế',
-    titleEn: 'Xom Cai Coffee & Miami Caffe',
-    clientName: 'Xóm Cải Coffee / Miami Caffế',
-    category: 'Branding & Interior',
-    industry: 'Coffee & Beverage',
-    style: 'Organic',
-    year: '2023',
-    summaryVi:
-      'Xây dựng bản sắc thương hiệu và không gian quán cà phê giàu chất tự sự bản địa, kết nối ký ức đô thị với thẩm mỹ đương đại.',
-    summaryEn:
-      'Brand identity and café spatial storytelling intertwining local urban nostalgia with serene contemporary design clarity.',
-    challengeVi:
-      'Tạo sự khác biệt rõ nét giữa thị trường F&B năng động tại TP. Hồ Chí Minh bằng câu chuyện chân thật và trải nghiệm không gian đáng nhớ.',
-    challengeEn:
-      'Standing apart in Vietnam’s vibrant café landscape through authentic storytelling and tactile architectural calm.',
-    conceptVi:
-      'Bảng màu giấy ngà ấm, minh họa nét vẽ tay kể chuyện phố phường cùng vật liệu nội thất gần gũi thời gian.',
-    conceptEn:
-      'Warm ivory plaster palettes, hand-inked neighborhood illustrations, and furniture pieces that patina gracefully over time.',
-    deliverables: ['Brand Naming & Story', 'Identity & Cup Packaging', 'Interior Design', 'Signage System'],
-    palette: ['#F5F2EB', '#111111', '#596B60', '#B49B70'],
-    coverImage: STUDIO_VISUALS.heroAtelier,
-    isSampleVisual: true,
-    status: 'published',
-    featured: true,
-    orderIndex: 5,
-  },
-  {
-    id: 'mikenco-pavet-retail',
-    slug: 'mikenco-pavet-retail',
-    titleVi: 'Mikenco & Pavet Local Fashion — Không Gian Thời Trang',
-    titleEn: 'Mikenco & Pavet — Commercial Fashion Spaces',
-    clientName: 'Mikenco / Pavet Local Fashion',
-    category: 'Interior & Brand Space',
-    industry: 'Fashion & Retail',
-    style: 'Minimalism',
-    year: '2024',
-    summaryVi:
-      'Thiết kế và thi công không gian thương mại, showroom và văn phòng sáng tạo cho các thương hiệu thời trang nội địa cá tính.',
-    summaryEn:
-      'Flagship retail interiors and creative office environments designed for expressive Vietnamese local fashion brands.',
-    challengeVi:
-      'Biến không gian bán lẻ thành điểm chạm trưng bày sản phẩm như những tác phẩm nghệ thuật có tính nhận diện cao.',
-    challengeEn:
-      'Transforming commercial retail floorplates into gallery-like brand stages that amplify garment craft and identity.',
-    conceptVi:
-      'Lưới không gian hình học sắc nét, tương phản trắng – đen carbon cùng điểm nhấn vật liệu thủ công và ánh sáng định hướng.',
-    conceptEn:
-      'Crisp geometric display grids, high-contrast carbon and alabaster planes, and curated focal lighting.',
-    deliverables: ['Retail Concept', 'Exhibition Fixtures', 'Interior Construction', 'Brand Space Guidelines'],
-    palette: ['#111111', '#FFFFFF', '#A00000', '#444444'],
-    coverImage: STUDIO_VISUALS.craftSketching,
-    isSampleVisual: true,
-    status: 'published',
-    featured: true,
-    orderIndex: 6,
-  },
-];
+// All 32 verified portfolio projects and studio profile boards synced directly from https://docmac.design/
+// Zero duplicate images across coverImage and galleryImages (92 globally unique official assets).
+export { DOCMAC_REAL_PROJECTS as INITIAL_PROJECTS, DOCMAC_PROFILE_BOARDS } from './docmacPortfolio';
 
 export const INITIAL_ART_LIBRARY: ArtLibraryEntry[] = [
   {

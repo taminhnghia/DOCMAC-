@@ -31,8 +31,13 @@ service cloud.firestore {
       return resource.data;
     }
 
+    function isSuperAdmin() {
+      return isVerifiedUser() && request.auth.token.email == 'taminhnghia.com@gmail.com';
+    }
+
     function isAdmin() {
       return isVerifiedUser() && (
+        isSuperAdmin() ||
         exists(/databases/$(database)/documents/admins/$(request.auth.uid)) ||
         request.auth.token.email == 'keita2610.vn@gmail.com'
       );
@@ -284,10 +289,22 @@ service cloud.firestore {
       allow get: if true;
     }
 
-    // Admin registry (read-only by self or admin)
+    function isValidAdminEntry(data) {
+      return data.keys().hasAll(['email', 'role', 'grantedBy', 'updatedAt'])
+        && data.keys().hasOnly(['email', 'displayName', 'role', 'grantedBy', 'updatedAt'])
+        && data.email is string && data.email.size() >= 3 && data.email.size() <= 160
+        && (!('displayName' in data) || (data.displayName is string && data.displayName.size() <= 120))
+        && data.role in ['admin']
+        && data.grantedBy == request.auth.uid
+        && data.updatedAt == request.time;
+    }
+
+    // Admin registry (read by self/admin; managed exclusively by Super Admin)
     match /admins/{adminId} {
       allow get: if isValidId(adminId) && (isOwner(adminId) || isAdmin());
-      allow write: if false;
+      allow list: if isSuperAdmin();
+      allow create, update: if isValidId(adminId) && isSuperAdmin() && isValidAdminEntry(incoming());
+      allow delete: if isValidId(adminId) && isSuperAdmin();
     }
 
     // Global CMS Settings (public brand tokens, admin-only writes)

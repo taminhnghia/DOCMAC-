@@ -57,6 +57,7 @@ export function AdminCmsPage() {
     user,
     authReady,
     isAdmin,
+    isSuperAdmin,
     signInWithGoogle,
     siteSettings,
     projects,
@@ -274,7 +275,10 @@ export function AdminCmsPage() {
           challengeEn: proj.challengeEn,
           conceptVi: proj.conceptVi,
           conceptEn: proj.conceptEn,
-          coverImage: proj.coverImage,
+          coverImage: proj.coverImage.slice(0, 500),
+          ...(proj.coverAltVi ? { coverAltVi: proj.coverAltVi.slice(0, 200) } : {}),
+          ...(proj.coverAltEn ? { coverAltEn: proj.coverAltEn.slice(0, 200) } : {}),
+          ...(proj.coverTitle ? { coverTitle: proj.coverTitle.slice(0, 160) } : {}),
           isSampleVisual: proj.isSampleVisual,
           status: proj.status,
           featured: proj.featured,
@@ -583,7 +587,7 @@ export function AdminCmsPage() {
       <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 pb-6 border-b border-[#111111]/12">
         <div>
           <p className="text-xs font-mono-tech uppercase tracking-[0.2em] text-[#A00000]">
-            DOCMAC Digital Studio · Admin CMS & CRM
+            DOCMAC Digital Studio · {isSuperAdmin ? 'Super Admin' : 'Admin'} CMS & CRM
           </p>
           <h1 className="font-editorial text-3xl sm:text-4xl text-[#111111] mt-1">
             {t('Trung tâm Quản trị Nội dung & Khách hàng', 'Studio Content & CRM Operations')}

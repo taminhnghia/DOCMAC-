@@ -20,7 +20,7 @@ export function WorksPage() {
   const [searchTerm, setSearchTerm] = useState('');
   const [selectedCategory, setSelectedCategory] = useState('All');
   const [selectedStyle, setSelectedStyle] = useState('All');
-  const [viewMode, setViewMode] = useState<'gallery' | 'grid3' | 'index'>('gallery');
+  const [viewMode, setViewMode] = useState<'gallery' | 'grid3' | 'index'>('grid3');
   const [hoveredIdx, setHoveredIdx] = useState(0);
   const [lightboxIdx, setLightboxIdx] = useState<number | null>(null);
 
@@ -82,7 +82,10 @@ export function WorksPage() {
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 pb-12 border-b border-[#111111]/12 items-end">
         <div className="lg:col-span-7 space-y-4">
           <p className="text-xs font-mono-tech uppercase tracking-[0.2em] text-[#A00000]">
-            {t('Danh mục Tác phẩm', 'Selected Archive')}
+            {t(
+              `Danh mục Tác phẩm · ${publishedProjects.length} dự án xác thực`,
+              `Selected Archive · ${publishedProjects.length} Verified Works`
+            )}
           </p>
           <h1 className="font-editorial text-4xl sm:text-6xl text-[#111111] leading-[1.06]">
             {t('Dự án & Case Studies', 'Portfolio & Case Studies')}

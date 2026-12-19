@@ -110,4 +110,19 @@ export async function testFirestoreConnection(): Promise<boolean> {
   return retryAttempt;
 }
 
-export const BOOTSTRAPPED_ADMIN_EMAIL = 'keita2610.vn@gmail.com';
+export const SUPER_ADMIN_EMAIL = 'taminhnghia.com@gmail.com';
+export const BOOTSTRAPPED_ADMIN_EMAILS = [
+  SUPER_ADMIN_EMAIL,
+  'keita2610.vn@gmail.com',
+] as const;
+export const BOOTSTRAPPED_ADMIN_EMAIL = SUPER_ADMIN_EMAIL;
+
+export function isSuperAdminEmail(email?: string | null): boolean {
+  return Boolean(email && email.trim().toLowerCase() === SUPER_ADMIN_EMAIL);
+}
+
+export function isBootstrappedAdminEmail(email?: string | null): boolean {
+  if (!email) return false;
+  const normalized = email.trim().toLowerCase();
+  return BOOTSTRAPPED_ADMIN_EMAILS.some((adminEmail) => adminEmail === normalized);
+}

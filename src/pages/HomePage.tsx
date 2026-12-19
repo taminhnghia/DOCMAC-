@@ -63,7 +63,9 @@ export function HomePage() {
     floatY.set(e.clientY - 110);
   };
 
-  const featuredProjects = projects.filter((p) => p.status === 'published').slice(0, 6);
+  const publishedProjects = projects.filter((p) => p.status === 'published');
+  const featuredProjects = publishedProjects.slice(0, 6);
+  const reelProjects = publishedProjects.slice(6, 14);
   const activePreviewProject = featuredProjects[hoveredProjIdx] || featuredProjects[0];
   const activeService = SERVICES_DATA[activeServiceIdx] || SERVICES_DATA[0];
   const activeStep = WORKING_PROCESS[activeStepIdx] || WORKING_PROCESS[0];
@@ -265,7 +267,7 @@ export function HomePage() {
                 to="/works"
                 className="inline-flex items-center gap-1.5 text-xs font-mono-tech uppercase tracking-[0.14em] text-[#111111] hover:text-[#A00000] whitespace-nowrap"
               >
-                {t('Xem tất cả', 'All Works')}
+                {t(`Xem tất cả (${publishedProjects.length})`, `All Works (${publishedProjects.length})`)}
                 <ArrowUpRight className="w-3.5 h-3.5" />
               </Link>
             </div>
@@ -402,6 +404,7 @@ export function HomePage() {
                   <img
                     src={activePreviewProject.coverImage}
                     alt=""
+                    referrerPolicy="no-referrer"
                     className="w-full h-full object-cover"
                   />
                 </motion.div>
@@ -411,8 +414,8 @@ export function HomePage() {
         </div>
       </section>
 
-      {/* 05. Compact Horizontal Drag Exhibition Reel */}
-      <HorizontalShowcaseRail projects={featuredProjects} />
+      {/* 05. Compact Horizontal Drag Exhibition Reel (8 Distinct Projects — Zero Duplicates on Home) */}
+      <HorizontalShowcaseRail projects={reelProjects.length > 0 ? reelProjects : featuredProjects} />
 
       {/* 06. Unified Interactive Studio Hub (Services + 6-Step Process + Before/After Slider in ONE crisp view!) */}
       <section className="max-w-[1440px] mx-auto px-5 sm:px-8 lg:px-12 py-14 lg:py-16">

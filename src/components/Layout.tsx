@@ -9,7 +9,7 @@ import { MacAssistantDrawer } from './MacAssistantDrawer';
 import { CustomCursor } from './CustomCursor';
 
 export function Layout({ children }: { children: React.ReactNode }) {
-  const { lang, setLang, t, siteSettings, projects, subscribeNewsletter, user, isAdmin } = useStudio();
+  const { lang, setLang, t, siteSettings, projects, subscribeNewsletter, user, isAdmin, isSuperAdmin } = useStudio();
   const location = useLocation();
   const isHeroRoute = location.pathname === '/';
 
@@ -340,7 +340,7 @@ export function Layout({ children }: { children: React.ReactNode }) {
                   <li>
                     <Link to="/admin" className="hover:text-white transition-colors">
                       {t('Quản trị CMS & CRM', 'Admin CMS & CRM')}
-                      {isAdmin ? ' · Admin' : ''}
+                      {isSuperAdmin ? ' · Super Admin' : isAdmin ? ' · Admin' : ''}
                     </Link>
                   </li>
                   <li>

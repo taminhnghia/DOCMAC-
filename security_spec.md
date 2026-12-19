@@ -8,6 +8,7 @@
 5. **No Privilege Escalation**: Users creating `/users/{userId}` may only set `role == 'client'` and `uid == request.auth.uid`. Modifying `role` or `uid` is blocked for non-admins.
 6. **Terminal State Locking**: Once a `clientProject` reaches `status == 'completed'`, non-admins cannot mutate it.
 7. **Temporal Integrity & Anti-Poisoning**: Every write enforces `request.time` on `createdAt`/`updatedAt`, strict `isValidId()` regex, `.size()` bounds on all strings and arrays, and explicit `hasOnly` / `affectedKeys().hasOnly()` gates.
+8. **Super Admin Hierarchy**: Verified `taminhnghia.com@gmail.com` holds `isSuperAdmin()` privileges (full admin access plus exclusive `list`, `create`, `update`, and `delete` control over `/admins/{adminId}`). Verified `keita2610.vn@gmail.com` retains `isAdmin()` access.
 
 ## 2. The "Dirty Dozen" Adversarial Payloads
 1. **Shadow Field Injection on Lead Create**: `{ clientName: "A", email: "a@b.co", briefSummary: "hi", status: "new", consentGiven: true, isAdmin: true }` -> DENIED (`hasOnly` rejects `isAdmin`).
@@ -18,7 +19,7 @@
 6. **Orphaned Feedback Subcollection Write**: Client B posting to `/clientProjects/proj-A/feedback/fb-1` -> DENIED (Master Gate `get()` parent check).
 7. **Self-Assigned Admin Role**: User creating `/users/{uid}` with `role: "admin"` -> DENIED (`incoming().role == 'client'`).
 8. **Role Escalation Update**: Client updating `/users/{uid}` changing `role` to `"admin"` -> DENIED (`affectedKeys().hasOnly(['displayName', 'company'])`).
-9. **Spoofed Email Unverified Admin**: Token with `email: "keita2610.vn@gmail.com"` and `email_verified: false` -> DENIED (`email_verified == true`).
+9. **Spoofed Email Unverified Admin**: Token with `email: "taminhnghia.com@gmail.com"` or `email: "keita2610.vn@gmail.com"` and `email_verified: false` -> DENIED (`email_verified == true`).
 10. **ID Poisoning**: Creating `/moodboards/../../hack?x=1` or 500-char ID -> DENIED (`isValidId()`).
 11. **Value Poisoning / Denial of Wallet**: Creating moodboard with 50,000-character `notes` or 100-item `palette` -> DENIED (`.size() <= 2000`, `.size() <= 8`).
 12. **Client Timestamp Forgery**: Creating lead with backdated `createdAt` instead of `serverTimestamp()` -> DENIED (`incoming().createdAt == request.time`).
