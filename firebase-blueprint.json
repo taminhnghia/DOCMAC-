@@ -165,6 +165,25 @@
       },
       "required": ["projectId", "authorUid", "authorName", "actionType", "message", "createdAt"]
     },
+    "ProjectAgreement": {
+      "title": "ProjectAgreement",
+      "description": "Digital proposal/contract agreement inside a ClientProject supporting online sign-off and payment milestones.",
+      "type": "object",
+      "properties": {
+        "projectId": { "type": "string", "maxLength": 128 },
+        "title": { "type": "string", "maxLength": 160 },
+        "amountLabel": { "type": "string", "maxLength": 80 },
+        "termsSummary": { "type": "string", "maxLength": 2500 },
+        "milestones": { "type": "array" },
+        "status": { "type": "string", "enum": ["pending", "signed"] },
+        "signerName": { "type": "string", "maxLength": 120 },
+        "signatureHash": { "type": "string", "maxLength": 64, "pattern": "^[0-9a-f]{64}$" },
+        "signedAt": { "type": "string", "format": "date-time" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["projectId", "title", "amountLabel", "termsSummary", "status", "createdAt", "updatedAt"]
+    },
     "SavedMoodboard": {
       "title": "SavedMoodboard",
       "description": "User-created Creative Tool artifact (Moodboard, Brand Discovery, Style Finder, Packaging Lab).",
@@ -306,6 +325,10 @@
     "/clientProjects/{clientProjectId}/feedback/{feedbackId}": {
       "schema": { "$ref": "#/entities/ProjectFeedback" },
       "description": "Design feedback and approvals tied to parent ClientProject via Master Gate."
+    },
+    "/clientProjects/{clientProjectId}/agreements/{agreementId}": {
+      "schema": { "$ref": "#/entities/ProjectAgreement" },
+      "description": "Online contract and quote sign-off records tied to parent ClientProject via Master Gate."
     },
     "/moodboards/{moodboardId}": {
       "schema": { "$ref": "#/entities/SavedMoodboard" },

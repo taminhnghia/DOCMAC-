@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { CheckCircle2, FolderKanban, LogOut, MapPin, MessageSquarePlus, Plus, ShieldCheck, X } from 'lucide-react';
+import { CheckCircle2, FileSignature, FolderKanban, LogOut, MapPin, MessageSquarePlus, Plus, Printer, ShieldCheck, X } from 'lucide-react';
 import {
   collection,
   doc,
@@ -16,6 +16,7 @@ import { useStudio } from '../context/StudioContext';
 import { db, handleFirestoreError, OperationType } from '../lib/firebase';
 import { DocmacLogo } from '../components/DocmacLogo';
 import { DOCMAC_REAL_PROJECTS } from '../data/docmacPortfolio';
+import { sha256Hex } from './PitchDeckPage';
 
 interface ClientProjectRecord {
   id: string;
@@ -50,12 +51,33 @@ interface MoodboardRecord {
   notes?: string;
 }
 
+interface AgreementMilestone {
+  label: string;
+  percent: string;
+  amount: string;
+  state: string;
+}
+
+interface AgreementRecord {
+  id: string;
+  projectId: string;
+  title: string;
+  amountLabel: string;
+  termsSummary: string;
+  milestones: AgreementMilestone[];
+  status: 'pending' | 'signed';
+  signerName?: string;
+  signatureHash?: string;
+  signedAtLabel?: string;
+}
+
 export function ClientPortalPage() {
   const { t, user, authReady, isAdmin, isSuperAdmin, signInWithGoogle, signOutUser } = useStudio();
 
   const [projects, setProjects] = useState<ClientProjectRecord[]>([]);
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [feedbackList, setFeedbackList] = useState<FeedbackRecord[]>([]);
+  const [agreements, setAgreements] = useState<AgreementRecord[]>([]);
   const [moodboards, setMoodboards] = useState<MoodboardRecord[]>([]);
   const [loading, setLoading] = useState(false);
 
@@ -72,6 +94,19 @@ export function ClientPortalPage() {
   const [boardUrl, setBoardUrl] = useState(DOCMAC_REAL_PROJECTS[0]?.coverImage || '');
   const [draftPin, setDraftPin] = useState<{ x: number; y: number } | null>(null);
   const [activePinId, setActivePinId] = useState<string | null>(null);
+
+  // Online Contract / Quote Sign-Off
+  const [showNewAgreement, setShowNewAgreement] = useState(false);
+  const [agrTitle, setAgrTitle] = useState('');
+  const [agrAmount, setAgrAmount] = useState('68.000.000 VND');
+  const [agrTerms, setAgrTerms] = useState(
+    'Phạm vi bao gồm: Chiến lược định vị, Hệ thống Nhận diện thương hiệu, 02 phương án concept, 02 vòng tinh chỉnh và bàn giao đầy đủ file nguồn gốc (AI/PDF/SVG) cùng Brand Guidelines. Thanh toán theo 3 giai đoạn: 50% ký kết, 30% duyệt concept, 20% bàn giao.'
+  );
+  const [creatingAgr, setCreatingAgr] = useState(false);
+  const [signingId, setSigningId] = useState<string | null>(null);
+  const [signerNames, setSignerNames] = useState<Record<string, string>>({});
+  const [signerConsents, setSignerConsents] = useState<Record<string, boolean>>({});
+  const [agrError, setAgrError] = useState('');
 
   const loadClientWorkspace = async (uid: string) => {
     setLoading(true);
@@ -145,6 +180,37 @@ export function ClientPortalPage() {
     }
   };
 
+  const loadAgreements = async (projectId: string) => {
+    try {
+      const agrSnap = await getDocs(
+        query(collection(db, 'clientProjects', projectId, 'agreements'), limit(20))
+      );
+      setAgreements(
+        agrSnap.docs.map((d) => {
+          const data = d.data();
+          const ts = data.signedAt as { toDate?: () => Date } | undefined;
+          const signedDate = ts && typeof ts.toDate === 'function' ? ts.toDate() : null;
+          return {
+            id: d.id,
+            projectId: String(data.projectId || projectId),
+            title: String(data.title || 'Báo giá & Hợp đồng dịch vụ'),
+            amountLabel: String(data.amountLabel || ''),
+            termsSummary: String(data.termsSummary || ''),
+            milestones: Array.isArray(data.milestones)
+              ? (data.milestones as AgreementMilestone[]).slice(0, 6)
+              : [],
+            status: data.status === 'signed' ? 'signed' : 'pending',
+            signerName: data.signerName ? String(data.signerName) : undefined,
+            signatureHash: data.signatureHash ? String(data.signatureHash) : undefined,
+            signedAtLabel: signedDate ? signedDate.toLocaleString('vi-VN') : undefined,
+          };
+        })
+      );
+    } catch (error) {
+      handleFirestoreError(error, OperationType.LIST, `clientProjects/${projectId}/agreements`);
+    }
+  };
+
   useEffect(() => {
     if (authReady && user) {
       loadClientWorkspace(user.uid);
@@ -154,6 +220,7 @@ export function ClientPortalPage() {
   useEffect(() => {
     if (authReady && user && selectedId) {
       loadFeedback(selectedId);
+      loadAgreements(selectedId);
     }
   }, [authReady, user, selectedId]);
 
@@ -232,6 +299,77 @@ export function ClientPortalPage() {
       handleFirestoreError(error, OperationType.CREATE, `clientProjects/${selectedId}/feedback/${fbId}`);
     } finally {
       setPostingFeedback(false);
+    }
+  };
+
+  const handleCreateAgreement = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!user || !selectedId) return;
+    const cleanTitle = agrTitle.trim();
+    const cleanAmount = agrAmount.trim();
+    const cleanTerms = agrTerms.trim();
+    if (cleanTitle.length < 2 || cleanAmount.length < 1 || cleanTerms.length < 5) {
+      setAgrError(t('Vui lòng điền đầy đủ tiêu đề, giá trị và điều khoản.', 'Please complete title, value, and terms.'));
+      return;
+    }
+    setAgrError('');
+    setCreatingAgr(true);
+    const agrId = `agr-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`;
+    try {
+      await setDoc(doc(db, 'clientProjects', selectedId, 'agreements', agrId), {
+        projectId: selectedId,
+        title: cleanTitle.slice(0, 160),
+        amountLabel: cleanAmount.slice(0, 80),
+        termsSummary: cleanTerms.slice(0, 2500),
+        milestones: [
+          { label: t('Đợt 1 · Ký kết & Khởi động', 'Phase 1 · Kick-off'), percent: '50%', amount: t('Tạm ứng 50%', '50% deposit'), state: 'pending' },
+          { label: t('Đợt 2 · Trình bày Concept', 'Phase 2 · Concept Review'), percent: '30%', amount: t('Nghiệm thu concept', 'On concept approval'), state: 'pending' },
+          { label: t('Đợt 3 · Bàn giao File gốc', 'Phase 3 · Final Handover'), percent: '20%', amount: t('Tất toán bàn giao', 'On final delivery'), state: 'pending' },
+        ],
+        status: 'pending',
+        createdAt: serverTimestamp(),
+        updatedAt: serverTimestamp(),
+      });
+      setAgrTitle('');
+      setShowNewAgreement(false);
+      await loadAgreements(selectedId);
+    } catch (error) {
+      handleFirestoreError(error, OperationType.CREATE, `clientProjects/${selectedId}/agreements/${agrId}`);
+    } finally {
+      setCreatingAgr(false);
+    }
+  };
+
+  const handleSignAgreement = async (agr: AgreementRecord) => {
+    if (!user || !selectedId) return;
+    const legalName = (signerNames[agr.id] || '').trim();
+    const consented = Boolean(signerConsents[agr.id]);
+    if (!consented || legalName.length < 2) {
+      setAgrError(
+        t(
+          'Vui lòng tích đồng ý điều khoản và nhập họ tên đầy đủ trước khi ký xác nhận.',
+          'Please confirm terms and type your full legal name to sign.'
+        )
+      );
+      return;
+    }
+    setAgrError('');
+    setSigningId(agr.id);
+    try {
+      const hashInput = `DOCMAC|${selectedId}|${agr.id}|${agr.title}|${agr.amountLabel}|${legalName}|${user.uid}|${Date.now()}`;
+      const signatureHash = await sha256Hex(hashInput);
+      await updateDoc(doc(db, 'clientProjects', selectedId, 'agreements', agr.id), {
+        status: 'signed',
+        signerName: legalName.slice(0, 120),
+        signatureHash,
+        signedAt: serverTimestamp(),
+        updatedAt: serverTimestamp(),
+      });
+      await loadAgreements(selectedId);
+    } catch (error) {
+      handleFirestoreError(error, OperationType.UPDATE, `clientProjects/${selectedId}/agreements/${agr.id}`);
+    } finally {
+      setSigningId(null);
     }
   };
 
@@ -644,6 +782,216 @@ export function ClientPortalPage() {
                   <p className="text-xs font-mono-tech text-[#596B60] pt-3 border-t border-[#111111]/10">
                     {t('Dự án đã hoàn tất và khóa phê duyệt.', 'Project is completed and locked.')}
                   </p>
+                )}
+              </div>
+
+              {/* Online Contract & Quote Sign-Off Panel */}
+              <div className="bg-white border border-[#111111]/12 p-6 sm:p-8 space-y-6">
+                <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#111111]/10 pb-4">
+                  <div className="space-y-1">
+                    <h3 className="font-editorial text-2xl text-[#111111] flex items-center gap-2">
+                      <FileSignature className="w-5 h-5 text-[#A00000]" />
+                      {t('Báo giá & Ký xác nhận Hợp đồng Online', 'Online Quote & Contract Sign-Off')}
+                    </h3>
+                    <p className="text-xs text-[#444444]">
+                      {t(
+                        'Xác nhận điện tử kèm mã băm SHA-256 bảo mật và lưu trữ bất biến trên hồ sơ dự án.',
+                        'Digital sign-off secured with a SHA-256 fingerprint and locked inside your project dossier.'
+                      )}
+                    </p>
+                  </div>
+                  <div className="flex items-center gap-2 print:hidden">
+                    <button
+                      type="button"
+                      onClick={() => window.print()}
+                      className="inline-flex items-center gap-1.5 px-3 py-2 border border-[#111111]/20 text-[11px] font-mono-tech uppercase cursor-pointer hover:border-[#111111]"
+                    >
+                      <Printer className="w-3.5 h-3.5" />
+                      {t('In PDF', 'Print PDF')}
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setAgrError('');
+                        setShowNewAgreement((v) => !v);
+                      }}
+                      className="inline-flex items-center gap-1.5 px-3.5 py-2 bg-[#111111] text-white text-[11px] font-mono-tech uppercase cursor-pointer hover:bg-[#A00000] transition-colors"
+                    >
+                      <Plus className="w-3.5 h-3.5" />
+                      {t('Tạo đề xuất nháp', 'Draft Proposal')}
+                    </button>
+                  </div>
+                </div>
+
+                {agrError && (
+                  <p className="text-xs text-[#A00000] bg-[#A00000]/8 border border-[#A00000]/25 px-3.5 py-2.5">
+                    {agrError}
+                  </p>
+                )}
+
+                {showNewAgreement && (
+                  <form onSubmit={handleCreateAgreement} className="bg-[#F5F2EB]/80 border border-[#111111]/12 p-5 space-y-3 print:hidden">
+                    <p className="text-[11px] font-mono-tech uppercase tracking-[0.14em] text-[#444444]">
+                      {t('Khởi tạo Báo giá / Phụ lục Chờ ký', 'New Pending Quote / Addendum')}
+                    </p>
+                    <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                      <input
+                        type="text"
+                        required
+                        value={agrTitle}
+                        onChange={(e) => setAgrTitle(e.target.value)}
+                        placeholder={t('VD: Hợp đồng Nhận diện & Bao bì V1', 'e.g. Brand Identity Agreement V1')}
+                        className="sm:col-span-2 bg-white border border-[#111111]/18 px-3 py-2 text-sm focus:outline-none focus:border-[#A00000]"
+                      />
+                      <input
+                        type="text"
+                        required
+                        value={agrAmount}
+                        onChange={(e) => setAgrAmount(e.target.value)}
+                        placeholder="68.000.000 VND"
+                        className="bg-white border border-[#111111]/18 px-3 py-2 text-sm font-mono-tech focus:outline-none focus:border-[#A00000]"
+                      />
+                    </div>
+                    <textarea
+                      rows={3}
+                      required
+                      value={agrTerms}
+                      onChange={(e) => setAgrTerms(e.target.value)}
+                      className="w-full bg-white border border-[#111111]/18 px-3 py-2 text-sm focus:outline-none focus:border-[#A00000]"
+                    />
+                    <div className="flex items-center gap-2">
+                      <button
+                        type="submit"
+                        disabled={creatingAgr}
+                        className="px-5 py-2 text-[11px] font-mono-tech uppercase text-white cursor-pointer"
+                        style={{ backgroundColor: 'var(--docmac-crimson)' }}
+                      >
+                        {creatingAgr ? '...' : t('Lưu chờ ký xác nhận', 'Save Pending Agreement')}
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => setShowNewAgreement(false)}
+                        className="px-4 py-2 text-[11px] font-mono-tech uppercase text-[#444444] cursor-pointer"
+                      >
+                        {t('Hủy', 'Cancel')}
+                      </button>
+                    </div>
+                  </form>
+                )}
+
+                {agreements.length === 0 ? (
+                  <p className="text-sm text-[#444444]">
+                    {t(
+                      'Chưa có báo giá hoặc hợp đồng nào gắn với không gian dự án này. Bạn hoặc studio có thể nhấn "Tạo đề xuất nháp" để thử nghiệm ký số trực tuyến.',
+                      'No quotes or contracts attached yet. Click "Draft Proposal" to prepare and test online digital sign-off.'
+                    )}
+                  </p>
+                ) : (
+                  <div className="space-y-5">
+                    {agreements.map((agr) => (
+                      <div key={agr.id} className="border border-[#111111]/15 p-5 sm:p-6 space-y-4">
+                        <div className="flex flex-wrap items-start justify-between gap-3">
+                          <div>
+                            <p className="text-[11px] font-mono-tech uppercase tracking-[0.14em] text-[#444444]">
+                              {agr.id.toUpperCase()}
+                            </p>
+                            <h4 className="font-editorial text-xl sm:text-2xl text-[#111111] mt-0.5">
+                              {agr.title}
+                            </h4>
+                          </div>
+                          <div className="text-right">
+                            <p className="font-mono-tech text-sm sm:text-base font-semibold text-[#111111]">
+                              {agr.amountLabel}
+                            </p>
+                            <span
+                              className={`inline-block mt-1 px-2.5 py-0.5 text-[10px] font-mono-tech uppercase tracking-[0.12em] ${
+                                agr.status === 'signed'
+                                  ? 'bg-[#596B60]/15 text-[#3F4E45] border border-[#596B60]/30'
+                                  : 'bg-[#B49B70]/18 text-[#78613A] border border-[#B49B70]/40'
+                              }`}
+                            >
+                              {agr.status === 'signed'
+                                ? t('Đã ký xác nhận', 'Signed & Locked')
+                                : t('Chờ ký xác nhận', 'Pending Sign-Off')}
+                            </span>
+                          </div>
+                        </div>
+
+                        <p className="text-sm text-[#444444] leading-relaxed whitespace-pre-line">
+                          {agr.termsSummary}
+                        </p>
+
+                        {agr.milestones.length > 0 && (
+                          <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5 pt-1">
+                            {agr.milestones.map((m, i) => (
+                              <div key={i} className="border border-[#111111]/10 bg-[#F5F2EB]/60 p-3 space-y-0.5">
+                                <p className="text-[10px] font-mono-tech uppercase text-[#A00000]">{m.percent}</p>
+                                <p className="text-xs font-medium text-[#111111]">{m.label}</p>
+                                <p className="text-[11px] text-[#444444]">{m.amount}</p>
+                              </div>
+                            ))}
+                          </div>
+                        )}
+
+                        {agr.status === 'signed' ? (
+                          <div className="border-t border-[#111111]/10 pt-4 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs font-mono-tech">
+                            <span className="text-[#3F4E45] inline-flex items-center gap-1.5">
+                              <CheckCircle2 className="w-4 h-4" />
+                              {t('Ký bởi:', 'Signed by:')} <strong className="text-[#111111]">{agr.signerName}</strong>
+                              {agr.signedAtLabel ? ` · ${agr.signedAtLabel}` : ''}
+                            </span>
+                            {agr.signatureHash && (
+                              <span className="text-[10px] text-[#444444]" title={agr.signatureHash}>
+                                SHA-256: {agr.signatureHash.slice(0, 14)}…{agr.signatureHash.slice(-8)}
+                              </span>
+                            )}
+                          </div>
+                        ) : (
+                          <div className="border-t border-[#111111]/10 pt-4 space-y-3 print:hidden">
+                            <label className="flex items-start gap-2.5 text-xs text-[#444444] cursor-pointer">
+                              <input
+                                type="checkbox"
+                                checked={Boolean(signerConsents[agr.id])}
+                                onChange={(e) =>
+                                  setSignerConsents((prev) => ({ ...prev, [agr.id]: e.target.checked }))
+                                }
+                                className="mt-0.5 accent-[#A00000]"
+                              />
+                              <span>
+                                {t(
+                                  'Tôi xác nhận đã đọc và đồng ý với phạm vi công việc, tiến độ thanh toán và điều khoản triển khai nêu trên.',
+                                  'I confirm that I have reviewed and agree to the scope, payment milestones, and terms listed above.'
+                                )}
+                              </span>
+                            </label>
+                            <div className="flex flex-col sm:flex-row gap-2.5">
+                              <input
+                                type="text"
+                                value={signerNames[agr.id] || ''}
+                                onChange={(e) =>
+                                  setSignerNames((prev) => ({ ...prev, [agr.id]: e.target.value }))
+                                }
+                                placeholder={t('Nhập họ tên đầy đủ để ký xác nhận...', 'Type full legal name to sign...')}
+                                className="flex-1 border border-[#111111]/20 px-3.5 py-2 text-sm focus:outline-none focus:border-[#A00000]"
+                              />
+                              <button
+                                type="button"
+                                disabled={signingId === agr.id}
+                                onClick={() => handleSignAgreement(agr)}
+                                className="inline-flex items-center justify-center gap-2 px-5 py-2 text-xs font-mono-tech uppercase text-white cursor-pointer whitespace-nowrap"
+                                style={{ backgroundColor: 'var(--docmac-crimson)' }}
+                              >
+                                <FileSignature className="w-3.5 h-3.5" />
+                                {signingId === agr.id
+                                  ? '...'
+                                  : t('Ký Xác nhận Điện tử', 'Sign Electronically')}
+                              </button>
+                            </div>
+                          </div>
+                        )}
+                      </div>
+                    ))}
+                  </div>
                 )}
               </div>
             </>

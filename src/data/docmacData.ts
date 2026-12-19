@@ -316,8 +316,8 @@ export const INITIAL_ART_LIBRARY: ArtLibraryEntry[] = [
     contemporaryAppEn:
       'Inspires bold woodcut contour hierarchy, unbleached tactile substrates, and mineral color palettes in modern Vietnamese packaging and editorial identity.',
     palette: ['#A00000', '#111111', '#E7DFD2', '#B49B70', '#596B60'],
-    imageUrl: STUDIO_VISUALS.dongHoCraft,
-    copyrightNote: 'Tư liệu nghiên cứu mỹ thuật — DOCMAC Art Library (Ảnh minh họa nghiên cứu chất liệu).',
+    imageUrl: '/src/assets/images/art_dong_ho_woodblock_1797680654175.jpg',
+    copyrightNote: 'Tư liệu nghiên cứu mỹ thuật — DOCMAC Art Library (Ảnh lưu trữ gốc).',
   },
   {
     id: 'nghe-thuat-son-mai',
@@ -341,9 +341,9 @@ export const INITIAL_ART_LIBRARY: ArtLibraryEntry[] = [
       'Truyền cảm hứng trực tiếp cho sắc đỏ DOCMAC Crimson (#A00000), bề mặt hoàn thiện sâu trên hộp quà cao cấp và vật liệu điểm nhấn trong không gian nội thất.',
     contemporaryAppEn:
       'Directly informs deep oxblood-crimson focal accents, tactile layered finishes in luxury rigid boxes, and gallery-grade architectural panels.',
-    palette: ['#A00000', '#111111', '#B49B70', '#444444'],
-    imageUrl: STUDIO_VISUALS.lacquerCeramic,
-    copyrightNote: 'Tư liệu nghiên cứu mỹ thuật — DOCMAC Art Library.',
+    palette: ['#7A0A0A', '#111111', '#B49B70', '#EDE7DA'],
+    imageUrl: '/src/assets/images/art_son_mai_lacquer_1797680655602.jpg',
+    copyrightNote: 'Tư liệu nghiên cứu mỹ thuật — DOCMAC Art Library (Ảnh lưu trữ gốc).',
   },
   {
     id: 'tranh-hang-trong',
@@ -368,8 +368,8 @@ export const INITIAL_ART_LIBRARY: ArtLibraryEntry[] = [
     contemporaryAppEn:
       'Guides fine ink linework paired with restrained tonal washes for tea packaging, editorial essays, and cultural luxury brands.',
     palette: ['#111111', '#A00000', '#596B60', '#F5F2EB'],
-    imageUrl: STUDIO_VISUALS.craftSketching,
-    copyrightNote: 'Tư liệu nghiên cứu mỹ thuật — DOCMAC Art Library.',
+    imageUrl: '/src/assets/images/art_hang_trong_painting_1797680654670.jpg',
+    copyrightNote: 'Tư liệu nghiên cứu mỹ thuật — DOCMAC Art Library (Ảnh lưu trữ gốc).',
   },
   {
     id: 'gom-va-wabisabi-viet',
@@ -393,24 +393,76 @@ export const INITIAL_ART_LIBRARY: ArtLibraryEntry[] = [
       'Nền tảng cho ngôn ngữ thiết kế không gian F&B, bảng màu Warm Ivory (#F5F2EB) – Paper Beige (#E7DFD2) và triết lý khoảng trắng trong thiết kế Độc Mác.',
     contemporaryAppEn:
       'Underpins DOCMAC’s hospitality interior architecture, Warm Ivory & Paper Beige palette tokens, and disciplined use of architectural negative space.',
-    palette: ['#F5F2EB', '#E7DFD2', '#B49B70', '#444444'],
-    imageUrl: STUDIO_VISUALS.interiorWabisabi,
-    copyrightNote: 'Tư liệu nghiên cứu mỹ thuật — DOCMAC Art Library.',
+    palette: ['#F5F2EB', '#E7DFD2', '#6C7356', '#7B5C3F'],
+    imageUrl: '/src/assets/images/art_bat_trang_ceramics_1797680658156.jpg',
+    copyrightNote: 'Tư liệu nghiên cứu mỹ thuật — DOCMAC Art Library (Ảnh lưu trữ gốc).',
   },
   {
-    id: 'hoa-van-cung-dinh-va-chu-viet',
-    slug: 'hoa-van-cung-dinh-va-chu-viet',
+    id: 'hoa-van-cung-dinh-hue',
+    slug: 'hoa-van-cung-dinh-hue',
     accessionNo: 'DM-ARC-005',
-    titleVi: 'Hoa Văn Cung Đình & Typography Việt Nam',
-    titleEn: 'Imperial Motifs & Vietnamese Typography',
-    category: 'Typography Việt Nam',
-    period: 'Triều Lý – Nguyễn đến Đương đại',
-    region: 'Huế & Toàn quốc',
-    medium: 'Chạm khắc gỗ, đồ án mây cuốn, nghệ thuật chữ có dấu tiếng Việt',
+    titleVi: 'Hoa Văn Cung Đình Huế & Chạm Khắc Gỗ',
+    titleEn: 'Hue Imperial Motifs & Architectural Relief',
+    category: 'Hoa văn cung đình',
+    period: 'Triều Nguyễn (1802 – 1945)',
+    region: 'Cố đô Huế, Miền Trung Việt Nam',
+    medium: 'Chạm lộng gỗ lim, thếp vàng cũ, đồ án mây cuốn – hoa sen',
     descriptionVi:
-      'Hệ thống dấu thanh điệu tiếng Việt tạo nên nhịp điệu thị giác đặc biệt mà không ngôn ngữ nào khác có được. Khi kết hợp cùng kỷ luật bố cục của hoa văn cổ truyền, typography Việt trở thành yếu tố tạo hình quyền lực.',
+      'Nghệ thuật trang trí cung đình Huế gây ấn tượng bởi tỷ lệ đăng đối nghiêm cẩn, đường lượn mây nước mềm mại và tiết chế sắc vàng trên nền gỗ trầm và tường vôi đỏ phai màu theo thời gian.',
     descriptionEn:
-      'Vietnamese diacritics create an unmistakable architectural rhythm. When harmonized with the geometric discipline of historic motifs, Vietnamese typography becomes a signature sculptural asset.',
+      'Imperial Hue architectural ornament balances disciplined symmetry with fluid cloud scrolls, lotus carvings, and restrained aged gold traces against weathered terracotta plaster.',
+    symbolismVi:
+      'Đại diện cho trật tự thẩm mỹ, sự trường tồn và nét uy nghi điềm tĩnh của di sản kiến trúc Việt.',
+    symbolismEn:
+      'Represents harmonic proportion, quiet majesty, and architectural continuity across centuries.',
+    contemporaryAppVi:
+      'Chuyển hóa thành hệ khung viền editorial, họa tiết dập chìm tinh xảo trên hộp quà Tết cao cấp và ngôn ngữ không gian nhà hàng di sản.',
+    contemporaryAppEn:
+      'Translated into blind-debossed borders, bespoke monogram frames, and calm heritage dining room facades.',
+    palette: ['#9A6751', '#B49B70', '#4A3D33', '#2B2927'],
+    imageUrl: '/src/assets/images/art_hue_imperial_motifs_1797680675734.jpg',
+    copyrightNote: 'Tư liệu nghiên cứu mỹ thuật — DOCMAC Art Library (Ảnh lưu trữ gốc).',
+  },
+  {
+    id: 'tranh-lua-viet-nam',
+    slug: 'tranh-lua-viet-nam',
+    accessionNo: 'DM-ARC-006',
+    titleVi: 'Tranh Lụa Việt Nam & Sắc Độ Mỏng Nhẹ',
+    titleEn: 'Vietnamese Silk Painting & Atmospheric Washes',
+    category: 'Tranh lụa',
+    period: 'Đầu thế kỷ XX – Đương đại',
+    region: 'Hà Nội & Nam Bộ',
+    medium: 'Màu nước khoáng thấm xuyên sợi lụa tơ tằm tự nhiên',
+    descriptionVi:
+      'Khởi sắc mạnh mẽ từ thời Trường Cao đẳng Mỹ thuật Đông Dương, tranh lụa Việt Nam sử dụng chính thớ dệt óng nhẹ của lụa tơ tằm làm chất liệu tạo ánh sáng, mang đến vẻ đẹp thơ mộng, mờ ảo và sâu lắng.',
+    descriptionEn:
+      'Elevated during the Indochina fine-art era, Vietnamese silk painting lets luminous translucent washes seep into handwoven raw silk fibers, achieving quiet poetic atmosphere.',
+    symbolismVi:
+      'Gợi cảm xúc mềm mại, chất thơ Đông Phương và nét thanh nhã đặc trưng trong mỹ cảm người Việt.',
+    symbolismEn:
+      'Evokes lyrical softness, Eastern poetic stillness, and timeless grace.',
+    contemporaryAppVi:
+      'Phù hợp cho nhận diện thương hiệu mỹ phẩm thiên nhiên, trà đặc sản, spa trị liệu và các ấn phẩm sách ảnh nghệ thuật.',
+    contemporaryAppEn:
+      'Ideal visual reference for botanical skincare, artisanal tea lines, wellness retreats, and editorial lookbooks.',
+    palette: ['#E9E5DB', '#9AA99B', '#7C6D5D', '#C9B3A8'],
+    imageUrl: '/src/assets/images/art_vietnamese_silk_painting_1797680679681.jpg',
+    copyrightNote: 'Tư liệu nghiên cứu mỹ thuật — DOCMAC Art Library (Ảnh lưu trữ gốc).',
+  },
+  {
+    id: 'typography-viet-nam-va-an-trien',
+    slug: 'typography-viet-nam-va-an-trien',
+    accessionNo: 'DM-ARC-007',
+    titleVi: 'Typography Việt Nam & Nghệ Thuật Ấn Triện',
+    titleEn: 'Vietnamese Typography & Seal Craftsmanship',
+    category: 'Typography Việt Nam',
+    period: 'Quốc ngữ cổ điển – Đương đại',
+    region: 'Toàn quốc',
+    medium: 'Ngòi viết đồng, khuôn chữ gỗ khắc tay, ấn triện đá chu sa',
+    descriptionVi:
+      'Hệ thống dấu thanh điệu tiếng Việt tạo nên nhịp điệu thị giác đặc biệt mà không ngôn ngữ nào khác có được. Khi kết hợp cùng kỷ luật bố cục ấn triện đỏ son, typography Việt trở thành yếu tố tạo hình quyền lực.',
+    descriptionEn:
+      'Vietnamese diacritics create an unmistakable architectural rhythm. Paired with cinnabar stone-seal restraint and woodblock spacing, native typography becomes an iconic brand signature.',
     symbolismVi:
       'Khẳng định niềm tự hào ngôn ngữ mẹ đẻ và tư duy thiết kế bản địa sánh ngang chuẩn mực quốc tế.',
     symbolismEn:
@@ -419,9 +471,35 @@ export const INITIAL_ART_LIBRARY: ArtLibraryEntry[] = [
       'Xây dựng hệ thống kiểu chữ có dấu cân đối, sắc nét cho tiêu đề editorial, biển hiệu kiến trúc và hệ thống nhận diện song ngữ Việt – Anh.',
     contemporaryAppEn:
       'Shapes crisp diacritic balancing across bilingual display headlines, architectural wayfinding, and brand monographs.',
-    palette: ['#111111', '#A00000', '#FFFFFF', '#B49B70'],
-    imageUrl: STUDIO_VISUALS.heroAtelier,
-    copyrightNote: 'Tư liệu nghiên cứu mỹ thuật — DOCMAC Art Library.',
+    palette: ['#111111', '#A00000', '#2E435A', '#F5F2EB'],
+    imageUrl: '/src/assets/images/art_vietnamese_typography_1797680679150.jpg',
+    copyrightNote: 'Tư liệu nghiên cứu mỹ thuật — DOCMAC Art Library (Ảnh lưu trữ gốc).',
+  },
+  {
+    id: 'det-tho-cam-va-nhuom-cham',
+    slug: 'det-tho-cam-va-nhuom-cham',
+    accessionNo: 'DM-ARC-008',
+    titleVi: 'Dệt Thổ Cẩm, Lụa Thô & Nhuộm Chàm',
+    titleEn: 'Heritage Brocade, Raw Silk & Indigo Dyeing',
+    category: 'Dệt & Chất liệu',
+    period: 'Cổ truyền – Đương đại',
+    region: 'Tây Bắc, Tây Nguyên & Vạn Phúc',
+    medium: 'Sợi lanh dệt tay, tơ tằm mộc, vẽ sáp ong và nhuộm chàm tự nhiên',
+    descriptionVi:
+      'Mỗi thớ vải chàm và mảnh thổ cẩm Việt là một bản đồ ký ức bằng hình học — nơi sáp ong, sợi tơ thô và thuốc nhuộm thực vật hòa quyện tạo nên kết cấu bề mặt giàu chiều sâu xúc giác.',
+    descriptionEn:
+      'Every Vietnamese indigo cloth and brocade strip encodes geometric memory—beeswax resist, raw tussah silk, and botanical dyes building rich tactile depth.',
+    symbolismVi:
+      'Thể hiện tinh thần gắn bó bền bỉ với đất đai, bàn tay người phụ nữ Việt và sự đa dạng văn hóa 54 dân tộc.',
+    symbolismEn:
+      'Honors enduring craft stewardship, natural living, and the rich textile mosaic of Vietnam’s highland and lowland cultures.',
+    contemporaryAppVi:
+      'Ứng dụng trực tiếp vào túi vải quà tặng, nhãn mác thời trang bền vững, họa tiết bao bì cà phê – nông sản đặc sản vùng cao.',
+    contemporaryAppEn:
+      'Directly inspires woven garment tags, sustainable gift totes, and specialty highland coffee or craft food packaging.',
+    palette: ['#1B3448', '#A55A37', '#E6DEC8', '#9D7F44'],
+    imageUrl: '/src/assets/images/art_silk_brocade_textile_1797680677276.jpg',
+    copyrightNote: 'Tư liệu nghiên cứu mỹ thuật — DOCMAC Art Library (Ảnh lưu trữ gốc).',
   },
 ];
 

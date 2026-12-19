@@ -289,31 +289,44 @@ export function StudioProvider({ children }: { children: React.ReactNode }) {
       anySuccess = true;
       const artSnap = artRes.value;
       if (!artSnap.empty) {
-        const dbArt: ArtLibraryEntry[] = artSnap.docs.map((d, idx) => {
+        const mergedArt = new Map<string, ArtLibraryEntry>();
+        for (const base of INITIAL_ART_LIBRARY) {
+          mergedArt.set(base.slug, base);
+        }
+        artSnap.docs.forEach((d, idx) => {
           const data = d.data();
-          const fallback = INITIAL_ART_LIBRARY.find((a) => a.slug === data.slug);
-          return {
+          const slug = String(data.slug || d.id);
+          const fallback = INITIAL_ART_LIBRARY.find((a) => a.slug === slug);
+          const rawDbUrl = typeof data.imageUrl === 'string' ? data.imageUrl.trim() : '';
+          const isLegacyRemoteFallback =
+            Boolean(fallback?.imageUrl?.startsWith('/src/assets/images/art_')) &&
+            (!rawDbUrl || !rawDbUrl.startsWith('/src/assets/images/art_'));
+          const imageUrl = isLegacyRemoteFallback
+            ? fallback!.imageUrl
+            : rawDbUrl || fallback?.imageUrl || INITIAL_ART_LIBRARY[0].imageUrl;
+
+          mergedArt.set(slug, {
             id: d.id,
-            slug: String(data.slug || d.id),
+            slug,
             accessionNo: fallback?.accessionNo || `DM-ARC-${String(idx + 1).padStart(3, '0')}`,
-            titleVi: String(data.titleVi || ''),
-            titleEn: String(data.titleEn || ''),
-            category: String(data.category || 'Mỹ thuật Việt Nam'),
-            period: String(data.period || ''),
-            region: String(data.region || ''),
-            medium: String(data.medium || ''),
-            descriptionVi: String(data.descriptionVi || ''),
-            descriptionEn: String(data.descriptionEn || ''),
-            symbolismVi: String(data.symbolismVi || ''),
-            symbolismEn: String(data.symbolismEn || ''),
-            contemporaryAppVi: String(data.contemporaryAppVi || ''),
-            contemporaryAppEn: String(data.contemporaryAppEn || ''),
+            titleVi: String(data.titleVi || fallback?.titleVi || ''),
+            titleEn: String(data.titleEn || fallback?.titleEn || ''),
+            category: String(data.category || fallback?.category || 'Mỹ thuật Việt Nam'),
+            period: String(data.period || fallback?.period || ''),
+            region: String(data.region || fallback?.region || ''),
+            medium: String(data.medium || fallback?.medium || ''),
+            descriptionVi: String(data.descriptionVi || fallback?.descriptionVi || ''),
+            descriptionEn: String(data.descriptionEn || fallback?.descriptionEn || ''),
+            symbolismVi: String(data.symbolismVi || fallback?.symbolismVi || ''),
+            symbolismEn: String(data.symbolismEn || fallback?.symbolismEn || ''),
+            contemporaryAppVi: String(data.contemporaryAppVi || fallback?.contemporaryAppVi || ''),
+            contemporaryAppEn: String(data.contemporaryAppEn || fallback?.contemporaryAppEn || ''),
             palette: fallback?.palette || ['#A00000', '#111111', '#E7DFD2', '#B49B70'],
-            imageUrl: String(data.imageUrl || fallback?.imageUrl || INITIAL_ART_LIBRARY[0].imageUrl),
-            copyrightNote: String(data.copyrightNote || 'DOCMAC Art Library'),
-          };
+            imageUrl,
+            copyrightNote: String(data.copyrightNote || fallback?.copyrightNote || 'DOCMAC Art Library'),
+          });
         });
-        setArtLibrary(dbArt);
+        setArtLibrary(Array.from(mergedArt.values()));
       }
     }
 

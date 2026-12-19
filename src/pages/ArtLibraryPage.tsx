@@ -66,27 +66,38 @@ export function ArtLibraryPage() {
             )}
           </p>
         </div>
-        <div className="lg:col-span-4 lg:text-right">
+        <div className="lg:col-span-4 flex flex-wrap lg:justify-end gap-2">
+          <Link
+            to="/materials"
+            className="inline-flex items-center gap-2 px-4 py-2.5 border border-[#111111]/20 bg-white text-[#111111] text-xs font-mono-tech uppercase tracking-[0.12em] hover:border-[#A00000] hover:text-[#A00000] transition-colors"
+          >
+            {t('Phòng Vật liệu & Ép kim', 'Swatch Room')}
+          </Link>
           <Link
             to="/exhibition"
-            className="inline-flex items-center gap-2 px-5 py-2.5 bg-[#111111] text-white text-xs font-mono-tech uppercase tracking-[0.14em] hover:bg-[#A00000] transition-colors"
+            className="inline-flex items-center gap-2 px-4 py-2.5 bg-[#111111] text-white text-xs font-mono-tech uppercase tracking-[0.12em] hover:bg-[#A00000] transition-colors"
           >
-            {t('Mở Triển lãm Kỹ thuật số', 'Enter Virtual Exhibition')}
+            {t('Triển lãm Ảo', 'Virtual Exhibition')}
           </Link>
         </div>
       </div>
 
       {/* Compact Single-Row Filters */}
       <div className="py-3.5 border-b border-[#111111]/12 flex flex-col md:flex-row gap-3 items-stretch md:items-center justify-between">
-        <div className="relative md:max-w-xs w-full shrink-0">
-          <Search className="w-3.5 h-3.5 text-[#444444] absolute left-3 top-1/2 -translate-y-1/2" />
-          <input
-            type="search"
-            value={queryText}
-            onChange={(e) => setQueryText(e.target.value)}
-            placeholder={t('Tìm loại hình, vùng miền, chất liệu...', 'Search craft, region, medium...')}
-            className="w-full h-9 bg-white border border-[#111111]/15 pl-9 pr-3 text-xs sm:text-sm text-[#111111] focus:outline-none focus:border-[#A00000]"
-          />
+        <div className="flex items-center gap-3 w-full md:w-auto">
+          <div className="relative md:w-64 w-full shrink-0">
+            <Search className="w-3.5 h-3.5 text-[#444444] absolute left-3 top-1/2 -translate-y-1/2" />
+            <input
+              type="search"
+              value={queryText}
+              onChange={(e) => setQueryText(e.target.value)}
+              placeholder={t('Tìm loại hình, vùng miền, chất liệu...', 'Search craft, region, medium...')}
+              className="w-full h-9 bg-white border border-[#111111]/15 pl-9 pr-3 text-xs sm:text-sm text-[#111111] focus:outline-none focus:border-[#A00000]"
+            />
+          </div>
+          <span className="text-[11px] font-mono-tech text-[#444444] whitespace-nowrap shrink-0">
+            {filtered.length}/{artLibrary.length} {t('hồ sơ', 'items')}
+          </span>
         </div>
         <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar">
           {categories.map((cat) => (

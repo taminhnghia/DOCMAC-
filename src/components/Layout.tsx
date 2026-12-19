@@ -18,6 +18,9 @@ const routePrefetchMap: Record<string, () => Promise<unknown>> = {
   '/quote': () => import('../pages/QuoteEstimatorPage'),
   '/audit': () => import('../pages/DesignAuditPage'),
   '/mockup-3d': () => import('../pages/MockupStudio3DPage'),
+  '/story': () => import('../pages/BrandStoryPage'),
+  '/materials': () => import('../pages/MaterialsSwatchPage'),
+  '/profile': () => import('../pages/CompanyProfilePage'),
 };
 
 export function Layout({ children }: { children: React.ReactNode }) {
@@ -217,6 +220,9 @@ export function Layout({ children }: { children: React.ReactNode }) {
             {[
               ...navItems,
               { to: '/quote', label: t('Báo giá nhanh 30 giây', 'Quick Quote 30s') },
+              { to: '/story', label: t('Tạp chí Brand Story', 'Brand Story Showreel') },
+              { to: '/materials', label: t('Phòng Vật liệu & Ép kim', 'Paper & Foil Swatch Room') },
+              { to: '/profile', label: t('Hồ sơ Năng lực PDF', 'Company Profile PDF') },
               { to: '/mockup-3d', label: t('Mockup Bao bì 3D', '3D Packaging Mockup') },
               { to: '/audit', label: t('Đặt lịch Design Audit 1-1', 'Book 1-1 Design Audit') },
               { to: '/deck/docmac-vip-demo', label: t('Pitch Deck bảo mật', 'Protected Pitch Deck') },
@@ -314,6 +320,8 @@ export function Layout({ children }: { children: React.ReactNode }) {
                 <li><Link to="/studio" className="hover:text-white transition-colors">{t('Về Độc Mác', 'Studio')}</Link></li>
                 <li><Link to="/works" className="hover:text-white transition-colors">{t('Dự án tiêu biểu', 'Selected Works')}</Link></li>
                 <li><Link to="/art-library" className="hover:text-white transition-colors">{t('Thư viện Mỹ thuật', 'Art Library')}</Link></li>
+                <li><Link to="/story" className="hover:text-white transition-colors">{t('Brand Story Tạp chí', 'Brand Story')}</Link></li>
+                <li><Link to="/materials" className="hover:text-white transition-colors">{t('Vật liệu & Ép kim', 'Swatch Room')}</Link></li>
                 <li><Link to="/exhibition" className="hover:text-white transition-colors">{t('Triển lãm Kỹ thuật số', 'Virtual Gallery')}</Link></li>
                 <li><Link to="/experience" className="hover:text-white transition-colors">{t('Trải nghiệm Sáng tạo', 'Creative Tools')}</Link></li>
                 <li><Link to="/process" className="hover:text-white transition-colors">{t('Quy trình làm việc', 'Process')}</Link></li>
@@ -352,6 +360,11 @@ export function Layout({ children }: { children: React.ReactNode }) {
                   <li>
                     <Link to="/quote" className="hover:text-white transition-colors">
                       {t('Báo giá nhanh 30 giây', 'Quick Quote 30s')}
+                    </Link>
+                  </li>
+                  <li>
+                    <Link to="/profile" className="hover:text-white transition-colors">
+                      {t('Hồ sơ Năng lực PDF', 'Company Profile Builder')}
                     </Link>
                   </li>
                   <li>

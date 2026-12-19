@@ -213,6 +213,23 @@ service cloud.firestore {
         && data.createdAt == request.time;
     }
 
+    function isValidAgreement(data, projectId) {
+      return data.keys().hasAll(['projectId', 'title', 'amountLabel', 'termsSummary', 'status', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly([
+          'projectId', 'title', 'amountLabel', 'termsSummary', 'milestones',
+          'status', 'signerName', 'signatureHash', 'signedAt', 'createdAt', 'updatedAt'
+        ])
+        && data.projectId == projectId
+        && data.title is string && data.title.size() >= 2 && data.title.size() <= 160
+        && data.amountLabel is string && data.amountLabel.size() >= 1 && data.amountLabel.size() <= 80
+        && data.termsSummary is string && data.termsSummary.size() >= 5 && data.termsSummary.size() <= 2500
+        && (!('milestones' in data) || (data.milestones is list && data.milestones.size() <= 6 && (data.milestones.size() == 0 || data.milestones[0] is map)))
+        && data.status in ['pending', 'signed']
+        && (!('signerName' in data) || (data.signerName is string && data.signerName.size() <= 120))
+        && (!('signatureHash' in data) || (data.signatureHash is string && data.signatureHash.size() == 64 && data.signatureHash.matches('^[0-9a-f]{64}$')))
+        && data.updatedAt == request.time;
+    }
+
     function isValidMoodboard(data) {
       return data.keys().hasAll(['ownerUid', 'title', 'toolType', 'createdAt', 'updatedAt'])
         && data.keys().hasOnly([
@@ -422,6 +439,46 @@ service cloud.firestore {
           && exists(/databases/$(database)/documents/clientProjects/$(clientProjectId))
           && (isAdmin() || parentProject().data.clientUid == request.auth.uid);
         allow update, delete: if isValidId(clientProjectId) && isValidId(feedbackId) && isAdmin();
+      }
+
+      // Master Gate Subcollection: Online Contracts & Quote Sign-Off
+      match /agreements/{agreementId} {
+        function parentProject() {
+          return get(/databases/$(database)/documents/clientProjects/$(clientProjectId));
+        }
+
+        allow get: if isValidId(clientProjectId) && isValidId(agreementId) && (
+          isAdmin() ||
+          (isVerifiedUser() && parentProject().data.clientUid == request.auth.uid)
+        );
+        allow list: if isValidId(clientProjectId) && (
+          isAdmin() ||
+          (isVerifiedUser() && parentProject().data.clientUid == request.auth.uid)
+        );
+        allow create: if isValidId(clientProjectId) && isValidId(agreementId)
+          && isVerifiedUser()
+          && isValidAgreement(incoming(), clientProjectId)
+          && incoming().status == 'pending'
+          && incoming().createdAt == request.time
+          && exists(/databases/$(database)/documents/clientProjects/$(clientProjectId))
+          && (isAdmin() || parentProject().data.clientUid == request.auth.uid);
+        allow update: if isValidId(clientProjectId) && isValidId(agreementId)
+          && isVerifiedUser()
+          && isValidAgreement(incoming(), clientProjectId)
+          && incoming().createdAt == existing().createdAt
+          && (
+            isAdmin() ||
+            (
+              parentProject().data.clientUid == request.auth.uid
+              && existing().status == 'pending'
+              && incoming().status == 'signed'
+              && incoming().diff(existing()).affectedKeys().hasOnly(['status', 'signerName', 'signatureHash', 'signedAt', 'updatedAt'])
+              && incoming().signerName is string && incoming().signerName.size() >= 2
+              && incoming().signatureHash is string && incoming().signatureHash.size() == 64
+              && incoming().signedAt == request.time
+            )
+          );
+        allow delete: if isValidId(clientProjectId) && isValidId(agreementId) && isAdmin();
       }
     }
 
