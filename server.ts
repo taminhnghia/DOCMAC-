@@ -1,6 +1,8 @@
 import 'dotenv/config';
 import express from 'express';
 import path from 'path';
+import zlib from 'zlib';
+import fs from 'fs';
 import { fileURLToPath } from 'url';
 import { createServer as createViteServer } from 'vite';
 import { GoogleGenAI } from '@google/genai';
@@ -93,6 +95,9 @@ async function startServer() {
       '/experience',
       '/contact',
       '/start-a-project',
+      '/quote',
+      '/audit',
+      '/mockup-3d',
     ];
     const xml = `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${routes
       .map((route) => `  <url><loc>${baseUrl}${route}</loc><changefreq>weekly</changefreq></url>`)
@@ -183,17 +188,62 @@ async function startServer() {
     app.use(vite.middlewares);
   } else {
     const distDir = path.resolve(__dirname, 'dist');
+    const compressibleRe = /\.(?:js|mjs|css|html|json|svg|xml|txt)$/i;
+
+    app.get('*', (req, res, next) => {
+      if (req.path.startsWith('/api/')) {
+        next();
+        return;
+      }
+      const acceptEncoding = String(req.headers['accept-encoding'] || '');
+      if (!acceptEncoding.includes('gzip') || !compressibleRe.test(req.path)) {
+        next();
+        return;
+      }
+      const safeRel = path.normalize(req.path).replace(/^(\.\.(\/|\\|$))+/, '');
+      const fullPath = path.join(distDir, safeRel);
+      if (!fullPath.startsWith(distDir) || !fs.existsSync(fullPath) || fs.statSync(fullPath).isDirectory()) {
+        next();
+        return;
+      }
+      const ext = path.extname(fullPath).toLowerCase();
+      const mimeMap: Record<string, string> = {
+        '.js': 'application/javascript; charset=utf-8',
+        '.mjs': 'application/javascript; charset=utf-8',
+        '.css': 'text/css; charset=utf-8',
+        '.html': 'text/html; charset=utf-8',
+        '.json': 'application/json; charset=utf-8',
+        '.svg': 'image/svg+xml',
+        '.xml': 'application/xml; charset=utf-8',
+        '.txt': 'text/plain; charset=utf-8',
+      };
+      res.setHeader('Content-Type', mimeMap[ext] || 'application/octet-stream');
+      res.setHeader('Content-Encoding', 'gzip');
+      res.setHeader('Vary', 'Accept-Encoding');
+      if (/\/assets\/[^/]+\.(?:js|css)$/i.test(req.path)) {
+        res.setHeader('Cache-Control', 'public, max-age=31536000, immutable');
+      } else if (ext === '.html') {
+        res.setHeader('Cache-Control', 'no-cache');
+      } else {
+        res.setHeader('Cache-Control', 'public, max-age=604800');
+      }
+      fs.createReadStream(fullPath).pipe(zlib.createGzip({ level: 6 })).pipe(res);
+    });
+
     app.use(
       express.static(distDir, {
         maxAge: '7d',
         setHeaders: (res, filePath) => {
           if (filePath.endsWith('.html')) {
             res.setHeader('Cache-Control', 'no-cache');
+          } else if (filePath.includes(`${path.sep}assets${path.sep}`) && /\.(?:js|css)$/i.test(filePath)) {
+            res.setHeader('Cache-Control', 'public, max-age=31536000, immutable');
           }
         },
       })
     );
     app.get('*', (_req, res) => {
+      res.setHeader('Cache-Control', 'no-cache');
       res.sendFile(path.join(distDir, 'index.html'));
     });
   }

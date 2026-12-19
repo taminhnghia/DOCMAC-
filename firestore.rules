@@ -200,13 +200,16 @@ service cloud.firestore {
 
     function isValidFeedback(data, projectId) {
       return data.keys().hasAll(['projectId', 'authorUid', 'authorName', 'actionType', 'message', 'createdAt'])
-        && data.keys().hasOnly(['projectId', 'authorUid', 'authorName', 'versionLabel', 'actionType', 'message', 'createdAt'])
+        && data.keys().hasOnly(['projectId', 'authorUid', 'authorName', 'versionLabel', 'actionType', 'message', 'pinX', 'pinY', 'boardUrl', 'createdAt'])
         && data.projectId == projectId
         && data.authorUid == request.auth.uid
         && data.authorName is string && data.authorName.size() >= 1 && data.authorName.size() <= 120
         && (!('versionLabel' in data) || (data.versionLabel is string && data.versionLabel.size() <= 60))
         && data.actionType in ['comment', 'revision-requested', 'approved']
         && data.message is string && data.message.size() >= 2 && data.message.size() <= 2000
+        && (!('pinX' in data) || (data.pinX is number && data.pinX >= 0 && data.pinX <= 100))
+        && (!('pinY' in data) || (data.pinY is number && data.pinY >= 0 && data.pinY <= 100))
+        && (!('boardUrl' in data) || (data.boardUrl is string && data.boardUrl.size() <= 500))
         && data.createdAt == request.time;
     }
 
@@ -277,6 +280,23 @@ service cloud.firestore {
         && (!('sizeKb' in data) || (data.sizeKb is number && data.sizeKb >= 0 && data.sizeKb <= 20000))
         && (!('format' in data) || (data.format is string && data.format.size() <= 32))
         && data.category in ['portfolio', 'client-logo', 'journal', 'art-library']
+        && data.updatedAt == request.time;
+    }
+
+    function isValidPitchDeck(data) {
+      return data.keys().hasAll(['slug', 'title', 'clientName', 'passcodeHash', 'slides', 'viewCount', 'status', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly([
+          'slug', 'title', 'clientName', 'passcodeHash', 'summary', 'slides',
+          'viewCount', 'status', 'createdAt', 'updatedAt', 'lastViewedAt'
+        ])
+        && data.slug is string && data.slug.size() >= 1 && data.slug.size() <= 120 && data.slug.matches('^[a-z0-9\\-]+$')
+        && data.title is string && data.title.size() >= 1 && data.title.size() <= 160
+        && data.clientName is string && data.clientName.size() >= 1 && data.clientName.size() <= 120
+        && data.passcodeHash is string && data.passcodeHash.size() == 64 && data.passcodeHash.matches('^[0-9a-f]{64}$')
+        && (!('summary' in data) || (data.summary is string && data.summary.size() <= 600))
+        && data.slides is list && data.slides.size() <= 12 && (data.slides.size() == 0 || data.slides[0] is map)
+        && data.viewCount is number && data.viewCount >= 0 && data.viewCount <= 1000000
+        && data.status in ['active', 'archived']
         && data.updatedAt == request.time;
     }
 
@@ -466,6 +486,27 @@ service cloud.firestore {
       allow list: if true;
       allow create, update: if isValidId(mediaId) && isAdmin() && isValidMediaAsset(incoming());
       allow delete: if isValidId(mediaId) && isAdmin();
+    }
+
+    // Protected Client Pitch Decks (no public listing; hashed passcode; atomic viewCount increment)
+    match /pitchDecks/{deckId} {
+      allow get: if isValidId(deckId) && (isAdmin() || existing().status == 'active');
+      allow list: if isAdmin();
+      allow create: if isValidId(deckId)
+        && isAdmin()
+        && isValidPitchDeck(incoming())
+        && incoming().createdAt == request.time;
+      allow update: if isValidId(deckId) && (
+        (isAdmin() && isValidPitchDeck(incoming()) && incoming().createdAt == existing().createdAt) ||
+        (
+          existing().status == 'active'
+          && incoming().diff(existing()).affectedKeys().hasOnly(['viewCount', 'lastViewedAt'])
+          && incoming().viewCount is number
+          && incoming().viewCount == existing().viewCount + 1
+          && incoming().lastViewedAt == request.time
+        )
+      );
+      allow delete: if isValidId(deckId) && isAdmin();
     }
   }
 }

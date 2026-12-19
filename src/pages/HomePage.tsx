@@ -705,6 +705,26 @@ export function HomePage() {
               </Link>
             ))}
           </div>
+
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-1">
+            {[
+              { to: '/quote', title: t('Báo giá 30 giây', '30s Quote'), sub: t('Ước tính & Xuất PDF', 'Instant PDF brief') },
+              { to: '/mockup-3d', title: t('Mockup 3D', '3D Mockup'), sub: t('Thử logo ép kim', 'Test your logo') },
+              { to: '/audit', title: t('Audit 1-1', '1-1 Audit'), sub: t('Đặt lịch miễn phí', 'Free 30m call') },
+            ].map((item) => (
+              <Link
+                key={item.to}
+                to={item.to}
+                className="bg-[#111111] text-white px-4 py-3.5 hover:bg-[#A00000] transition-colors flex items-center justify-between gap-2"
+              >
+                <div className="min-w-0">
+                  <p className="font-editorial text-lg leading-tight truncate">{item.title}</p>
+                  <p className="text-[10px] font-mono-tech text-white/65 truncate">{item.sub}</p>
+                </div>
+                <ArrowUpRight className="w-4 h-4 shrink-0 text-[#B49B70]" />
+              </Link>
+            ))}
+          </div>
         </div>
 
         {/* Right: Latest Journal (Compact List) */}

@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { CheckCircle2, FolderKanban, LogOut, MessageSquarePlus, Plus, ShieldCheck } from 'lucide-react';
+import { CheckCircle2, FolderKanban, LogOut, MapPin, MessageSquarePlus, Plus, ShieldCheck, X } from 'lucide-react';
 import {
   collection,
   doc,
@@ -15,6 +15,7 @@ import {
 import { useStudio } from '../context/StudioContext';
 import { db, handleFirestoreError, OperationType } from '../lib/firebase';
 import { DocmacLogo } from '../components/DocmacLogo';
+import { DOCMAC_REAL_PROJECTS } from '../data/docmacPortfolio';
 
 interface ClientProjectRecord {
   id: string;
@@ -35,6 +36,9 @@ interface FeedbackRecord {
   versionLabel?: string;
   actionType: 'comment' | 'revision-requested' | 'approved';
   message: string;
+  pinX?: number;
+  pinY?: number;
+  boardUrl?: string;
 }
 
 interface MoodboardRecord {
@@ -60,11 +64,14 @@ export function ClientPortalPage() {
   const [newScope, setNewScope] = useState('Brand Identity & Packaging');
   const [creating, setCreating] = useState(false);
 
-  // Feedback form
+  // Feedback form + Pin-on-Mockup coordinates
   const [versionLabel, setVersionLabel] = useState('Concept V1.0');
   const [actionType, setActionType] = useState<'comment' | 'revision-requested' | 'approved'>('comment');
   const [feedbackMsg, setFeedbackMsg] = useState('');
   const [postingFeedback, setPostingFeedback] = useState(false);
+  const [boardUrl, setBoardUrl] = useState(DOCMAC_REAL_PROJECTS[0]?.coverImage || '');
+  const [draftPin, setDraftPin] = useState<{ x: number; y: number } | null>(null);
+  const [activePinId, setActivePinId] = useState<string | null>(null);
 
   const loadClientWorkspace = async (uid: string) => {
     setLoading(true);
@@ -127,6 +134,9 @@ export function ClientPortalPage() {
             versionLabel: data.versionLabel ? String(data.versionLabel) : undefined,
             actionType: (data.actionType as FeedbackRecord['actionType']) || 'comment',
             message: String(data.message || ''),
+            pinX: typeof data.pinX === 'number' ? data.pinX : undefined,
+            pinY: typeof data.pinY === 'number' ? data.pinY : undefined,
+            boardUrl: data.boardUrl ? String(data.boardUrl) : undefined,
           };
         })
       );
@@ -189,7 +199,7 @@ export function ClientPortalPage() {
     setPostingFeedback(true);
     const fbId = `fb-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`;
     try {
-      await setDoc(doc(db, 'clientProjects', selectedId, 'feedback', fbId), {
+      const payload: Record<string, unknown> = {
         projectId: selectedId,
         authorUid: user.uid,
         authorName: (user.displayName || user.email || 'Client').slice(0, 120),
@@ -197,7 +207,15 @@ export function ClientPortalPage() {
         actionType,
         message: feedbackMsg.trim().slice(0, 2000),
         createdAt: serverTimestamp(),
-      });
+      };
+      if (draftPin) {
+        payload.pinX = Math.round(draftPin.x * 10) / 10;
+        payload.pinY = Math.round(draftPin.y * 10) / 10;
+        if (boardUrl.trim()) {
+          payload.boardUrl = boardUrl.trim().slice(0, 500);
+        }
+      }
+      await setDoc(doc(db, 'clientProjects', selectedId, 'feedback', fbId), payload);
 
       if (actionType === 'approved') {
         await updateDoc(doc(db, 'clientProjects', selectedId), {
@@ -208,6 +226,7 @@ export function ClientPortalPage() {
       }
 
       setFeedbackMsg('');
+      setDraftPin(null);
       await loadFeedback(selectedId);
     } catch (error) {
       handleFirestoreError(error, OperationType.CREATE, `clientProjects/${selectedId}/feedback/${fbId}`);
@@ -451,34 +470,135 @@ export function ClientPortalPage() {
                 )}
               </div>
 
-              {/* Feedback & Approval Thread */}
-              <div className="bg-white border border-[#111111]/12 p-8 space-y-6">
-                <h3 className="font-editorial text-2xl text-[#111111] flex items-center gap-2">
-                  <MessageSquarePlus className="w-5 h-5 text-[#A00000]" />
-                  {t('Phản hồi & Phê duyệt Phiên bản Thiết kế', 'Design Feedback & Approval Thread')}
-                </h3>
+              {/* Interactive Pin-on-Mockup Feedback Board */}
+              <div className="bg-white border border-[#111111]/12 p-6 sm:p-8 space-y-6">
+                <div className="flex flex-wrap items-center justify-between gap-3">
+                  <h3 className="font-editorial text-2xl text-[#111111] flex items-center gap-2">
+                    <MessageSquarePlus className="w-5 h-5 text-[#A00000]" />
+                    {t('Ghim Nhận xét trực tiếp & Phê duyệt', 'Pin-on-Mockup Feedback & Approval')}
+                  </h3>
+                  <span className="text-[11px] font-mono-tech uppercase text-[#444444] inline-flex items-center gap-1">
+                    <MapPin className="w-3.5 h-3.5 text-[#A00000]" />
+                    {t('Chạm lên ảnh để đặt ghim tọa độ', 'Click mockup to place a pin')}
+                  </span>
+                </div>
+
+                {/* Clickable Mockup Canvas */}
+                <div className="space-y-2.5">
+                  <div className="flex flex-col sm:flex-row gap-2">
+                    <input
+                      type="url"
+                      value={boardUrl}
+                      onChange={(e) => setBoardUrl(e.target.value)}
+                      placeholder={t('URL ảnh mockup cần góp ý...', 'Mockup board image URL...')}
+                      className="flex-1 border border-[#111111]/18 px-3 py-1.5 text-xs font-mono-tech focus:outline-none focus:border-[#A00000]"
+                    />
+                    {draftPin && (
+                      <button
+                        type="button"
+                        onClick={() => setDraftPin(null)}
+                        className="inline-flex items-center gap-1 px-3 py-1.5 border border-[#A00000]/40 text-[#A00000] text-[11px] font-mono-tech uppercase cursor-pointer"
+                      >
+                        <X className="w-3 h-3" />
+                        {t('Bỏ ghim', 'Clear pin')} ({Math.round(draftPin.x)}%, {Math.round(draftPin.y)}%)
+                      </button>
+                    )}
+                  </div>
+
+                  <div
+                    role="button"
+                    tabIndex={0}
+                    onClick={(e) => {
+                      const rect = e.currentTarget.getBoundingClientRect();
+                      const x = Math.min(98, Math.max(2, ((e.clientX - rect.left) / rect.width) * 100));
+                      const y = Math.min(98, Math.max(2, ((e.clientY - rect.top) / rect.height) * 100));
+                      setDraftPin({ x, y });
+                    }}
+                    className="relative aspect-[16/10] w-full bg-[#111111] border border-[#111111]/15 overflow-hidden cursor-crosshair select-none"
+                  >
+                    {boardUrl && (
+                      <img
+                        src={boardUrl}
+                        alt="Design mockup board"
+                        draggable={false}
+                        referrerPolicy="no-referrer"
+                        className="w-full h-full object-cover pointer-events-none"
+                      />
+                    )}
+                    {/* Existing Saved Pins */}
+                    {feedbackList
+                      .map((fb, idx) => ({ fb, num: idx + 1 }))
+                      .filter(({ fb }) => typeof fb.pinX === 'number' && typeof fb.pinY === 'number')
+                      .map(({ fb, num }) => {
+                        const isHighlighted = activePinId === fb.id;
+                        return (
+                          <button
+                            key={fb.id}
+                            type="button"
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              setActivePinId(fb.id);
+                            }}
+                            title={fb.message}
+                            className={`absolute -translate-x-1/2 -translate-y-1/2 w-7 h-7 rounded-full border-2 border-white text-[11px] font-mono-tech font-bold shadow-lg cursor-pointer transition-transform ${
+                              isHighlighted ? 'scale-125 bg-[#111111] text-white' : 'bg-[#A00000] text-white hover:scale-110'
+                            }`}
+                            style={{ left: `${fb.pinX}%`, top: `${fb.pinY}%` }}
+                          >
+                            {num}
+                          </button>
+                        );
+                      })}
+                    {/* Draft New Pin */}
+                    {draftPin && (
+                      <span
+                        className="absolute -translate-x-1/2 -translate-y-1/2 w-8 h-8 rounded-full bg-[#B49B70] border-2 border-white text-[#111111] flex items-center justify-center text-xs font-bold shadow-xl pointer-events-none animate-pulse"
+                        style={{ left: `${draftPin.x}%`, top: `${draftPin.y}%` }}
+                      >
+                        +
+                      </span>
+                    )}
+                  </div>
+                </div>
 
                 <div className="space-y-3">
                   {feedbackList.length === 0 ? (
                     <p className="text-sm text-[#444444]">
-                      {t('Chưa có ghi chú nào cho dự án này. Hãy để lại phản hồi hoặc xác nhận phê duyệt bên dưới.', 'No feedback entries yet. Post a review note or sign-off below.')}
+                      {t('Chưa có ghi chú nào cho dự án này. Hãy chạm lên mockup hoặc để lại phản hồi bên dưới.', 'No feedback entries yet. Click the mockup or post a review note below.')}
                     </p>
                   ) : (
-                    feedbackList.map((fb) => (
-                      <div key={fb.id} className="border border-[#111111]/12 p-4 bg-[#F5F2EB]/50 space-y-1.5">
-                        <div className="flex flex-wrap items-center justify-between gap-2 text-xs font-mono-tech">
-                          <span className="font-medium text-[#111111]">{fb.authorName} · {fb.versionLabel || 'General'}</span>
-                          <span
-                            className={`uppercase ${
-                              fb.actionType === 'approved' ? 'text-[#596B60] font-semibold' : 'text-[#A00000]'
-                            }`}
-                          >
-                            {fb.actionType}
-                          </span>
+                    feedbackList.map((fb, idx) => {
+                      const hasPin = typeof fb.pinX === 'number' && typeof fb.pinY === 'number';
+                      const isActive = activePinId === fb.id;
+                      return (
+                        <div
+                          key={fb.id}
+                          onClick={() => hasPin && setActivePinId(fb.id)}
+                          className={`border p-4 space-y-1.5 transition-colors ${
+                            hasPin ? 'cursor-pointer' : ''
+                          } ${isActive ? 'border-[#A00000] bg-[#A00000]/5' : 'border-[#111111]/12 bg-[#F5F2EB]/50'}`}
+                        >
+                          <div className="flex flex-wrap items-center justify-between gap-2 text-xs font-mono-tech">
+                            <span className="font-medium text-[#111111] inline-flex items-center gap-2">
+                              {hasPin && (
+                                <span className="w-5 h-5 rounded-full bg-[#A00000] text-white text-[10px] inline-flex items-center justify-center">
+                                  {idx + 1}
+                                </span>
+                              )}
+                              {fb.authorName} · {fb.versionLabel || 'General'}
+                            </span>
+                            <span
+                              className={`uppercase ${
+                                fb.actionType === 'approved' ? 'text-[#596B60] font-semibold' : 'text-[#A00000]'
+                              }`}
+                            >
+                              {fb.actionType}
+                            </span>
+                          </div>
+                          <p className="text-sm text-[#111111] leading-relaxed">{fb.message}</p>
                         </div>
-                        <p className="text-sm text-[#111111] leading-relaxed">{fb.message}</p>
-                      </div>
-                    ))
+                      );
+                    })
                   )}
                 </div>
 

@@ -7,6 +7,18 @@ import { DocmacLogo } from './DocmacLogo';
 import { SERVICES_DATA } from '../data/docmacData';
 import { MacAssistantDrawer } from './MacAssistantDrawer';
 import { CustomCursor } from './CustomCursor';
+import { MobileActionBar } from './MobileActionBar';
+
+const routePrefetchMap: Record<string, () => Promise<unknown>> = {
+  '/works': () => import('../pages/WorksPage'),
+  '/studio': () => import('../pages/StudioServicesProcessPages'),
+  '/services': () => import('../pages/StudioServicesProcessPages'),
+  '/art-library': () => import('../pages/ArtLibraryPage'),
+  '/journal': () => import('../pages/ExhibitionJournalPages'),
+  '/quote': () => import('../pages/QuoteEstimatorPage'),
+  '/audit': () => import('../pages/DesignAuditPage'),
+  '/mockup-3d': () => import('../pages/MockupStudio3DPage'),
+};
 
 export function Layout({ children }: { children: React.ReactNode }) {
   const { lang, setLang, t, siteSettings, projects, subscribeNewsletter, user, isAdmin, isSuperAdmin } = useStudio();
@@ -102,6 +114,8 @@ export function Layout({ children }: { children: React.ReactNode }) {
                 <Link
                   key={item.to}
                   to={item.to}
+                  onPointerEnter={() => routePrefetchMap[item.to]?.()}
+                  onFocus={() => routePrefetchMap[item.to]?.()}
                   className={`relative py-1 whitespace-nowrap shrink-0 transition-colors duration-200 ${
                     active
                       ? transparentHeader
@@ -202,6 +216,10 @@ export function Layout({ children }: { children: React.ReactNode }) {
           <div className="space-y-4">
             {[
               ...navItems,
+              { to: '/quote', label: t('Báo giá nhanh 30 giây', 'Quick Quote 30s') },
+              { to: '/mockup-3d', label: t('Mockup Bao bì 3D', '3D Packaging Mockup') },
+              { to: '/audit', label: t('Đặt lịch Design Audit 1-1', 'Book 1-1 Design Audit') },
+              { to: '/deck/docmac-vip-demo', label: t('Pitch Deck bảo mật', 'Protected Pitch Deck') },
               { to: '/exhibition', label: t('Triển lãm ảo', 'Virtual Exhibition') },
               { to: '/experience', label: t('Công cụ sáng tạo', 'Creative Experience') },
               { to: '/process', label: t('Quy trình làm việc', 'Process') },
@@ -240,7 +258,7 @@ export function Layout({ children }: { children: React.ReactNode }) {
       )}
 
       {/* Main Content with smooth editorial route transition */}
-      <main className={`flex-1 ${isHeroRoute ? '' : 'pt-[58px] sm:pt-[64px]'}`}>
+      <main className={`flex-1 pb-14 lg:pb-0 ${isHeroRoute ? '' : 'pt-[58px] sm:pt-[64px]'}`}>
         {prefersReduced ? (
           children
         ) : (
@@ -329,6 +347,26 @@ export function Layout({ children }: { children: React.ReactNode }) {
                   <li>
                     <Link to="/start-a-project" className="hover:text-white transition-colors">
                       {t('Đăng ký Dự án / Creative Brief', 'Start a Project')}
+                    </Link>
+                  </li>
+                  <li>
+                    <Link to="/quote" className="hover:text-white transition-colors">
+                      {t('Báo giá nhanh 30 giây', 'Quick Quote 30s')}
+                    </Link>
+                  </li>
+                  <li>
+                    <Link to="/mockup-3d" className="hover:text-white transition-colors">
+                      {t('Mockup Bao bì 3D', '3D Packaging Mockup')}
+                    </Link>
+                  </li>
+                  <li>
+                    <Link to="/audit" className="hover:text-white transition-colors">
+                      {t('Đặt lịch Design Audit 1-1', '1-1 Design Audit')}
+                    </Link>
+                  </li>
+                  <li>
+                    <Link to="/deck/docmac-vip-demo" className="hover:text-white transition-colors">
+                      {t('Pitch Deck bảo mật (Demo)', 'Client Pitch Deck')}
                     </Link>
                   </li>
                   <li>
@@ -435,6 +473,9 @@ export function Layout({ children }: { children: React.ReactNode }) {
 
       {/* MÁC – DOCMAC AI Creative Concierge Drawer (optional, feature-flagged in CMS) */}
       {siteSettings.showAiConcierge && <MacAssistantDrawer />}
+
+      {/* Thumb-friendly Sticky Mobile Bottom Action Bar */}
+      <MobileActionBar />
     </div>
   );
 }

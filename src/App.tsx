@@ -21,6 +21,10 @@ const ContactPage = lazy(() => import('./pages/ContactProjectBuilderPages').then
 const StartProjectPage = lazy(() => import('./pages/ContactProjectBuilderPages').then((m) => ({ default: m.StartProjectPage })));
 const ClientPortalPage = lazy(() => import('./pages/ClientPortalPage').then((m) => ({ default: m.ClientPortalPage })));
 const AdminCmsPage = lazy(() => import('./pages/AdminCmsPage').then((m) => ({ default: m.AdminCmsPage })));
+const QuoteEstimatorPage = lazy(() => import('./pages/QuoteEstimatorPage').then((m) => ({ default: m.QuoteEstimatorPage })));
+const DesignAuditPage = lazy(() => import('./pages/DesignAuditPage').then((m) => ({ default: m.DesignAuditPage })));
+const MockupStudio3DPage = lazy(() => import('./pages/MockupStudio3DPage').then((m) => ({ default: m.MockupStudio3DPage })));
+const PitchDeckPage = lazy(() => import('./pages/PitchDeckPage').then((m) => ({ default: m.PitchDeckPage })));
 
 function RouteFallback() {
   return (
@@ -77,6 +81,10 @@ export default function App() {
                 <Route path="/faq" element={<ProcessPage />} />
                 <Route path="/contact" element={<ContactPage />} />
                 <Route path="/start-a-project" element={<StartProjectPage />} />
+                <Route path="/quote" element={<QuoteEstimatorPage />} />
+                <Route path="/audit" element={<DesignAuditPage />} />
+                <Route path="/mockup-3d" element={<MockupStudio3DPage />} />
+                <Route path="/deck/:slug" element={<PitchDeckPage />} />
                 <Route path="/download" element={<ArtLibraryPage />} />
 
                 {/* Creative Experience Ecosystem */}

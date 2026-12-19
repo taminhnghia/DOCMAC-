@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { Download, Plus, Save, Trash2, UploadCloud } from 'lucide-react';
+import { Copy, Download, ExternalLink, Lock, Plus, Save, Trash2, UploadCloud } from 'lucide-react';
 import {
   collection,
   deleteDoc,
@@ -22,6 +22,17 @@ import {
   STUDIO_VISUALS,
 } from '../data/docmacData';
 import { SeoImageUploader } from '../components/SeoImageUploader';
+import { sha256Hex } from './PitchDeckPage';
+
+interface PitchDeckAdminItem {
+  id: string;
+  slug: string;
+  title: string;
+  clientName: string;
+  viewCount: number;
+  status: string;
+  slideCount: number;
+}
 
 interface LeadRecord {
   id: string;
@@ -49,7 +60,7 @@ const PIPELINE_STAGES = [
   'lost',
 ] as const;
 
-type AdminTab = 'crm' | 'brand-cms' | 'portfolio' | 'editorial' | 'portal' | 'media-seo' | 'client-logos';
+type AdminTab = 'crm' | 'brand-cms' | 'portfolio' | 'editorial' | 'portal' | 'media-seo' | 'client-logos' | 'pitch-decks';
 
 export function AdminCmsPage() {
   const {
@@ -110,6 +121,15 @@ export function AdminCmsPage() {
   const [logoSector, setLogoSector] = useState('Brand & Hospitality');
   const [logoUrl, setLogoUrl] = useState('');
   const [logoAlt, setLogoAlt] = useState('');
+
+  // Pitch decks state
+  const [pitchDecks, setPitchDecks] = useState<PitchDeckAdminItem[]>([]);
+  const [deckSlug, setDeckSlug] = useState('');
+  const [deckTitle, setDeckTitle] = useState('');
+  const [deckClient, setDeckClient] = useState('');
+  const [deckPasscode, setDeckPasscode] = useState('');
+  const [deckSummary, setDeckSummary] = useState('');
+  const [deckSlideImg, setDeckSlideImg] = useState('');
 
   useEffect(() => {
     setCmsForm(siteSettings);
@@ -182,10 +202,94 @@ export function AdminCmsPage() {
     }
   };
 
+  const loadPitchDecks = async () => {
+    try {
+      const snap = await getDocs(query(collection(db, 'pitchDecks'), limit(40)));
+      setPitchDecks(
+        snap.docs.map((d) => {
+          const data = d.data();
+          return {
+            id: d.id,
+            slug: String(data.slug || d.id),
+            title: String(data.title || 'Untitled Deck'),
+            clientName: String(data.clientName || ''),
+            viewCount: Number(data.viewCount || 0),
+            status: String(data.status || 'active'),
+            slideCount: Array.isArray(data.slides) ? data.slides.length : 0,
+          };
+        })
+      );
+    } catch {
+      // ignore if empty
+    }
+  };
+
+  const handleCreatePitchDeck = async (e: React.FormEvent) => {
+    e.preventDefault();
+    const cleanSlug = deckSlug
+      .trim()
+      .toLowerCase()
+      .replace(/[^a-z0-9-]+/g, '-')
+      .replace(/^-+|-+$/g, '');
+    if (!cleanSlug || !deckTitle.trim() || !deckClient.trim() || deckPasscode.trim().length < 4) {
+      notify(t('Vui lòng nhập đủ Slug, Tiêu đề, Khách hàng và mật khẩu ≥ 4 ký tự.', 'Provide slug, title, client, and passcode ≥ 4 chars.'));
+      return;
+    }
+    try {
+      const passcodeHash = await sha256Hex(deckPasscode);
+      const slides = [
+        {
+          title: deckTitle.trim().slice(0, 120),
+          subtitle: `Prepared for ${deckClient.trim().slice(0, 80)}`,
+          body: (deckSummary.trim() || 'Đề xuất định hướng sáng tạo và hệ nhận diện thương hiệu bởi DOCMAC Design.').slice(0, 600),
+          ...(deckSlideImg.trim() ? { imageUrl: deckSlideImg.trim().slice(0, 500) } : {}),
+        },
+        {
+          title: '02. Strategic Execution & Roadmap',
+          subtitle: 'DOCMAC 6-Step Process',
+          body: 'Khám phá → Nghiên cứu → Định hướng → Sáng tạo → Tinh chỉnh → Bàn giao toàn diện.',
+        },
+      ];
+      await setDoc(doc(db, 'pitchDecks', cleanSlug), {
+        slug: cleanSlug,
+        title: deckTitle.trim().slice(0, 160),
+        clientName: deckClient.trim().slice(0, 120),
+        passcodeHash,
+        summary: deckSummary.trim().slice(0, 600),
+        slides,
+        viewCount: 0,
+        status: 'active',
+        createdAt: serverTimestamp(),
+        updatedAt: serverTimestamp(),
+      });
+      setDeckSlug('');
+      setDeckTitle('');
+      setDeckClient('');
+      setDeckPasscode('');
+      setDeckSummary('');
+      setDeckSlideImg('');
+      await loadPitchDecks();
+      notify(t(`Đã tạo Pitch Deck bảo mật: /deck/${cleanSlug}`, `Created protected Pitch Deck: /deck/${cleanSlug}`));
+    } catch (error) {
+      handleFirestoreError(error, OperationType.CREATE, `pitchDecks/${cleanSlug}`);
+    }
+  };
+
+  const handleDeletePitchDeck = async (id: string) => {
+    try {
+      await deleteDoc(doc(db, 'pitchDecks', id));
+      setPitchDecks((prev) => prev.filter((item) => item.id !== id));
+      notify(t('Đã xóa Pitch Deck.', 'Deleted Pitch Deck.'));
+    } catch (error) {
+      handleFirestoreError(error, OperationType.DELETE, `pitchDecks/${id}`);
+    }
+  };
+
   useEffect(() => {
     if (authReady && isAdmin) {
       loadLeads();
       loadMediaLibrary();
+      loadPitchDecks();
     }
   }, [authReady, isAdmin]);
 
@@ -620,6 +724,7 @@ export function AdminCmsPage() {
             { id: 'portal', label: t('05. Client Portal', '05. Portal') },
             { id: 'media-seo', label: t(`06. Ảnh SEO (${mediaAssets.length})`, `06. SEO Media (${mediaAssets.length})`) },
             { id: 'client-logos', label: t(`07. Logo Khách hàng (${clientLogos.length})`, `07. Client Logos (${clientLogos.length})`) },
+            { id: 'pitch-decks', label: t(`08. Pitch Decks (${pitchDecks.length})`, `08. Pitch Decks (${pitchDecks.length})`) },
           ] as Array<{ id: AdminTab; label: string }>
         ).map((item) => (
           <button
@@ -1232,6 +1337,143 @@ export function AdminCmsPage() {
                 </button>
               </div>
             ))}
+          </div>
+        </div>
+      )}
+
+      {/* TAB 8: PROTECTED CLIENT PITCH DECKS */}
+      {tab === 'pitch-decks' && (
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+          <form onSubmit={handleCreatePitchDeck} className="lg:col-span-5 bg-white border border-[#111111]/12 p-6 space-y-3.5">
+            <h2 className="font-editorial text-2xl text-[#111111] flex items-center gap-2">
+              <Lock className="w-5 h-5 text-[#A00000]" />
+              {t('Tạo Pitch Deck Bảo mật', 'Create Protected Pitch Deck')}
+            </h2>
+            <p className="text-xs text-[#444444]">
+              {t(
+                'Mật khẩu được mã hóa SHA-256 trước khi lưu lên Firestore. Không lưu dạng văn bản thuần.',
+                'Passcodes are SHA-256 hashed client-side before saving. Plaintext is never stored.'
+              )}
+            </p>
+            <input
+              type="text"
+              required
+              value={deckSlug}
+              onChange={(e) => setDeckSlug(e.target.value)}
+              placeholder="Slug (e.g. proposal-acme-2026)"
+              className="w-full border border-[#111111]/18 px-3 py-2 text-sm font-mono-tech"
+            />
+            <input
+              type="text"
+              required
+              value={deckTitle}
+              onChange={(e) => setDeckTitle(e.target.value)}
+              placeholder={t('Tiêu đề bản trình bày *', 'Deck title *')}
+              className="w-full border border-[#111111]/18 px-3 py-2 text-sm"
+            />
+            <input
+              type="text"
+              required
+              value={deckClient}
+              onChange={(e) => setDeckClient(e.target.value)}
+              placeholder={t('Tên khách hàng *', 'Client name *')}
+              className="w-full border border-[#111111]/18 px-3 py-2 text-sm"
+            />
+            <input
+              type="password"
+              required
+              value={deckPasscode}
+              onChange={(e) => setDeckPasscode(e.target.value)}
+              placeholder={t('Mật khẩu truy cập (≥ 4 ký tự) *', 'Access passcode (≥ 4 chars) *')}
+              className="w-full border border-[#111111]/18 px-3 py-2 text-sm font-mono-tech"
+            />
+            <input
+              type="url"
+              value={deckSlideImg}
+              onChange={(e) => setDeckSlideImg(e.target.value)}
+              placeholder={t('URL ảnh slide mở đầu (tùy chọn)', 'Cover slide image URL (optional)')}
+              className="w-full border border-[#111111]/18 px-3 py-2 text-xs font-mono-tech"
+            />
+            <textarea
+              rows={3}
+              value={deckSummary}
+              onChange={(e) => setDeckSummary(e.target.value)}
+              placeholder={t('Tóm tắt định hướng trình bày...', 'Executive summary...')}
+              className="w-full border border-[#111111]/18 px-3 py-2 text-sm"
+            />
+            <button
+              type="submit"
+              className="w-full inline-flex items-center justify-center gap-2 py-3 text-xs font-mono-tech uppercase text-white cursor-pointer"
+              style={{ backgroundColor: 'var(--docmac-crimson)' }}
+            >
+              <Plus className="w-4 h-4" />
+              {t('Tạo & Xuất link /deck/...', 'Create Protected Link')}
+            </button>
+          </form>
+
+          <div className="lg:col-span-7 bg-white border border-[#111111]/12 divide-y divide-[#111111]/10">
+            <div className="p-4 flex items-center justify-between gap-4 bg-[#F5F2EB]/60">
+              <div>
+                <p className="font-editorial text-lg text-[#111111]">DOCMAC Executive Credential Deck (Demo)</p>
+                <p className="text-xs font-mono-tech text-[#444444]">/deck/docmac-vip-demo · Passcode: 2026</p>
+              </div>
+              <a
+                href="/deck/docmac-vip-demo"
+                target="_blank"
+                rel="noreferrer"
+                className="inline-flex items-center gap-1 px-3 py-1.5 border border-[#111111]/20 text-[11px] font-mono-tech uppercase hover:border-[#A00000]"
+              >
+                {t('Mở thử', 'Preview')} <ExternalLink className="w-3 h-3" />
+              </a>
+            </div>
+            {pitchDecks.length === 0 ? (
+              <p className="p-6 text-xs text-[#444444]">
+                {t('Chưa có Pitch Deck riêng nào. Hãy tạo bản đầu tiên bên trái.', 'No custom pitch decks yet. Create one using the form.')}
+              </p>
+            ) : (
+              pitchDecks.map((deck) => {
+                const shareUrl = `${window.location.origin}/deck/${deck.slug}`;
+                return (
+                  <div key={deck.id} className="p-4 flex flex-wrap items-center justify-between gap-4">
+                    <div className="min-w-0">
+                      <p className="font-editorial text-lg text-[#111111] truncate">{deck.title}</p>
+                      <p className="text-xs font-mono-tech text-[#444444]">
+                        {deck.clientName} · /deck/{deck.slug} · {deck.viewCount} views
+                      </p>
+                    </div>
+                    <div className="flex items-center gap-2 shrink-0">
+                      <button
+                        type="button"
+                        onClick={() => {
+                          navigator.clipboard?.writeText(shareUrl).catch(() => {});
+                          notify(t(`Đã sao chép: ${shareUrl}`, `Copied: ${shareUrl}`));
+                        }}
+                        className="inline-flex items-center gap-1 px-2.5 py-1.5 border border-[#111111]/20 text-[11px] font-mono-tech uppercase cursor-pointer hover:border-[#A00000]"
+                      >
+                        <Copy className="w-3 h-3" />
+                        Copy
+                      </button>
+                      <a
+                        href={`/deck/${deck.slug}`}
+                        target="_blank"
+                        rel="noreferrer"
+                        className="p-1.5 border border-[#111111]/20 hover:border-[#A00000]"
+                      >
+                        <ExternalLink className="w-3.5 h-3.5" />
+                      </a>
+                      <button
+                        type="button"
+                        onClick={() => handleDeletePitchDeck(deck.id)}
+                        aria-label={`Delete ${deck.title}`}
+                        className="p-1.5 text-[#444444] hover:text-[#A00000] cursor-pointer"
+                      >
+                        <Trash2 className="w-4 h-4" />
+                      </button>
+                    </div>
+                  </div>
+                );
+              })
+            )}
           </div>
         </div>
       )}

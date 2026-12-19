@@ -3,6 +3,7 @@ import { Link, useParams } from 'react-router-dom';
 import { ArrowLeft, ArrowRight, Maximize2, X } from 'lucide-react';
 import { useStudio } from '../context/StudioContext';
 import { MediaFrame } from '../components/MediaFrame';
+import { BeforeAfterSlider } from '../components/BeforeAfterSlider';
 
 export function CaseStudyPage() {
   const { slug } = useParams();
@@ -226,6 +227,23 @@ export function CaseStudyPage() {
                 </div>
               ))}
             </div>
+          </div>
+
+          {/* Interactive Sketch / Monochrome Study vs Final Craft Slider */}
+          <div className="pt-8 border-t border-[#111111]/10 space-y-4">
+            <p className="text-xs font-mono-tech uppercase tracking-[0.2em] text-[#A00000]">
+              04. {t('Đối chiếu Phác thảo ↔ Thành phẩm', 'Study ↔ Final Craft Comparison')}
+            </p>
+            <BeforeAfterSlider
+              beforeSrc={project.coverImage}
+              afterSrc={project.coverImage}
+              beforeLabel={t('Nghiên cứu bố cục', 'Monochrome Study')}
+              afterLabel={t('Thành phẩm hoàn thiện', 'Final Artwork')}
+              caption={t(
+                `Kéo thanh trượt để đối chiếu sắc độ, tương phản bố cục và màu sắc hoàn thiện của dự án ${project.titleVi}.`,
+                `Drag to compare monochrome compositional balance against final color execution for ${project.titleEn}.`
+              )}
+            />
           </div>
         </div>
 

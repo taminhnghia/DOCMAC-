@@ -158,6 +158,9 @@
         "versionLabel": { "type": "string", "maxLength": 60 },
         "actionType": { "type": "string", "enum": ["comment", "revision-requested", "approved"] },
         "message": { "type": "string", "maxLength": 2000 },
+        "pinX": { "type": "number" },
+        "pinY": { "type": "number" },
+        "boardUrl": { "type": "string", "maxLength": 500 },
         "createdAt": { "type": "string", "format": "date-time" }
       },
       "required": ["projectId", "authorUid", "authorName", "actionType", "message", "createdAt"]
@@ -254,6 +257,25 @@
         "updatedAt": { "type": "string", "format": "date-time" }
       },
       "required": ["email", "role", "grantedBy", "updatedAt"]
+    },
+    "PitchDeck": {
+      "title": "PitchDeck",
+      "description": "Passcode-protected client presentation deck with SHA-256 hashed passcode and view tracking.",
+      "type": "object",
+      "properties": {
+        "slug": { "type": "string", "maxLength": 120, "pattern": "^[a-z0-9-]+$" },
+        "title": { "type": "string", "maxLength": 160 },
+        "clientName": { "type": "string", "maxLength": 120 },
+        "passcodeHash": { "type": "string", "maxLength": 64, "pattern": "^[0-9a-f]{64}$" },
+        "summary": { "type": "string", "maxLength": 600 },
+        "slides": { "type": "array" },
+        "viewCount": { "type": "number" },
+        "status": { "type": "string", "enum": ["active", "archived"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" },
+        "lastViewedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["slug", "title", "clientName", "passcodeHash", "slides", "viewCount", "status", "createdAt", "updatedAt"]
     }
   },
   "firestore": {
@@ -308,6 +330,10 @@
     "/admins/{adminId}": {
       "schema": { "$ref": "#/entities/AdminEntry" },
       "description": "Delegated admin roster (read by self/admin; list/write restricted to Super Admin)."
+    },
+    "/pitchDecks/{deckId}": {
+      "schema": { "$ref": "#/entities/PitchDeck" },
+      "description": "Passcode-protected client presentation decks (get-only for active slugs; list/create/delete restricted to admins; atomic viewCount increment allowed)."
     }
   }
 }
