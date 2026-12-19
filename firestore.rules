@@ -1,0 +1,393 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Pillar 0: Global Safety Net (Default Deny)
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // ---------------------------------------------------------
+    // Global Hardened Primitives
+    // ---------------------------------------------------------
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerifiedUser() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isAdmin() {
+      return isVerifiedUser() && (
+        exists(/databases/$(database)/documents/admins/$(request.auth.uid)) ||
+        request.auth.token.email == 'keita2610.vn@gmail.com'
+      );
+    }
+
+    function isOwner(uid) {
+      return isVerifiedUser() && request.auth.uid == uid;
+    }
+
+    // ---------------------------------------------------------
+    // Validation Blueprints (Anti-Update-Gap)
+    // ---------------------------------------------------------
+    function isValidSiteSettings(data) {
+      return data.keys().hasAll(['heroHeadlineEn', 'heroHeadlineVi', 'accentCrimson', 'updatedAt'])
+        && data.keys().hasOnly([
+          'heroHeadlineEn', 'heroHeadlineVi', 'heroSublineEn', 'heroSublineVi',
+          'manifestoTitleEn', 'manifestoTitleVi', 'accentCrimson',
+          'contactEmail', 'contactPhone', 'studioAddressVi', 'studioAddressEn',
+          'showNumbersSection', 'showVirtualGallery', 'showAiConcierge', 'updatedAt'
+        ])
+        && data.heroHeadlineEn is string && data.heroHeadlineEn.size() <= 160
+        && data.heroHeadlineVi is string && data.heroHeadlineVi.size() <= 160
+        && (!('heroSublineEn' in data) || (data.heroSublineEn is string && data.heroSublineEn.size() <= 240))
+        && (!('heroSublineVi' in data) || (data.heroSublineVi is string && data.heroSublineVi.size() <= 240))
+        && (!('manifestoTitleEn' in data) || (data.manifestoTitleEn is string && data.manifestoTitleEn.size() <= 160))
+        && (!('manifestoTitleVi' in data) || (data.manifestoTitleVi is string && data.manifestoTitleVi.size() <= 160))
+        && data.accentCrimson is string && data.accentCrimson.size() <= 20 && data.accentCrimson.matches('^#[0-9A-Fa-f]{6}$')
+        && (!('contactEmail' in data) || (data.contactEmail is string && data.contactEmail.size() <= 120))
+        && (!('contactPhone' in data) || (data.contactPhone is string && data.contactPhone.size() <= 80))
+        && (!('studioAddressVi' in data) || (data.studioAddressVi is string && data.studioAddressVi.size() <= 240))
+        && (!('studioAddressEn' in data) || (data.studioAddressEn is string && data.studioAddressEn.size() <= 240))
+        && (!('showNumbersSection' in data) || data.showNumbersSection is bool)
+        && (!('showVirtualGallery' in data) || data.showVirtualGallery is bool)
+        && (!('showAiConcierge' in data) || data.showAiConcierge is bool)
+        && data.updatedAt == request.time;
+    }
+
+    function isValidProject(data) {
+      return data.keys().hasAll(['slug', 'titleVi', 'titleEn', 'category', 'year', 'status', 'updatedAt'])
+        && data.keys().hasOnly([
+          'slug', 'titleVi', 'titleEn', 'clientName', 'category', 'industry', 'style', 'year',
+          'summaryVi', 'summaryEn', 'challengeVi', 'challengeEn', 'conceptVi', 'conceptEn',
+          'coverImage', 'isSampleVisual', 'status', 'featured', 'orderIndex', 'updatedAt'
+        ])
+        && data.slug is string && data.slug.size() >= 1 && data.slug.size() <= 120 && data.slug.matches('^[a-z0-9\\-]+$')
+        && data.titleVi is string && data.titleVi.size() >= 1 && data.titleVi.size() <= 160
+        && data.titleEn is string && data.titleEn.size() >= 1 && data.titleEn.size() <= 160
+        && (!('clientName' in data) || (data.clientName is string && data.clientName.size() <= 120))
+        && data.category is string && data.category.size() <= 80
+        && (!('industry' in data) || (data.industry is string && data.industry.size() <= 80))
+        && (!('style' in data) || (data.style is string && data.style.size() <= 80))
+        && data.year is string && data.year.size() <= 16
+        && (!('summaryVi' in data) || (data.summaryVi is string && data.summaryVi.size() <= 600))
+        && (!('summaryEn' in data) || (data.summaryEn is string && data.summaryEn.size() <= 600))
+        && (!('challengeVi' in data) || (data.challengeVi is string && data.challengeVi.size() <= 1200))
+        && (!('challengeEn' in data) || (data.challengeEn is string && data.challengeEn.size() <= 1200))
+        && (!('conceptVi' in data) || (data.conceptVi is string && data.conceptVi.size() <= 1200))
+        && (!('conceptEn' in data) || (data.conceptEn is string && data.conceptEn.size() <= 1200))
+        && (!('coverImage' in data) || (data.coverImage is string && data.coverImage.size() <= 500))
+        && (!('isSampleVisual' in data) || data.isSampleVisual is bool)
+        && data.status in ['published', 'draft']
+        && (!('featured' in data) || data.featured is bool)
+        && (!('orderIndex' in data) || (data.orderIndex is number && data.orderIndex >= 0 && data.orderIndex <= 999))
+        && data.updatedAt == request.time;
+    }
+
+    function isValidArtLibraryItem(data) {
+      return data.keys().hasAll(['slug', 'titleVi', 'titleEn', 'category', 'updatedAt'])
+        && data.keys().hasOnly([
+          'slug', 'titleVi', 'titleEn', 'category', 'period', 'region', 'medium',
+          'descriptionVi', 'descriptionEn', 'symbolismVi', 'symbolismEn',
+          'contemporaryAppVi', 'contemporaryAppEn', 'imageUrl', 'copyrightNote', 'updatedAt'
+        ])
+        && data.slug is string && data.slug.size() >= 1 && data.slug.size() <= 120 && data.slug.matches('^[a-z0-9\\-]+$')
+        && data.titleVi is string && data.titleVi.size() <= 160
+        && data.titleEn is string && data.titleEn.size() <= 160
+        && data.category is string && data.category.size() <= 80
+        && (!('period' in data) || (data.period is string && data.period.size() <= 80))
+        && (!('region' in data) || (data.region is string && data.region.size() <= 80))
+        && (!('medium' in data) || (data.medium is string && data.medium.size() <= 120))
+        && (!('descriptionVi' in data) || (data.descriptionVi is string && data.descriptionVi.size() <= 1600))
+        && (!('descriptionEn' in data) || (data.descriptionEn is string && data.descriptionEn.size() <= 1600))
+        && (!('symbolismVi' in data) || (data.symbolismVi is string && data.symbolismVi.size() <= 800))
+        && (!('symbolismEn' in data) || (data.symbolismEn is string && data.symbolismEn.size() <= 800))
+        && (!('contemporaryAppVi' in data) || (data.contemporaryAppVi is string && data.contemporaryAppVi.size() <= 800))
+        && (!('contemporaryAppEn' in data) || (data.contemporaryAppEn is string && data.contemporaryAppEn.size() <= 800))
+        && (!('imageUrl' in data) || (data.imageUrl is string && data.imageUrl.size() <= 500))
+        && (!('copyrightNote' in data) || (data.copyrightNote is string && data.copyrightNote.size() <= 300))
+        && data.updatedAt == request.time;
+    }
+
+    function isValidJournalPost(data) {
+      return data.keys().hasAll(['slug', 'titleVi', 'titleEn', 'category', 'status', 'publishedAt'])
+        && data.keys().hasOnly([
+          'slug', 'titleVi', 'titleEn', 'category', 'excerptVi', 'excerptEn',
+          'bodyVi', 'bodyEn', 'author', 'readTimeMinutes', 'coverImage', 'status', 'publishedAt'
+        ])
+        && data.slug is string && data.slug.size() >= 1 && data.slug.size() <= 120 && data.slug.matches('^[a-z0-9\\-]+$')
+        && data.titleVi is string && data.titleVi.size() <= 180
+        && data.titleEn is string && data.titleEn.size() <= 180
+        && data.category is string && data.category.size() <= 80
+        && (!('excerptVi' in data) || (data.excerptVi is string && data.excerptVi.size() <= 400))
+        && (!('excerptEn' in data) || (data.excerptEn is string && data.excerptEn.size() <= 400))
+        && (!('bodyVi' in data) || (data.bodyVi is string && data.bodyVi.size() <= 6000))
+        && (!('bodyEn' in data) || (data.bodyEn is string && data.bodyEn.size() <= 6000))
+        && (!('author' in data) || (data.author is string && data.author.size() <= 100))
+        && (!('readTimeMinutes' in data) || (data.readTimeMinutes is number && data.readTimeMinutes >= 1 && data.readTimeMinutes <= 60))
+        && (!('coverImage' in data) || (data.coverImage is string && data.coverImage.size() <= 500))
+        && data.status in ['published', 'draft']
+        && data.publishedAt == request.time;
+    }
+
+    function isValidLead(data) {
+      return data.keys().hasAll(['clientName', 'email', 'briefSummary', 'status', 'consentGiven', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly([
+          'clientName', 'company', 'email', 'phone', 'services', 'budgetRange',
+          'timeline', 'briefSummary', 'source', 'status', 'consentGiven',
+          'internalNotes', 'createdAt', 'updatedAt'
+        ])
+        && data.clientName is string && data.clientName.size() >= 1 && data.clientName.size() <= 120
+        && (!('company' in data) || (data.company is string && data.company.size() <= 140))
+        && data.email is string && data.email.size() >= 3 && data.email.size() <= 160
+        && (!('phone' in data) || (data.phone is string && data.phone.size() <= 40))
+        && (!('services' in data) || (data.services is list && data.services.size() <= 10 && (data.services.size() == 0 || data.services[0] is string)))
+        && (!('budgetRange' in data) || (data.budgetRange is string && data.budgetRange.size() <= 80))
+        && (!('timeline' in data) || (data.timeline is string && data.timeline.size() <= 80))
+        && data.briefSummary is string && data.briefSummary.size() >= 5 && data.briefSummary.size() <= 3000
+        && (!('source' in data) || (data.source is string && data.source.size() <= 80))
+        && data.status in ['new', 'contacted', 'discovery', 'qualified', 'proposal', 'negotiation', 'won', 'lost']
+        && data.consentGiven == true
+        && (!('internalNotes' in data) || (data.internalNotes is string && data.internalNotes.size() <= 2000))
+        && data.updatedAt == request.time;
+    }
+
+    function isValidClientProject(data) {
+      return data.keys().hasAll(['clientUid', 'projectTitle', 'status', 'progressPercent', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly([
+          'clientUid', 'clientEmail', 'clientName', 'projectTitle', 'serviceScope',
+          'currentPhase', 'progressPercent', 'status', 'milestones', 'createdAt', 'updatedAt'
+        ])
+        && data.clientUid is string && data.clientUid.size() >= 1 && data.clientUid.size() <= 128
+        && (!('clientEmail' in data) || (data.clientEmail is string && data.clientEmail.size() <= 160))
+        && (!('clientName' in data) || (data.clientName is string && data.clientName.size() <= 120))
+        && data.projectTitle is string && data.projectTitle.size() >= 2 && data.projectTitle.size() <= 160
+        && (!('serviceScope' in data) || (data.serviceScope is string && data.serviceScope.size() <= 240))
+        && (!('currentPhase' in data) || (data.currentPhase is string && data.currentPhase.size() <= 80))
+        && data.progressPercent is number && data.progressPercent >= 0 && data.progressPercent <= 100
+        && data.status in ['discovery', 'in-progress', 'review', 'approved', 'completed']
+        && (!('milestones' in data) || (data.milestones is list && data.milestones.size() <= 12 && (data.milestones.size() == 0 || data.milestones[0] is map)))
+        && data.updatedAt == request.time;
+    }
+
+    function isValidFeedback(data, projectId) {
+      return data.keys().hasAll(['projectId', 'authorUid', 'authorName', 'actionType', 'message', 'createdAt'])
+        && data.keys().hasOnly(['projectId', 'authorUid', 'authorName', 'versionLabel', 'actionType', 'message', 'createdAt'])
+        && data.projectId == projectId
+        && data.authorUid == request.auth.uid
+        && data.authorName is string && data.authorName.size() >= 1 && data.authorName.size() <= 120
+        && (!('versionLabel' in data) || (data.versionLabel is string && data.versionLabel.size() <= 60))
+        && data.actionType in ['comment', 'revision-requested', 'approved']
+        && data.message is string && data.message.size() >= 2 && data.message.size() <= 2000
+        && data.createdAt == request.time;
+    }
+
+    function isValidMoodboard(data) {
+      return data.keys().hasAll(['ownerUid', 'title', 'toolType', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly([
+          'ownerUid', 'title', 'toolType', 'palette', 'selectedStyles', 'typography', 'notes', 'createdAt', 'updatedAt'
+        ])
+        && data.ownerUid == request.auth.uid
+        && data.title is string && data.title.size() >= 1 && data.title.size() <= 140
+        && data.toolType in ['moodboard', 'brand-discovery', 'style-finder', 'packaging-lab']
+        && (!('palette' in data) || (data.palette is list && data.palette.size() <= 8 && (data.palette.size() == 0 || data.palette[0] is string)))
+        && (!('selectedStyles' in data) || (data.selectedStyles is list && data.selectedStyles.size() <= 10 && (data.selectedStyles.size() == 0 || data.selectedStyles[0] is string)))
+        && (!('typography' in data) || (data.typography is string && data.typography.size() <= 100))
+        && (!('notes' in data) || (data.notes is string && data.notes.size() <= 2000))
+        && data.updatedAt == request.time;
+    }
+
+    function isValidUserProfile(data, userId) {
+      return data.keys().hasAll(['uid', 'displayName', 'email', 'role', 'createdAt'])
+        && data.keys().hasOnly(['uid', 'displayName', 'email', 'company', 'role', 'createdAt'])
+        && data.uid == userId
+        && data.displayName is string && data.displayName.size() >= 1 && data.displayName.size() <= 120
+        && data.email is string && data.email.size() >= 3 && data.email.size() <= 160
+        && (!('company' in data) || (data.company is string && data.company.size() <= 140))
+        && data.role in ['client', 'admin'];
+    }
+
+    function isValidNewsletter(data) {
+      return data.keys().hasAll(['email', 'lang', 'createdAt'])
+        && data.keys().hasOnly(['email', 'lang', 'createdAt'])
+        && data.email is string && data.email.size() >= 5 && data.email.size() <= 160
+        && data.lang in ['vi', 'en']
+        && data.createdAt == request.time;
+    }
+
+    // ---------------------------------------------------------
+    // Collection Match Blocks
+    // ---------------------------------------------------------
+
+    // Connection test probe
+    match /test/connection {
+      allow get: if true;
+    }
+
+    // Admin registry (read-only by self or admin)
+    match /admins/{adminId} {
+      allow get: if isValidId(adminId) && (isOwner(adminId) || isAdmin());
+      allow write: if false;
+    }
+
+    // Global CMS Settings (public brand tokens, admin-only writes)
+    match /siteSettings/{settingId} {
+      allow get: if isValidId(settingId);
+      allow create, update: if isValidId(settingId) && isAdmin() && isValidSiteSettings(incoming());
+      allow delete: if false;
+    }
+
+    // Portfolio Projects
+    match /projects/{projectId} {
+      allow get: if isValidId(projectId) && (existing().status == 'published' || isAdmin());
+      allow list: if resource.data.status == 'published' || isAdmin();
+      allow create: if isValidId(projectId) && isAdmin() && isValidProject(incoming());
+      allow update: if isValidId(projectId) && isAdmin() && isValidProject(incoming());
+      allow delete: if isValidId(projectId) && isAdmin();
+    }
+
+    // Art Library
+    match /artLibrary/{artId} {
+      allow get: if isValidId(artId);
+      allow list: if true;
+      allow create, update: if isValidId(artId) && isAdmin() && isValidArtLibraryItem(incoming());
+      allow delete: if isValidId(artId) && isAdmin();
+    }
+
+    // Journal Posts
+    match /journalPosts/{postId} {
+      allow get: if isValidId(postId) && (existing().status == 'published' || isAdmin());
+      allow list: if resource.data.status == 'published' || isAdmin();
+      allow create, update: if isValidId(postId) && isAdmin() && isValidJournalPost(incoming());
+      allow delete: if isValidId(postId) && isAdmin();
+    }
+
+    // CRM Leads (Public validated create; STRICT Admin-only read/update/delete for PII isolation)
+    match /leads/{leadId} {
+      allow get: if isValidId(leadId) && isAdmin();
+      allow list: if isAdmin();
+      allow create: if isValidId(leadId)
+        && isValidLead(incoming())
+        && incoming().status == 'new'
+        && incoming().createdAt == request.time
+        && (!('internalNotes' in incoming()) || incoming().internalNotes == '');
+      allow update: if isValidId(leadId)
+        && isAdmin()
+        && isValidLead(incoming())
+        && incoming().createdAt == existing().createdAt;
+      allow delete: if isValidId(leadId) && isAdmin();
+    }
+
+    // Client Portal Projects (Scoped by clientUid or Admin)
+    match /clientProjects/{clientProjectId} {
+      allow get: if isValidId(clientProjectId) && (isAdmin() || (isVerifiedUser() && existing().clientUid == request.auth.uid));
+      allow list: if isAdmin() || (isVerifiedUser() && resource.data.clientUid == request.auth.uid);
+      allow create: if isValidId(clientProjectId)
+        && isValidClientProject(incoming())
+        && incoming().createdAt == request.time
+        && (
+          isAdmin() ||
+          (isVerifiedUser() && incoming().clientUid == request.auth.uid && incoming().status == 'discovery' && incoming().progressPercent <= 15)
+        );
+      allow update: if isValidId(clientProjectId)
+        && isValidClientProject(incoming())
+        && incoming().createdAt == existing().createdAt
+        && incoming().clientUid == existing().clientUid
+        && (
+          isAdmin() ||
+          (
+            isVerifiedUser()
+            && existing().clientUid == request.auth.uid
+            && existing().status != 'completed'
+            && incoming().diff(existing()).affectedKeys().hasOnly(['status', 'updatedAt'])
+            && incoming().status in ['review', 'approved']
+          )
+        );
+      allow delete: if isValidId(clientProjectId) && isAdmin();
+
+      // Master Gate Subcollection: Feedback & Design Approvals
+      match /feedback/{feedbackId} {
+        function parentProject() {
+          return get(/databases/$(database)/documents/clientProjects/$(clientProjectId));
+        }
+
+        allow get: if isValidId(clientProjectId) && isValidId(feedbackId) && (
+          isAdmin() ||
+          (isVerifiedUser() && parentProject().data.clientUid == request.auth.uid)
+        );
+        allow list: if isValidId(clientProjectId) && (
+          isAdmin() ||
+          (isVerifiedUser() && parentProject().data.clientUid == request.auth.uid)
+        );
+        allow create: if isValidId(clientProjectId) && isValidId(feedbackId)
+          && isVerifiedUser()
+          && isValidFeedback(incoming(), clientProjectId)
+          && exists(/databases/$(database)/documents/clientProjects/$(clientProjectId))
+          && (isAdmin() || parentProject().data.clientUid == request.auth.uid);
+        allow update, delete: if isValidId(clientProjectId) && isValidId(feedbackId) && isAdmin();
+      }
+    }
+
+    // Saved Creative Tools / Moodboards
+    match /moodboards/{moodboardId} {
+      allow get: if isValidId(moodboardId) && (isAdmin() || (isVerifiedUser() && existing().ownerUid == request.auth.uid));
+      allow list: if isAdmin() || (isVerifiedUser() && resource.data.ownerUid == request.auth.uid);
+      allow create: if isValidId(moodboardId)
+        && isVerifiedUser()
+        && isValidMoodboard(incoming())
+        && incoming().createdAt == request.time;
+      allow update: if isValidId(moodboardId)
+        && isVerifiedUser()
+        && isValidMoodboard(incoming())
+        && incoming().createdAt == existing().createdAt
+        && incoming().ownerUid == existing().ownerUid
+        && (
+          isAdmin() ||
+          (existing().ownerUid == request.auth.uid && incoming().diff(existing()).affectedKeys().hasOnly(['title', 'palette', 'selectedStyles', 'typography', 'notes', 'updatedAt']))
+        );
+      allow delete: if isValidId(moodboardId) && (isAdmin() || (isVerifiedUser() && existing().ownerUid == request.auth.uid));
+    }
+
+    // Private User Profiles (PII strictly isolated)
+    match /users/{userId} {
+      allow get: if isValidId(userId) && (isOwner(userId) || isAdmin());
+      allow list: if isAdmin();
+      allow create: if isValidId(userId)
+        && isOwner(userId)
+        && isValidUserProfile(incoming(), userId)
+        && incoming().role == 'client'
+        && incoming().createdAt == request.time;
+      allow update: if isValidId(userId)
+        && isValidUserProfile(incoming(), userId)
+        && incoming().createdAt == existing().createdAt
+        && incoming().uid == existing().uid
+        && (
+          isAdmin() ||
+          (isOwner(userId) && incoming().role == existing().role && incoming().diff(existing()).affectedKeys().hasOnly(['displayName', 'company']))
+        );
+      allow delete: if isValidId(userId) && isAdmin();
+    }
+
+    // Newsletter Subscribers (Public create, Admin-only read/delete)
+    match /newsletterSubscribers/{subId} {
+      allow get, list, delete: if isAdmin();
+      allow create: if isValidId(subId) && isValidNewsletter(incoming());
+      allow update: if false;
+    }
+  }
+}

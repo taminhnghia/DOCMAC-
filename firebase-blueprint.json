@@ -1,0 +1,243 @@
+{
+  "entities": {
+    "SiteSettings": {
+      "title": "SiteSettings",
+      "description": "Global CMS settings, bilingual slogans, brand palette tokens, and section feature toggles.",
+      "type": "object",
+      "properties": {
+        "heroHeadlineEn": { "type": "string", "maxLength": 160 },
+        "heroHeadlineVi": { "type": "string", "maxLength": 160 },
+        "heroSublineEn": { "type": "string", "maxLength": 240 },
+        "heroSublineVi": { "type": "string", "maxLength": 240 },
+        "manifestoTitleEn": { "type": "string", "maxLength": 160 },
+        "manifestoTitleVi": { "type": "string", "maxLength": 160 },
+        "accentCrimson": { "type": "string", "maxLength": 20, "pattern": "^#[0-9A-Fa-f]{6}$" },
+        "contactEmail": { "type": "string", "maxLength": 120 },
+        "contactPhone": { "type": "string", "maxLength": 80 },
+        "studioAddressVi": { "type": "string", "maxLength": 240 },
+        "studioAddressEn": { "type": "string", "maxLength": 240 },
+        "showNumbersSection": { "type": "boolean" },
+        "showVirtualGallery": { "type": "boolean" },
+        "showAiConcierge": { "type": "boolean" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["heroHeadlineEn", "heroHeadlineVi", "accentCrimson", "updatedAt"]
+    },
+    "Project": {
+      "title": "Project",
+      "description": "Portfolio project and Case Study managed via Admin CMS.",
+      "type": "object",
+      "properties": {
+        "slug": { "type": "string", "maxLength": 120, "pattern": "^[a-z0-9-]+$" },
+        "titleVi": { "type": "string", "maxLength": 160 },
+        "titleEn": { "type": "string", "maxLength": 160 },
+        "clientName": { "type": "string", "maxLength": 120 },
+        "category": { "type": "string", "maxLength": 80 },
+        "industry": { "type": "string", "maxLength": 80 },
+        "style": { "type": "string", "maxLength": 80 },
+        "year": { "type": "string", "maxLength": 16 },
+        "summaryVi": { "type": "string", "maxLength": 600 },
+        "summaryEn": { "type": "string", "maxLength": 600 },
+        "challengeVi": { "type": "string", "maxLength": 1200 },
+        "challengeEn": { "type": "string", "maxLength": 1200 },
+        "conceptVi": { "type": "string", "maxLength": 1200 },
+        "conceptEn": { "type": "string", "maxLength": 1200 },
+        "coverImage": { "type": "string", "maxLength": 500 },
+        "isSampleVisual": { "type": "boolean" },
+        "status": { "type": "string", "enum": ["published", "draft"] },
+        "featured": { "type": "boolean" },
+        "orderIndex": { "type": "number" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["slug", "titleVi", "titleEn", "category", "year", "status", "updatedAt"]
+    },
+    "ArtLibraryItem": {
+      "title": "ArtLibraryItem",
+      "description": "Vietnamese cultural heritage & fine art archival research entry.",
+      "type": "object",
+      "properties": {
+        "slug": { "type": "string", "maxLength": 120, "pattern": "^[a-z0-9-]+$" },
+        "titleVi": { "type": "string", "maxLength": 160 },
+        "titleEn": { "type": "string", "maxLength": 160 },
+        "category": { "type": "string", "maxLength": 80 },
+        "period": { "type": "string", "maxLength": 80 },
+        "region": { "type": "string", "maxLength": 80 },
+        "medium": { "type": "string", "maxLength": 120 },
+        "descriptionVi": { "type": "string", "maxLength": 1600 },
+        "descriptionEn": { "type": "string", "maxLength": 1600 },
+        "symbolismVi": { "type": "string", "maxLength": 800 },
+        "symbolismEn": { "type": "string", "maxLength": 800 },
+        "contemporaryAppVi": { "type": "string", "maxLength": 800 },
+        "contemporaryAppEn": { "type": "string", "maxLength": 800 },
+        "imageUrl": { "type": "string", "maxLength": 500 },
+        "copyrightNote": { "type": "string", "maxLength": 300 },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["slug", "titleVi", "titleEn", "category", "updatedAt"]
+    },
+    "JournalPost": {
+      "title": "JournalPost",
+      "description": "Editorial essay or cultural design insight published in DOCMAC Journal.",
+      "type": "object",
+      "properties": {
+        "slug": { "type": "string", "maxLength": 120, "pattern": "^[a-z0-9-]+$" },
+        "titleVi": { "type": "string", "maxLength": 180 },
+        "titleEn": { "type": "string", "maxLength": 180 },
+        "category": { "type": "string", "maxLength": 80 },
+        "excerptVi": { "type": "string", "maxLength": 400 },
+        "excerptEn": { "type": "string", "maxLength": 400 },
+        "bodyVi": { "type": "string", "maxLength": 6000 },
+        "bodyEn": { "type": "string", "maxLength": 6000 },
+        "author": { "type": "string", "maxLength": 100 },
+        "readTimeMinutes": { "type": "number" },
+        "coverImage": { "type": "string", "maxLength": 500 },
+        "status": { "type": "string", "enum": ["published", "draft"] },
+        "publishedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["slug", "titleVi", "titleEn", "category", "status", "publishedAt"]
+    },
+    "Lead": {
+      "title": "Lead",
+      "description": "CRM prospective client inquiry and Creative Brief submission.",
+      "type": "object",
+      "properties": {
+        "clientName": { "type": "string", "maxLength": 120 },
+        "company": { "type": "string", "maxLength": 140 },
+        "email": { "type": "string", "maxLength": 160 },
+        "phone": { "type": "string", "maxLength": 40 },
+        "services": { "type": "array" },
+        "budgetRange": { "type": "string", "maxLength": 80 },
+        "timeline": { "type": "string", "maxLength": 80 },
+        "briefSummary": { "type": "string", "maxLength": 3000 },
+        "source": { "type": "string", "maxLength": 80 },
+        "status": {
+          "type": "string",
+          "enum": ["new", "contacted", "discovery", "qualified", "proposal", "negotiation", "won", "lost"]
+        },
+        "consentGiven": { "type": "boolean" },
+        "internalNotes": { "type": "string", "maxLength": 2000 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["clientName", "email", "briefSummary", "status", "consentGiven", "createdAt", "updatedAt"]
+    },
+    "ClientProject": {
+      "title": "ClientProject",
+      "description": "Authenticated client engagement tracked inside the Client Portal.",
+      "type": "object",
+      "properties": {
+        "clientUid": { "type": "string", "maxLength": 128 },
+        "clientEmail": { "type": "string", "maxLength": 160 },
+        "clientName": { "type": "string", "maxLength": 120 },
+        "projectTitle": { "type": "string", "maxLength": 160 },
+        "serviceScope": { "type": "string", "maxLength": 240 },
+        "currentPhase": { "type": "string", "maxLength": 80 },
+        "progressPercent": { "type": "number" },
+        "status": { "type": "string", "enum": ["discovery", "in-progress", "review", "approved", "completed"] },
+        "milestones": { "type": "array" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["clientUid", "projectTitle", "status", "progressPercent", "createdAt", "updatedAt"]
+    },
+    "ProjectFeedback": {
+      "title": "ProjectFeedback",
+      "description": "Feedback comment or design approval note on a ClientProject.",
+      "type": "object",
+      "properties": {
+        "projectId": { "type": "string", "maxLength": 128 },
+        "authorUid": { "type": "string", "maxLength": 128 },
+        "authorName": { "type": "string", "maxLength": 120 },
+        "versionLabel": { "type": "string", "maxLength": 60 },
+        "actionType": { "type": "string", "enum": ["comment", "revision-requested", "approved"] },
+        "message": { "type": "string", "maxLength": 2000 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["projectId", "authorUid", "authorName", "actionType", "message", "createdAt"]
+    },
+    "SavedMoodboard": {
+      "title": "SavedMoodboard",
+      "description": "User-created Creative Tool artifact (Moodboard, Brand Discovery, Style Finder, Packaging Lab).",
+      "type": "object",
+      "properties": {
+        "ownerUid": { "type": "string", "maxLength": 128 },
+        "title": { "type": "string", "maxLength": 140 },
+        "toolType": { "type": "string", "enum": ["moodboard", "brand-discovery", "style-finder", "packaging-lab"] },
+        "palette": { "type": "array" },
+        "selectedStyles": { "type": "array" },
+        "typography": { "type": "string", "maxLength": 100 },
+        "notes": { "type": "string", "maxLength": 2000 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["ownerUid", "title", "toolType", "createdAt", "updatedAt"]
+    },
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Private user account profile isolated by owner UID.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "maxLength": 128 },
+        "displayName": { "type": "string", "maxLength": 120 },
+        "email": { "type": "string", "maxLength": 160 },
+        "company": { "type": "string", "maxLength": 140 },
+        "role": { "type": "string", "enum": ["client", "admin"] },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "displayName", "email", "role", "createdAt"]
+    },
+    "NewsletterSubscriber": {
+      "title": "NewsletterSubscriber",
+      "description": "Newsletter subscription record.",
+      "type": "object",
+      "properties": {
+        "email": { "type": "string", "maxLength": 160 },
+        "lang": { "type": "string", "enum": ["vi", "en"] },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["email", "lang", "createdAt"]
+    }
+  },
+  "firestore": {
+    "/siteSettings/{settingId}": {
+      "schema": { "$ref": "#/entities/SiteSettings" },
+      "description": "Global CMS site settings and branding configuration."
+    },
+    "/projects/{projectId}": {
+      "schema": { "$ref": "#/entities/Project" },
+      "description": "Portfolio case studies."
+    },
+    "/artLibrary/{artId}": {
+      "schema": { "$ref": "#/entities/ArtLibraryItem" },
+      "description": "Vietnamese cultural heritage & fine art library."
+    },
+    "/journalPosts/{postId}": {
+      "schema": { "$ref": "#/entities/JournalPost" },
+      "description": "Editorial journal essays and insights."
+    },
+    "/leads/{leadId}": {
+      "schema": { "$ref": "#/entities/Lead" },
+      "description": "CRM leads and project inquiries (PII restricted to admins)."
+    },
+    "/clientProjects/{clientProjectId}": {
+      "schema": { "$ref": "#/entities/ClientProject" },
+      "description": "Client Portal engagements scoped by clientUid."
+    },
+    "/clientProjects/{clientProjectId}/feedback/{feedbackId}": {
+      "schema": { "$ref": "#/entities/ProjectFeedback" },
+      "description": "Design feedback and approvals tied to parent ClientProject via Master Gate."
+    },
+    "/moodboards/{moodboardId}": {
+      "schema": { "$ref": "#/entities/SavedMoodboard" },
+      "description": "Saved creative tool summaries and moodboards owned by authenticated users."
+    },
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "Private user account profiles."
+    },
+    "/newsletterSubscribers/{subId}": {
+      "schema": { "$ref": "#/entities/NewsletterSubscriber" },
+      "description": "Newsletter email subscribers (write-only for public, read for admins)."
+    }
+  }
+}

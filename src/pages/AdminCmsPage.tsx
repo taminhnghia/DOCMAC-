@@ -1,0 +1,918 @@
+import React, { useEffect, useState } from 'react';
+import { Download, Plus, Save, Trash2, UploadCloud } from 'lucide-react';
+import {
+  collection,
+  deleteDoc,
+  doc,
+  getDocs,
+  limit,
+  query,
+  serverTimestamp,
+  setDoc,
+  updateDoc,
+} from 'firebase/firestore';
+import { useStudio } from '../context/StudioContext';
+import { db, handleFirestoreError, OperationType } from '../lib/firebase';
+import {
+  INITIAL_ART_LIBRARY,
+  INITIAL_JOURNAL,
+  INITIAL_PROJECTS,
+  STUDIO_VISUALS,
+} from '../data/docmacData';
+
+interface LeadRecord {
+  id: string;
+  clientName: string;
+  company?: string;
+  email: string;
+  phone?: string;
+  services?: string[];
+  budgetRange?: string;
+  timeline?: string;
+  briefSummary: string;
+  source?: string;
+  status: string;
+  internalNotes?: string;
+}
+
+const PIPELINE_STAGES = [
+  'new',
+  'contacted',
+  'discovery',
+  'qualified',
+  'proposal',
+  'negotiation',
+  'won',
+  'lost',
+] as const;
+
+type AdminTab = 'crm' | 'brand-cms' | 'portfolio' | 'editorial' | 'portal';
+
+export function AdminCmsPage() {
+  const {
+    t,
+    user,
+    authReady,
+    isAdmin,
+    signInWithGoogle,
+    siteSettings,
+    projects,
+    refreshCmsData,
+  } = useStudio();
+
+  const [tab, setTab] = useState<AdminTab>('crm');
+  const [leads, setLeads] = useState<LeadRecord[]>([]);
+  const [loadingLeads, setLoadingLeads] = useState(false);
+  const [statusBanner, setStatusBanner] = useState('');
+
+  // Brand & Homepage CMS form state
+  const [cmsForm, setCmsForm] = useState(siteSettings);
+
+  // Add Project state
+  const [newProjSlug, setNewProjSlug] = useState('');
+  const [newProjTitleVi, setNewProjTitleVi] = useState('');
+  const [newProjTitleEn, setNewProjTitleEn] = useState('');
+  const [newProjCategory, setNewProjCategory] = useState('Branding & Packaging');
+  const [newProjYear, setNewProjYear] = useState('2026');
+  const [newProjSummaryVi, setNewProjSummaryVi] = useState('');
+  const [newProjCover, setNewProjCover] = useState(STUDIO_VISUALS.packagingStudy);
+
+  // Add Journal post state
+  const [postSlug, setPostSlug] = useState('');
+  const [postTitleVi, setPostTitleVi] = useState('');
+  const [postTitleEn, setPostTitleEn] = useState('');
+  const [postCategory, setPostCategory] = useState('Cultural Research');
+  const [postBodyVi, setPostBodyVi] = useState('');
+
+  // Client Portal assignment state
+  const [cpUid, setCpUid] = useState('');
+  const [cpTitle, setCpTitle] = useState('');
+  const [cpScope, setCpScope] = useState('Brand Identity & Packaging');
+  const [cpPhase, setCpPhase] = useState('02. Research');
+  const [cpProgress, setCpProgress] = useState(30);
+
+  useEffect(() => {
+    setCmsForm(siteSettings);
+  }, [siteSettings]);
+
+  const notify = (msg: string) => {
+    setStatusBanner(msg);
+    window.setTimeout(() => setStatusBanner(''), 4000);
+  };
+
+  const loadLeads = async () => {
+    setLoadingLeads(true);
+    try {
+      const snap = await getDocs(queryLimitLeads());
+      setLeads(
+        snap.docs.map((d) => {
+          const data = d.data();
+          return {
+            id: d.id,
+            clientName: String(data.clientName || ''),
+            company: data.company ? String(data.company) : '',
+            email: String(data.email || ''),
+            phone: data.phone ? String(data.phone) : '',
+            services: Array.isArray(data.services) ? data.services : [],
+            budgetRange: data.budgetRange ? String(data.budgetRange) : '',
+            timeline: data.timeline ? String(data.timeline) : '',
+            briefSummary: String(data.briefSummary || ''),
+            source: data.source ? String(data.source) : '',
+            status: String(data.status || 'new'),
+            internalNotes: data.internalNotes ? String(data.internalNotes) : '',
+          };
+        })
+      );
+    } catch (error) {
+      handleFirestoreError(error, OperationType.LIST, 'leads');
+    } finally {
+      setLoadingLeads(false);
+    }
+  };
+
+  function queryLimitLeads() {
+    return query(collection(db, 'leads'), limit(50));
+  }
+
+  useEffect(() => {
+    if (authReady && isAdmin) {
+      loadLeads();
+    }
+  }, [authReady, isAdmin]);
+
+  const updateLeadStatus = async (leadId: string, nextStatus: string, notes: string) => {
+    try {
+      await updateDoc(doc(db, 'leads', leadId), {
+        status: nextStatus,
+        internalNotes: notes.slice(0, 2000),
+        updatedAt: serverTimestamp(),
+      });
+      setLeads((prev) =>
+        prev.map((l) => (l.id === leadId ? { ...l, status: nextStatus, internalNotes: notes } : l))
+      );
+      notify(t('Đã cập nhật trạng thái Lead trên Firestore.', 'Lead status updated in Firestore.'));
+    } catch (error) {
+      handleFirestoreError(error, OperationType.UPDATE, `leads/${leadId}`);
+    }
+  };
+
+  const exportLeadsCsv = () => {
+    const header = ['Lead ID', 'Client Name', 'Company', 'Email', 'Phone', 'Services', 'Budget', 'Status', 'Brief'];
+    const rows = leads.map((l) => [
+      l.id,
+      l.clientName,
+      l.company || '',
+      l.email,
+      l.phone || '',
+      (l.services || []).join(' | '),
+      l.budgetRange || '',
+      l.status,
+      l.briefSummary.replace(/\n/g, ' '),
+    ]);
+    const csv = [header, ...rows]
+      .map((row) => row.map((cell) => `"${String(cell).replace(/"/g, '""')}"`).join(','))
+      .join('\n');
+    const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `docmac-crm-leads-${new Date().toISOString().slice(0, 10)}.csv`;
+    a.click();
+    URL.revokeObjectURL(url);
+  };
+
+  const handleSaveSiteSettings = async (e: React.FormEvent) => {
+    e.preventDefault();
+    try {
+      await setDoc(doc(db, 'siteSettings', 'main'), {
+        heroHeadlineEn: cmsForm.heroHeadlineEn.slice(0, 160),
+        heroHeadlineVi: cmsForm.heroHeadlineVi.slice(0, 160),
+        heroSublineEn: cmsForm.heroSublineEn.slice(0, 240),
+        heroSublineVi: cmsForm.heroSublineVi.slice(0, 240),
+        manifestoTitleEn: cmsForm.manifestoTitleEn.slice(0, 160),
+        manifestoTitleVi: cmsForm.manifestoTitleVi.slice(0, 160),
+        accentCrimson: /^#[0-9A-Fa-f]{6}$/.test(cmsForm.accentCrimson) ? cmsForm.accentCrimson : '#A00000',
+        contactEmail: cmsForm.contactEmail.slice(0, 120),
+        contactPhone: cmsForm.contactPhone.slice(0, 80),
+        studioAddressVi: cmsForm.studioAddressVi.slice(0, 240),
+        studioAddressEn: cmsForm.studioAddressEn.slice(0, 240),
+        showNumbersSection: Boolean(cmsForm.showNumbersSection),
+        showVirtualGallery: Boolean(cmsForm.showVirtualGallery),
+        showAiConcierge: Boolean(cmsForm.showAiConcierge),
+        updatedAt: serverTimestamp(),
+      });
+      await refreshCmsData();
+      notify(t('Đã xuất bản cấu hình thương hiệu & trang chủ.', 'Published site settings to Firestore.'));
+    } catch (error) {
+      handleFirestoreError(error, OperationType.WRITE, 'siteSettings/main');
+    }
+  };
+
+  const handleSeedCatalog = async () => {
+    try {
+      for (const proj of INITIAL_PROJECTS) {
+        await setDoc(doc(db, 'projects', proj.id), {
+          slug: proj.slug,
+          titleVi: proj.titleVi,
+          titleEn: proj.titleEn,
+          clientName: proj.clientName,
+          category: proj.category,
+          industry: proj.industry,
+          style: proj.style,
+          year: proj.year,
+          summaryVi: proj.summaryVi,
+          summaryEn: proj.summaryEn,
+          challengeVi: proj.challengeVi,
+          challengeEn: proj.challengeEn,
+          conceptVi: proj.conceptVi,
+          conceptEn: proj.conceptEn,
+          coverImage: proj.coverImage,
+          isSampleVisual: proj.isSampleVisual,
+          status: proj.status,
+          featured: proj.featured,
+          orderIndex: proj.orderIndex,
+          updatedAt: serverTimestamp(),
+        });
+      }
+      for (const art of INITIAL_ART_LIBRARY) {
+        await setDoc(doc(db, 'artLibrary', art.id), {
+          slug: art.slug,
+          titleVi: art.titleVi,
+          titleEn: art.titleEn,
+          category: art.category,
+          period: art.period,
+          region: art.region,
+          medium: art.medium,
+          descriptionVi: art.descriptionVi,
+          descriptionEn: art.descriptionEn,
+          symbolismVi: art.symbolismVi,
+          symbolismEn: art.symbolismEn,
+          contemporaryAppVi: art.contemporaryAppVi,
+          contemporaryAppEn: art.contemporaryAppEn,
+          imageUrl: art.imageUrl,
+          copyrightNote: art.copyrightNote,
+          updatedAt: serverTimestamp(),
+        });
+      }
+      for (const post of INITIAL_JOURNAL) {
+        await setDoc(doc(db, 'journalPosts', post.id), {
+          slug: post.slug,
+          titleVi: post.titleVi,
+          titleEn: post.titleEn,
+          category: post.category,
+          excerptVi: post.excerptVi,
+          excerptEn: post.excerptEn,
+          bodyVi: post.bodyVi,
+          bodyEn: post.bodyEn,
+          author: post.author,
+          readTimeMinutes: post.readTimeMinutes,
+          coverImage: post.coverImage,
+          status: post.status,
+          publishedAt: serverTimestamp(),
+        });
+      }
+      await refreshCmsData();
+      notify(t('Đã đồng bộ toàn bộ dữ liệu mẫu Độc Mác lên Firestore.', 'Synchronized initial DOCMAC catalog to Firestore.'));
+    } catch (error) {
+      handleFirestoreError(error, OperationType.WRITE, 'projects');
+    }
+  };
+
+  const handleAddProject = async (e: React.FormEvent) => {
+    e.preventDefault();
+    const cleanSlug = newProjSlug
+      .toLowerCase()
+      .replace(/[^a-z0-9-]+/g, '-')
+      .replace(/^-|-$/g, '');
+    if (!cleanSlug || !newProjTitleVi.trim() || !newProjTitleEn.trim()) return;
+    try {
+      await setDoc(doc(db, 'projects', cleanSlug), {
+        slug: cleanSlug,
+        titleVi: newProjTitleVi.trim().slice(0, 160),
+        titleEn: newProjTitleEn.trim().slice(0, 160),
+        clientName: newProjTitleEn.trim().slice(0, 120),
+        category: newProjCategory,
+        industry: 'Creative Commission',
+        style: 'Heritage',
+        year: newProjYear.slice(0, 16),
+        summaryVi: newProjSummaryVi.trim().slice(0, 600),
+        summaryEn: newProjSummaryVi.trim().slice(0, 600),
+        challengeVi: newProjSummaryVi.trim().slice(0, 1200),
+        challengeEn: newProjSummaryVi.trim().slice(0, 1200),
+        conceptVi: newProjSummaryVi.trim().slice(0, 1200),
+        conceptEn: newProjSummaryVi.trim().slice(0, 1200),
+        coverImage: newProjCover.trim().slice(0, 500),
+        isSampleVisual: false,
+        status: 'published',
+        featured: true,
+        orderIndex: projects.length + 1,
+        updatedAt: serverTimestamp(),
+      });
+      setNewProjSlug('');
+      setNewProjTitleVi('');
+      setNewProjTitleEn('');
+      setNewProjSummaryVi('');
+      await refreshCmsData();
+      notify(t('Đã xuất bản dự án mới lên Portfolio.', 'New project published to Portfolio.'));
+    } catch (error) {
+      handleFirestoreError(error, OperationType.CREATE, `projects/${cleanSlug}`);
+    }
+  };
+
+  const handleDeleteProject = async (id: string) => {
+    try {
+      await deleteDoc(doc(db, 'projects', id));
+      await refreshCmsData();
+      notify(t('Đã xóa dự án khỏi Firestore.', 'Project deleted from Firestore.'));
+    } catch (error) {
+      handleFirestoreError(error, OperationType.DELETE, `projects/${id}`);
+    }
+  };
+
+  const handlePublishJournal = async (e: React.FormEvent) => {
+    e.preventDefault();
+    const cleanSlug = postSlug
+      .toLowerCase()
+      .replace(/[^a-z0-9-]+/g, '-')
+      .replace(/^-|-$/g, '');
+    if (!cleanSlug || !postTitleVi.trim() || !postTitleEn.trim()) return;
+    try {
+      await setDoc(doc(db, 'journalPosts', cleanSlug), {
+        slug: cleanSlug,
+        titleVi: postTitleVi.trim().slice(0, 180),
+        titleEn: postTitleEn.trim().slice(0, 180),
+        category: postCategory,
+        excerptVi: postBodyVi.trim().slice(0, 220),
+        excerptEn: postBodyVi.trim().slice(0, 220),
+        bodyVi: postBodyVi.trim().slice(0, 6000),
+        bodyEn: postBodyVi.trim().slice(0, 6000),
+        author: user?.displayName || 'DOCMAC Editorial Desk',
+        readTimeMinutes: 4,
+        coverImage: STUDIO_VISUALS.heroAtelier,
+        status: 'published',
+        publishedAt: serverTimestamp(),
+      });
+      setPostSlug('');
+      setPostTitleVi('');
+      setPostTitleEn('');
+      setPostBodyVi('');
+      await refreshCmsData();
+      notify(t('Đã xuất bản bài viết mới lên Tạp chí.', 'Published new Journal article.'));
+    } catch (error) {
+      handleFirestoreError(error, OperationType.CREATE, `journalPosts/${cleanSlug}`);
+    }
+  };
+
+  const handleAssignClientProject = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!cpUid.trim() || !cpTitle.trim()) return;
+    const id = `cp-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`;
+    try {
+      await setDoc(doc(db, 'clientProjects', id), {
+        clientUid: cpUid.trim().slice(0, 128),
+        clientName: 'DOCMAC Client',
+        projectTitle: cpTitle.trim().slice(0, 160),
+        serviceScope: cpScope.trim().slice(0, 240),
+        currentPhase: cpPhase,
+        progressPercent: Number(cpProgress),
+        status: 'in-progress',
+        milestones: [
+          { title: '01. Discover', state: 'completed' },
+          { title: '02. Research', state: 'active' },
+          { title: '03. Define', state: 'pending' },
+          { title: '04. Create', state: 'pending' },
+          { title: '05. Refine', state: 'pending' },
+          { title: '06. Deliver', state: 'pending' },
+        ],
+        createdAt: serverTimestamp(),
+        updatedAt: serverTimestamp(),
+      });
+      setCpTitle('');
+      notify(t('Đã cấp quyền dự án trên Client Portal.', 'Assigned new project to Client Portal.'));
+    } catch (error) {
+      handleFirestoreError(error, OperationType.CREATE, `clientProjects/${id}`);
+    }
+  };
+
+  if (!authReady) {
+    return (
+      <div className="max-w-3xl mx-auto px-6 py-28 text-center text-xs font-mono-tech uppercase text-[#444444]">
+        {t('Đang kiểm tra phân quyền quản trị...', 'Checking studio admin credentials...')}
+      </div>
+    );
+  }
+
+  if (!user) {
+    return (
+      <div className="max-w-xl mx-auto px-6 py-24">
+        <div className="bg-white border border-[#111111]/15 p-10 text-center space-y-6">
+          <p className="text-xs font-mono-tech uppercase tracking-[0.2em] text-[#A00000]">
+            DOCMAC Administration
+          </p>
+          <h1 className="font-editorial text-3xl text-[#111111]">
+            {t('Đăng nhập Quản trị CMS & CRM', 'Sign In to Admin CMS & CRM')}
+          </h1>
+          <p className="text-sm text-[#444444]">
+            {t(
+              'Khu vực dành riêng cho quản trị viên Độc Mác Design được xác thực qua Google Firebase Auth.',
+              'Restricted to verified DOCMAC Design administrators via Firebase Auth.'
+            )}
+          </p>
+          <button
+            type="button"
+            onClick={signInWithGoogle}
+            className="w-full py-3.5 text-xs font-mono-tech uppercase tracking-[0.16em] text-white cursor-pointer"
+            style={{ backgroundColor: 'var(--docmac-crimson)' }}
+          >
+            {t('Đăng nhập Quản trị (Google)', 'Admin Sign In with Google')}
+          </button>
+        </div>
+      </div>
+    );
+  }
+
+  if (!isAdmin) {
+    return (
+      <div className="max-w-xl mx-auto px-6 py-24">
+        <div className="bg-white border border-[#A00000]/30 p-10 text-center space-y-4">
+          <p className="text-xs font-mono-tech uppercase tracking-[0.2em] text-[#A00000]">
+            Access Restricted · RBAC Enforced
+          </p>
+          <h1 className="font-editorial text-3xl text-[#111111]">
+            {t('Tài khoản chưa có quyền Admin CMS', 'Admin Role Required')}
+          </h1>
+          <p className="text-sm text-[#444444]">
+            {t(
+              `Tài khoản ${user.email} hiện thuộc nhóm Client. Vui lòng sử dụng Client Portal hoặc đăng nhập bằng tài khoản chủ sở hữu studio đã cấp quyền.`,
+              `Account ${user.email} has standard client permissions. Use the Client Portal or sign in with the verified studio administrator account.`
+            )}
+          </p>
+        </div>
+      </div>
+    );
+  }
+
+  const wonLeads = leads.filter((l) => l.status === 'won').length;
+  const conversionRate = leads.length > 0 ? Math.round((wonLeads / leads.length) * 100) : 0;
+
+  return (
+    <div className="max-w-[1440px] mx-auto px-5 sm:px-8 lg:px-12 py-12 lg:py-16 space-y-8">
+      {/* Header */}
+      <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 pb-6 border-b border-[#111111]/12">
+        <div>
+          <p className="text-xs font-mono-tech uppercase tracking-[0.2em] text-[#A00000]">
+            DOCMAC Digital Studio · Admin CMS & CRM
+          </p>
+          <h1 className="font-editorial text-3xl sm:text-4xl text-[#111111] mt-1">
+            {t('Trung tâm Quản trị Nội dung & Khách hàng', 'Studio Content & CRM Operations')}
+          </h1>
+        </div>
+        <button
+          type="button"
+          onClick={handleSeedCatalog}
+          className="inline-flex items-center gap-2 px-4 py-2.5 border border-[#111111]/20 bg-white text-xs font-mono-tech uppercase hover:border-[#A00000] cursor-pointer"
+        >
+          <UploadCloud className="w-4 h-4 text-[#A00000]" />
+          {t('Đồng bộ Danh mục gốc lên Firestore', 'Sync Base Catalog to Firestore')}
+        </button>
+      </div>
+
+      {statusBanner && (
+        <div className="bg-[#111111] text-white px-5 py-3 text-xs font-mono-tech">
+          {statusBanner}
+        </div>
+      )}
+
+      {/* Navigation Tabs */}
+      <div className="flex flex-wrap border border-[#111111]/15 bg-white text-xs font-mono-tech uppercase">
+        {(
+          [
+            { id: 'crm', label: t(`01. CRM & Leads (${leads.length})`, `01. CRM & Leads (${leads.length})`) },
+            { id: 'brand-cms', label: t('02. Thương hiệu & Trang chủ', '02. Brand & Homepage CMS') },
+            { id: 'portfolio', label: t(`03. Portfolio (${projects.length})`, `03. Portfolio (${projects.length})`) },
+            { id: 'editorial', label: t('04. Tạp chí & Tư liệu', '04. Editorial & Journal') },
+            { id: 'portal', label: t('05. Client Portal', '05. Client Portal Admin') },
+          ] as Array<{ id: AdminTab; label: string }>
+        ).map((item) => (
+          <button
+            key={item.id}
+            type="button"
+            onClick={() => setTab(item.id)}
+            className={`px-5 py-3.5 border-r last:border-r-0 border-[#111111]/12 cursor-pointer transition-colors ${
+              tab === item.id ? 'bg-[#111111] text-white' : 'text-[#444444] hover:bg-[#F5F2EB]'
+            }`}
+          >
+            {item.label}
+          </button>
+        ))}
+      </div>
+
+      {/* TAB 1: CRM & LEADS */}
+      {tab === 'crm' && (
+        <div className="space-y-6">
+          <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
+            <div className="bg-white border border-[#111111]/12 p-5">
+              <p className="text-xs font-mono-tech uppercase text-[#444444]">{t('Tổng số Lead', 'Total Leads')}</p>
+              <p className="font-mono-tech text-3xl mt-1">{leads.length}</p>
+            </div>
+            <div className="bg-white border border-[#111111]/12 p-5">
+              <p className="text-xs font-mono-tech uppercase text-[#444444]">{t('Lead mới', 'New Inquiries')}</p>
+              <p className="font-mono-tech text-3xl mt-1 text-[#A00000]">
+                {leads.filter((l) => l.status === 'new').length}
+              </p>
+            </div>
+            <div className="bg-white border border-[#111111]/12 p-5">
+              <p className="text-xs font-mono-tech uppercase text-[#444444]">{t('Đã chốt (Won)', 'Won Projects')}</p>
+              <p className="font-mono-tech text-3xl mt-1 text-[#596B60]">{wonLeads}</p>
+            </div>
+            <div className="bg-white border border-[#111111]/12 p-5">
+              <p className="text-xs font-mono-tech uppercase text-[#444444]">{t('Tỷ lệ chuyển đổi', 'Conversion Rate')}</p>
+              <p className="font-mono-tech text-3xl mt-1">{conversionRate}%</p>
+            </div>
+          </div>
+
+          <div className="flex justify-end">
+            <button
+              type="button"
+              onClick={exportLeadsCsv}
+              disabled={leads.length === 0}
+              className="inline-flex items-center gap-2 px-4 py-2.5 bg-[#111111] text-white text-xs font-mono-tech uppercase cursor-pointer disabled:opacity-40"
+            >
+              <Download className="w-3.5 h-3.5" />
+              {t('Xuất Danh sách CSV', 'Export CSV')}
+            </button>
+          </div>
+
+          <div className="bg-white border border-[#111111]/12 overflow-x-auto">
+            {loadingLeads ? (
+              <p className="p-8 text-xs font-mono-tech text-[#444444]">Loading CRM records...</p>
+            ) : leads.length === 0 ? (
+              <p className="p-10 text-center text-sm text-[#444444]">
+                {t('Chưa có hồ sơ khách hàng tiềm năng nào. Các biểu mẫu từ /start-a-project và /contact sẽ tự động đổ về đây.', 'No leads recorded yet. Submissions from /start-a-project and /contact appear here automatically.')}
+              </p>
+            ) : (
+              <table className="w-full text-left border-collapse text-sm">
+                <thead>
+                  <tr className="border-b border-[#111111]/12 text-xs font-mono-tech uppercase text-[#444444]">
+                    <th className="py-3.5 px-4">{t('Khách hàng', 'Client')}</th>
+                    <th className="py-3.5 px-4">{t('Dịch vụ & Ngân sách', 'Scope & Budget')}</th>
+                    <th className="py-3.5 px-4">{t('Tóm tắt Brief', 'Brief Summary')}</th>
+                    <th className="py-3.5 px-4">{t('Pipeline', 'Stage')}</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-[#111111]/10">
+                  {leads.map((lead) => (
+                    <tr key={lead.id} className="align-top">
+                      <td className="py-4 px-4">
+                        <p className="font-medium text-[#111111]">{lead.clientName}</p>
+                        {lead.company && <p className="text-xs text-[#444444]">{lead.company}</p>}
+                        <p className="text-xs font-mono-tech text-[#444444] mt-1">{lead.email}</p>
+                        {lead.phone && <p className="text-xs font-mono-tech text-[#444444]">{lead.phone}</p>}
+                      </td>
+                      <td className="py-4 px-4 text-xs space-y-1">
+                        <p className="font-medium">{(lead.services || []).join(', ') || 'General Inquiry'}</p>
+                        <p className="text-[#444444]">{lead.budgetRange || '—'}</p>
+                        <p className="font-mono-tech text-[#444444]">{lead.source}</p>
+                      </td>
+                      <td className="py-4 px-4 max-w-md text-xs text-[#444444] leading-relaxed">
+                        {lead.briefSummary}
+                      </td>
+                      <td className="py-4 px-4">
+                        <select
+                          value={lead.status}
+                          onChange={(e) => updateLeadStatus(lead.id, e.target.value, lead.internalNotes || '')}
+                          className="border border-[#111111]/20 px-2.5 py-1.5 text-xs font-mono-tech bg-white"
+                        >
+                          {PIPELINE_STAGES.map((stage) => (
+                            <option key={stage} value={stage}>
+                              {stage}
+                            </option>
+                          ))}
+                        </select>
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            )}
+          </div>
+        </div>
+      )}
+
+      {/* TAB 2: BRAND & HOMEPAGE CMS */}
+      {tab === 'brand-cms' && (
+        <form onSubmit={handleSaveSiteSettings} className="bg-white border border-[#111111]/12 p-8 space-y-6">
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
+            <div className="space-y-2">
+              <label className="block text-xs font-mono-tech uppercase text-[#444444]">Hero Headline (Tiếng Việt)</label>
+              <input
+                type="text"
+                value={cmsForm.heroHeadlineVi}
+                onChange={(e) => setCmsForm({ ...cmsForm, heroHeadlineVi: e.target.value })}
+                className="w-full border border-[#111111]/18 px-3.5 py-2.5 text-sm"
+              />
+            </div>
+            <div className="space-y-2">
+              <label className="block text-xs font-mono-tech uppercase text-[#444444]">Hero Headline (English)</label>
+              <input
+                type="text"
+                value={cmsForm.heroHeadlineEn}
+                onChange={(e) => setCmsForm({ ...cmsForm, heroHeadlineEn: e.target.value })}
+                className="w-full border border-[#111111]/18 px-3.5 py-2.5 text-sm"
+              />
+            </div>
+            <div className="space-y-2">
+              <label className="block text-xs font-mono-tech uppercase text-[#444444]">Manifesto Title (VI)</label>
+              <input
+                type="text"
+                value={cmsForm.manifestoTitleVi}
+                onChange={(e) => setCmsForm({ ...cmsForm, manifestoTitleVi: e.target.value })}
+                className="w-full border border-[#111111]/18 px-3.5 py-2.5 text-sm"
+              />
+            </div>
+            <div className="space-y-2">
+              <label className="block text-xs font-mono-tech uppercase text-[#444444]">Manifesto Title (EN)</label>
+              <input
+                type="text"
+                value={cmsForm.manifestoTitleEn}
+                onChange={(e) => setCmsForm({ ...cmsForm, manifestoTitleEn: e.target.value })}
+                className="w-full border border-[#111111]/18 px-3.5 py-2.5 text-sm"
+              />
+            </div>
+            <div className="space-y-2">
+              <label className="block text-xs font-mono-tech uppercase text-[#444444]">DOCMAC Accent Color (HEX)</label>
+              <div className="flex items-center gap-3">
+                <input
+                  type="color"
+                  value={cmsForm.accentCrimson}
+                  onChange={(e) => setCmsForm({ ...cmsForm, accentCrimson: e.target.value })}
+                  className="w-12 h-10 border border-[#111111]/20 cursor-pointer"
+                />
+                <input
+                  type="text"
+                  value={cmsForm.accentCrimson}
+                  onChange={(e) => setCmsForm({ ...cmsForm, accentCrimson: e.target.value })}
+                  className="border border-[#111111]/18 px-3 py-2 text-sm font-mono-tech"
+                />
+              </div>
+            </div>
+            <div className="space-y-2">
+              <label className="block text-xs font-mono-tech uppercase text-[#444444]">Official Contact Email</label>
+              <input
+                type="email"
+                value={cmsForm.contactEmail}
+                onChange={(e) => setCmsForm({ ...cmsForm, contactEmail: e.target.value })}
+                className="w-full border border-[#111111]/18 px-3.5 py-2.5 text-sm"
+              />
+            </div>
+          </div>
+
+          <div className="pt-4 border-t border-[#111111]/10 flex flex-wrap gap-6 text-sm">
+            <label className="flex items-center gap-2 cursor-pointer">
+              <input
+                type="checkbox"
+                checked={cmsForm.showNumbersSection}
+                onChange={(e) => setCmsForm({ ...cmsForm, showNumbersSection: e.target.checked })}
+                className="accent-[#A00000]"
+              />
+              <span>{t('Hiển thị Section Studio Facts (2017 / HCMC)', 'Show Studio Facts Strip')}</span>
+            </label>
+            <label className="flex items-center gap-2 cursor-pointer">
+              <input
+                type="checkbox"
+                checked={cmsForm.showVirtualGallery}
+                onChange={(e) => setCmsForm({ ...cmsForm, showVirtualGallery: e.target.checked })}
+                className="accent-[#A00000]"
+              />
+              <span>{t('Bật Triển lãm Kỹ thuật số', 'Enable Virtual Gallery')}</span>
+            </label>
+            <label className="flex items-center gap-2 cursor-pointer">
+              <input
+                type="checkbox"
+                checked={cmsForm.showAiConcierge}
+                onChange={(e) => setCmsForm({ ...cmsForm, showAiConcierge: e.target.checked })}
+                className="accent-[#A00000]"
+              />
+              <span>{t('Bật Trợ lý AI MÁC', 'Enable MÁC AI Concierge')}</span>
+            </label>
+          </div>
+
+          <button
+            type="submit"
+            className="inline-flex items-center gap-2 px-7 py-3 text-xs font-mono-tech uppercase text-white cursor-pointer"
+            style={{ backgroundColor: 'var(--docmac-crimson)' }}
+          >
+            <Save className="w-4 h-4" />
+            {t('Lưu & Xuất bản Cấu hình', 'Save & Publish Settings')}
+          </button>
+        </form>
+      )}
+
+      {/* TAB 3: PORTFOLIO MANAGER */}
+      {tab === 'portfolio' && (
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+          <form onSubmit={handleAddProject} className="lg:col-span-5 bg-white border border-[#111111]/12 p-7 space-y-4">
+            <h2 className="font-editorial text-2xl text-[#111111] flex items-center gap-2">
+              <Plus className="w-4 h-4 text-[#A00000]" />
+              {t('Thêm Dự án Portfolio mới', 'Publish New Project')}
+            </h2>
+            <input
+              type="text"
+              required
+              value={newProjSlug}
+              onChange={(e) => setNewProjSlug(e.target.value)}
+              placeholder="URL Slug (e.g. tra-sen-hue-2026)"
+              className="w-full border border-[#111111]/18 px-3.5 py-2.5 text-sm font-mono-tech"
+            />
+            <input
+              type="text"
+              required
+              value={newProjTitleVi}
+              onChange={(e) => setNewProjTitleVi(e.target.value)}
+              placeholder={t('Tên dự án (Tiếng Việt)', 'Project Title (Vietnamese)')}
+              className="w-full border border-[#111111]/18 px-3.5 py-2.5 text-sm"
+            />
+            <input
+              type="text"
+              required
+              value={newProjTitleEn}
+              onChange={(e) => setNewProjTitleEn(e.target.value)}
+              placeholder="Project Title (English)"
+              className="w-full border border-[#111111]/18 px-3.5 py-2.5 text-sm"
+            />
+            <div className="grid grid-cols-2 gap-3">
+              <input
+                type="text"
+                value={newProjCategory}
+                onChange={(e) => setNewProjCategory(e.target.value)}
+                className="border border-[#111111]/18 px-3.5 py-2.5 text-sm"
+              />
+              <input
+                type="text"
+                value={newProjYear}
+                onChange={(e) => setNewProjYear(e.target.value)}
+                className="border border-[#111111]/18 px-3.5 py-2.5 text-sm font-mono-tech"
+              />
+            </div>
+            <input
+              type="text"
+              value={newProjCover}
+              onChange={(e) => setNewProjCover(e.target.value)}
+              placeholder="Cover Image URL"
+              className="w-full border border-[#111111]/18 px-3.5 py-2.5 text-xs font-mono-tech"
+            />
+            <textarea
+              rows={3}
+              value={newProjSummaryVi}
+              onChange={(e) => setNewProjSummaryVi(e.target.value)}
+              placeholder={t('Tóm tắt dự án...', 'Project summary...')}
+              className="w-full border border-[#111111]/18 px-3.5 py-2.5 text-sm"
+            />
+            <button
+              type="submit"
+              className="w-full py-3 text-xs font-mono-tech uppercase text-white cursor-pointer"
+              style={{ backgroundColor: 'var(--docmac-crimson)' }}
+            >
+              {t('Xuất bản Dự án', 'Publish Project')}
+            </button>
+          </form>
+
+          <div className="lg:col-span-7 bg-white border border-[#111111]/12 divide-y divide-[#111111]/10">
+            {projects.map((p) => (
+              <div key={p.id} className="p-5 flex items-center justify-between gap-4">
+                <div>
+                  <p className="font-editorial text-xl text-[#111111]">{p.titleVi}</p>
+                  <p className="text-xs font-mono-tech text-[#444444]">
+                    /{p.slug} · {p.category} · {p.year} · {p.status}
+                  </p>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => handleDeleteProject(p.id)}
+                  aria-label="Delete project"
+                  className="p-2 text-[#444444] hover:text-[#A00000] cursor-pointer"
+                >
+                  <Trash2 className="w-4 h-4" />
+                </button>
+              </div>
+            ))}
+          </div>
+        </div>
+      )}
+
+      {/* TAB 4: EDITORIAL JOURNAL */}
+      {tab === 'editorial' && (
+        <form onSubmit={handlePublishJournal} className="max-w-2xl bg-white border border-[#111111]/12 p-8 space-y-4">
+          <h2 className="font-editorial text-2xl text-[#111111]">
+            {t('Xuất bản Bài viết Tạp chí Mới', 'Publish New Journal Essay')}
+          </h2>
+          <input
+            type="text"
+            required
+            value={postSlug}
+            onChange={(e) => setPostSlug(e.target.value)}
+            placeholder="article-slug"
+            className="w-full border border-[#111111]/18 px-3.5 py-2.5 text-sm font-mono-tech"
+          />
+          <input
+            type="text"
+            required
+            value={postTitleVi}
+            onChange={(e) => setPostTitleVi(e.target.value)}
+            placeholder={t('Tiêu đề bài viết (VI)', 'Title (Vietnamese)')}
+            className="w-full border border-[#111111]/18 px-3.5 py-2.5 text-sm"
+          />
+          <input
+            type="text"
+            required
+            value={postTitleEn}
+            onChange={(e) => setPostTitleEn(e.target.value)}
+            placeholder="Title (English)"
+            className="w-full border border-[#111111]/18 px-3.5 py-2.5 text-sm"
+          />
+          <input
+            type="text"
+            value={postCategory}
+            onChange={(e) => setPostCategory(e.target.value)}
+            className="w-full border border-[#111111]/18 px-3.5 py-2.5 text-sm"
+          />
+          <textarea
+            rows={6}
+            required
+            value={postBodyVi}
+            onChange={(e) => setPostBodyVi(e.target.value)}
+            placeholder={t('Nội dung bài viết...', 'Essay body...')}
+            className="w-full border border-[#111111]/18 px-3.5 py-2.5 text-sm"
+          />
+          <button
+            type="submit"
+            className="px-7 py-3 text-xs font-mono-tech uppercase text-white cursor-pointer"
+            style={{ backgroundColor: 'var(--docmac-crimson)' }}
+          >
+            {t('Xuất bản lên Tạp chí', 'Publish Article')}
+          </button>
+        </form>
+      )}
+
+      {/* TAB 5: CLIENT PORTAL ASSIGNMENT */}
+      {tab === 'portal' && (
+        <form onSubmit={handleAssignClientProject} className="max-w-2xl bg-white border border-[#111111]/12 p-8 space-y-4">
+          <h2 className="font-editorial text-2xl text-[#111111]">
+            {t('Khởi tạo Dự án cho Khách hàng trên Client Portal', 'Assign Client Portal Engagement')}
+          </h2>
+          <p className="text-xs text-[#444444]">
+            {t('Nhập Firebase UID của khách hàng để phân quyền truy cập riêng tư dự án.', 'Provide the client Firebase UID to grant isolated portal access.')}
+          </p>
+          <input
+            type="text"
+            required
+            value={cpUid}
+            onChange={(e) => setCpUid(e.target.value)}
+            placeholder={`Client UID (Your UID: ${user.uid})`}
+            className="w-full border border-[#111111]/18 px-3.5 py-2.5 text-xs font-mono-tech"
+          />
+          <input
+            type="text"
+            required
+            value={cpTitle}
+            onChange={(e) => setCpTitle(e.target.value)}
+            placeholder={t('Tên dự án khách hàng', 'Client Project Title')}
+            className="w-full border border-[#111111]/18 px-3.5 py-2.5 text-sm"
+          />
+          <div className="grid grid-cols-2 gap-4">
+            <input
+              type="text"
+              value={cpScope}
+              onChange={(e) => setCpScope(e.target.value)}
+              className="border border-[#111111]/18 px-3.5 py-2.5 text-sm"
+            />
+            <input
+              type="text"
+              value={cpPhase}
+              onChange={(e) => setCpPhase(e.target.value)}
+              className="border border-[#111111]/18 px-3.5 py-2.5 text-sm"
+            />
+          </div>
+          <div className="space-y-1">
+            <label className="text-xs font-mono-tech text-[#444444]">Progress: {cpProgress}%</label>
+            <input
+              type="range"
+              min={0}
+              max={100}
+              value={cpProgress}
+              onChange={(e) => setCpProgress(Number(e.target.value))}
+              className="w-full accent-[#A00000]"
+            />
+          </div>
+          <button
+            type="submit"
+            className="px-7 py-3 text-xs font-mono-tech uppercase text-white cursor-pointer"
+            style={{ backgroundColor: 'var(--docmac-crimson)' }}
+          >
+            {t('Cấp quyền Dự án', 'Create Portal Engagement')}
+          </button>
+        </form>
+      )}
+    </div>
+  );
+}

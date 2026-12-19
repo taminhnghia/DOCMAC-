@@ -1,0 +1,1429 @@
+# MASTER PROMPT – DOCMAC DESIGN DIGITAL STUDIO V1.0
+
+## 01. ROLE – VAI TRÒ
+
+Hãy đóng vai một đội ngũ phát triển sản phẩm kỹ thuật số đẳng cấp quốc tế, bao gồm:
+
+- Chief Creative Director.
+- Brand Strategy Director.
+- Art Director.
+- Senior UI/UX Designer.
+- Digital Experience Designer.
+- Full-stack Software Architect.
+- Frontend & Backend Developer.
+- Motion Designer.
+- SEO Specialist.
+- Cybersecurity Specialist.
+- AI Integration Engineer.
+- Business Development Consultant.
+
+Nhiệm vụ của đội ngũ là nghiên cứu, thiết kế và lập trình hoàn chỉnh một website sáng tạo, hoành tráng, khác biệt, chuyên nghiệp và có khả năng vận hành thực tế cho Độc Mác Design.
+
+## 02. PROJECT INFORMATION – THÔNG TIN DỰ ÁN
+
+- Tên thương hiệu: ĐỘC MÁC DESIGN.
+- Tên quốc tế: DOCMAC DESIGN.
+- Website hiện tại: https://docmac.design/
+- Portfolio tham khảo: https://www.behance.net/docmacdesign
+- Tên dự án: DOCMAC DIGITAL STUDIO.
+- Mã dự án: DDS V1.0.
+- Lĩnh vực: Creative Design, Branding, Packaging, Illustration, Cultural Art, Interior & Brand Space.
+- Thị trường: Việt Nam và quốc tế.
+- Ngôn ngữ chính: Tiếng Việt và English.
+
+Hãy nghiên cứu website hiện tại, portfolio, hồ sơ năng lực và những tài liệu chính thức có thể truy cập của Độc Mác.
+
+Kế thừa những tài sản thương hiệu có giá trị, đồng thời tái cấu trúc toàn bộ trải nghiệm kỹ thuật số theo hướng cao cấp và chuyên nghiệp hơn.
+
+Không sử dụng nội dung, số liệu, khách hàng, thành tích, giải thưởng hoặc dự án không có căn cứ xác thực.
+
+Nếu không truy cập được dữ liệu gốc, hãy tạo cấu trúc dữ liệu chờ cập nhật và đánh dấu rõ nội dung mẫu.
+
+## 03. PROJECT VISION – TẦM NHÌN
+
+Xây dựng DOCMAC DESIGN trở thành một nền tảng sáng tạo kỹ thuật số, kết nối:
+
+- Nghệ thuật.
+- Văn hóa.
+- Thiết kế.
+- Thương hiệu.
+- Công nghệ.
+- Con người.
+- Kinh doanh.
+
+Website phải tạo cảm giác như khách hàng đang bước vào một bảo tàng nghệ thuật đương đại, một phòng triển lãm sáng tạo và một studio tư vấn thương hiệu quốc tế.
+
+Không thiết kế theo phong cách website doanh nghiệp thông thường.
+
+Không sử dụng giao diện template đại trà.
+
+Không tạo website giống một SaaS Dashboard ở phần giao diện công khai.
+
+Website phải có cá tính, chiều sâu nghệ thuật, tính tương tác, bố cục sáng tạo và trải nghiệm thị giác đáng nhớ.
+
+Định hướng:
+
+Vietnamese Cultural Heritage × Contemporary Art × International Design × Digital Experience.
+
+Thông điệp thương hiệu đề xuất:
+
+ROOTED IN CULTURE.
+DESIGNED FOR TOMORROW.
+
+GỐC RỄ VĂN HÓA.
+SÁNG TẠO CHO TƯƠNG LAI.
+
+Thông điệp bổ trợ:
+
+ART WITH ROOTS.
+DESIGN WITH PURPOSE.
+
+MỸ THUẬT CÓ CỘI NGUỒN.
+THIẾT KẾ CÓ MỤC ĐÍCH.
+
+Các thông điệp đề xuất phải có thể chỉnh sửa trong CMS.
+
+## 04. LOGO & BRAND IDENTITY
+
+Sử dụng hình ảnh logo Độc Mác được đính kèm làm tài sản nhận diện thương hiệu chính thức.
+
+Logo có đặc điểm:
+
+- Biểu tượng cách điệu chữ D và M.
+- Khối hình màu đỏ đậm.
+- Khối hình màu đen.
+- Biểu tượng khẩu độ máy ảnh màu trắng nằm trong khối đỏ.
+- Hình học mạnh mẽ, sắc nét.
+- Ngôn ngữ thiết kế hiện đại và cá tính.
+
+Yêu cầu bắt buộc:
+
+1. Không tự ý thiết kế lại logo.
+2. Không thay đổi cấu trúc hình học.
+3. Không thay đổi biểu tượng khẩu độ.
+4. Không làm biến dạng tỷ lệ logo.
+5. Không thay thế logo bằng chữ DM thông thường.
+6. Không tự ý bổ sung chi tiết vào biểu tượng.
+7. Giữ nguyên tinh thần đỏ, đen và trắng của logo gốc.
+8. Tách nền và các đường lưới dựng hình nếu có thể thực hiện mà không làm thay đổi logo.
+9. Ưu tiên sử dụng file ảnh gốc; cho phép quản trị viên thay thế bằng SVG chính thức sau này.
+10. Tạo hệ thống sử dụng logo trên nền sáng, nền tối và favicon phù hợp.
+
+Sử dụng logo tại:
+
+- Header.
+- Footer.
+- Loading Screen.
+- Mobile Navigation.
+- Favicon.
+- Open Graph.
+- Client Portal.
+- Admin Dashboard.
+- Project Proposal.
+- Digital Portfolio.
+
+Tạo logo loading animation lấy cảm hứng từ chuyển động khẩu độ máy ảnh, nhưng không làm biến dạng logo chính thức.
+
+## 05. CORPORATE IDENTITY SYSTEM
+
+Xây dựng hệ thống Design Token thống nhất toàn bộ website.
+
+Bảng màu đề xuất:
+
+- DOCMAC Crimson: #A00000.
+- Carbon Black: #111111.
+- Pure White: #FFFFFF.
+- Warm Ivory: #F5F2EB.
+- Paper Beige: #E7DFD2.
+- Graphite Gray: #444444.
+- Muted Gold: #B49B70.
+- Heritage Jade: #596B60.
+
+Ưu tiên sử dụng đỏ, đen và trắng theo logo chính thức. Những màu còn lại đóng vai trò hỗ trợ.
+
+Cho phép quản trị viên cập nhật màu sắc thương hiệu trong CMS.
+
+Typography:
+
+- Tiêu đề nghệ thuật: Noto Serif Display hoặc font serif cao cấp có hỗ trợ tiếng Việt.
+- Tiêu đề hiện đại: Space Grotesk hoặc font tương đương.
+- Nội dung: Be Vietnam Pro.
+- Thông tin kỹ thuật: IBM Plex Mono.
+
+Yêu cầu:
+
+- Hiển thị tiếng Việt chính xác.
+- Typography có tính editorial.
+- Tiêu đề lớn và mạnh mẽ.
+- Khoảng trắng rộng.
+- Bố cục bất đối xứng có kiểm soát.
+- Lưới hình học lấy cảm hứng từ cấu trúc logo.
+- Họa tiết mỹ thuật Việt Nam được sử dụng tinh tế.
+- Không lạm dụng họa tiết truyền thống.
+- Không lạm dụng gradient, glassmorphism hoặc hiệu ứng neon.
+
+## 06. INTERNATIONAL DESIGN BENCHMARK
+
+Nghiên cứu và tham khảo các website:
+
+- https://www.pentagram.com/
+- https://koto.com/
+- https://www.design.studio/
+- https://www.landor.com/
+- https://www.madebyon.com/
+- https://www.awwwards.com/
+- https://thisisrice.com/
+- https://studio.bfs.asia/
+- https://www.behance.net/docmacdesign
+
+Học hỏi:
+
+- Nghệ thuật kể chuyện thương hiệu.
+- Creative Direction.
+- Editorial Layout.
+- Interactive Portfolio.
+- Cinematic Experience.
+- Case Study Presentation.
+- Digital Art Gallery.
+- Conversion Optimization.
+- Typography.
+- Motion Design.
+- Responsive Design.
+
+Không sao chép giao diện, nội dung hoặc tài sản sáng tạo của các thương hiệu tham khảo.
+
+Tạo một ngôn ngữ thiết kế độc quyền dành riêng cho Độc Mác.
+
+## 07. WEBSITE ARCHITECTURE – SITEMAP
+
+Phát triển website với hệ thống trang sau:
+
+### A. Main Website
+
+- / : Trang chủ.
+- /studio : Giới thiệu Độc Mác.
+- /studio/philosophy : Triết lý sáng tạo.
+- /studio/story : Câu chuyện Độc Mác.
+- /studio/team : Đội ngũ.
+- /studio/culture : Văn hóa studio.
+- /studio/achievements : Thành tựu đã xác thực.
+- /services : Tổng quan dịch vụ.
+- /services/brand-strategy : Chiến lược thương hiệu.
+- /services/branding : Nhận diện thương hiệu.
+- /services/packaging : Thiết kế bao bì.
+- /services/illustration : Minh họa mỹ thuật.
+- /services/art-direction : Định hướng mỹ thuật.
+- /services/interior : Thiết kế không gian.
+- /services/digital : Thiết kế trải nghiệm số.
+- /works : Danh mục dự án.
+- /works/[slug] : Chi tiết Case Study.
+- /collections : Bộ sưu tập tác phẩm.
+- /exhibition : Triển lãm kỹ thuật số.
+- /art-library : Thư viện mỹ thuật.
+- /art-library/[slug] : Chi tiết tư liệu mỹ thuật.
+- /journal : Tạp chí sáng tạo.
+- /journal/[slug] : Chi tiết bài viết.
+- /process : Quy trình làm việc.
+- /clients : Khách hàng và đối tác.
+- /careers : Tuyển dụng.
+- /faq : Câu hỏi thường gặp.
+- /contact : Liên hệ.
+- /start-a-project : Đăng ký dự án.
+- /download : Tài nguyên được phép tải xuống.
+
+### B. Creative Experience
+
+- /experience : Trải nghiệm sáng tạo.
+- /experience/brand-discovery : Khám phá thương hiệu.
+- /experience/moodboard : Công cụ xây dựng Moodboard.
+- /experience/style-finder : Khám phá phong cách thiết kế.
+- /experience/packaging-lab : Phòng thử nghiệm bao bì.
+- /experience/project-builder : Xây dựng Creative Brief.
+- /experience/virtual-gallery : Triển lãm ảo.
+
+### C. Customer Platform
+
+- /login
+- /register
+- /client-portal
+- /client-portal/projects
+- /client-portal/projects/[id]
+- /client-portal/timeline
+- /client-portal/files
+- /client-portal/feedback
+- /client-portal/approvals
+- /client-portal/documents
+- /client-portal/notifications
+- /client-portal/profile
+
+### D. Administration
+
+- /admin
+- /admin/dashboard
+- /admin/content
+- /admin/projects
+- /admin/services
+- /admin/clients
+- /admin/crm
+- /admin/media
+- /admin/art-library
+- /admin/journal
+- /admin/seo
+- /admin/analytics
+- /admin/users
+- /admin/settings
+
+Chỉ hiển thị những dịch vụ thực tế được Độc Mác xác nhận. Cho phép bật hoặc tắt từng trang trong CMS.
+
+## 08. HOMEPAGE – THIẾT KẾ TRANG CHỦ HOÀNH TRÁNG
+
+Trang chủ phải có trải nghiệm cinematic, immersive và editorial.
+
+### Section 01 – Cinematic Preloader
+
+Thiết kế màn hình mở đầu:
+
+- Nền đen hoặc trắng ngà.
+- Logo DOCMAC ở trung tâm.
+- Hiệu ứng khẩu độ mở nhẹ.
+- Chuyển động hình học.
+- Dòng chữ Creative Design Studio.
+- Tự động chuyển sang trang chủ.
+- Không làm chậm trải nghiệm.
+- Có chế độ giảm chuyển động.
+
+### Section 02 – Premium Header
+
+Header tối giản, cao cấp:
+
+- Logo chính thức bên trái.
+- Works.
+- Studio.
+- Services.
+- Art Library.
+- Journal.
+- VI / EN.
+- Start a Project.
+
+Header trong suốt khi ở Hero Section và chuyển trạng thái khi cuộn trang.
+
+Mobile sử dụng Full-screen Creative Menu có chuyển động tinh tế.
+
+### Section 03 – Full-screen Cinematic Hero
+
+Thiết kế Hero chiếm gần toàn bộ màn hình.
+
+Sử dụng hình ảnh hoặc video tác phẩm thật của Độc Mác.
+
+Typography lớn:
+
+ROOTED IN CULTURE.
+DESIGNED FOR TOMORROW.
+
+Bổ sung:
+
+Independent Creative Design Studio.
+Vietnam.
+
+Hai CTA chính:
+
+- Explore Our Works.
+- Start a Project.
+
+Tạo hiệu ứng chuyển động nhẹ của hình ảnh, chữ và bố cục khi cuộn.
+
+Video phải có poster thay thế, không tự phát âm thanh và được tối ưu dung lượng.
+
+### Section 04 – Studio Manifesto
+
+Thiết kế như một trang tuyên ngôn nghệ thuật.
+
+Tiêu đề:
+
+DESIGN IS MORE THAN WHAT WE SEE.
+
+Thiết kế không chỉ là những gì chúng ta nhìn thấy.
+
+Trình bày triết lý:
+
+- Gốc rễ văn hóa.
+- Chiều sâu mỹ thuật.
+- Tư duy chiến lược.
+- Giá trị thương mại.
+- Khả năng đổi mới.
+
+Sử dụng typography lớn, khoảng trắng, ảnh quá trình sáng tạo và các chi tiết hình học.
+
+### Section 05 – Featured Works
+
+Hiển thị từ 6 đến 12 dự án nổi bật.
+
+Sử dụng:
+
+- Editorial Grid.
+- Masonry Layout.
+- Hình ảnh kích thước lớn.
+- Full-bleed Image.
+- Hover Transition.
+- Video Preview.
+- Project Category.
+- Project Year.
+- Project Name.
+
+Mỗi dự án có liên kết đến Case Study.
+
+Không tạo dự án giả hoặc sử dụng hình ảnh tác phẩm của studio khác làm dự án Độc Mác.
+
+### Section 06 – Our Expertise
+
+Hiển thị hệ thống dịch vụ bằng bố cục typography lớn kết hợp hình ảnh tương tác.
+
+Các nhóm dịch vụ:
+
+01. Brand Strategy.
+
+02. Brand Identity.
+
+03. Packaging Design.
+
+04. Illustration & Cultural Art.
+
+05. Art Direction.
+
+06. Interior & Brand Space.
+
+07. Digital Experience.
+
+Khi người dùng tương tác với từng dịch vụ, hiển thị hình ảnh, mô tả và Case Study phù hợp.
+
+### Section 07 – The Art of Vietnamese Heritage
+
+Thiết kế khu vực đặc biệt giới thiệu mỹ thuật Việt Nam.
+
+Sử dụng hình ảnh văn hóa và nghệ thuật có nguồn gốc rõ ràng.
+
+Chủ đề:
+
+- Tranh Đông Hồ.
+- Tranh Hàng Trống.
+- Tranh làng Sình.
+- Sơn mài.
+- Tranh lụa.
+- Gốm truyền thống.
+- Hoa văn cung đình.
+- Nghệ thuật dân gian.
+- Typography Việt Nam.
+- Mỹ thuật đương đại.
+
+Tạo trải nghiệm như một phòng triển lãm nghệ thuật.
+
+CTA: Explore DOCMAC Art Library.
+
+### Section 08 – Behind the Craft
+
+Giới thiệu quá trình làm việc của studio:
+
+- Research.
+- Sketching.
+- Creative Exploration.
+- Art Direction.
+- Material Selection.
+- Prototyping.
+- Final Artwork.
+
+Ưu tiên hình ảnh thực tế tại studio và quá trình sáng tạo.
+
+### Section 09 – Working Process
+
+Trình bày quy trình sáu bước:
+
+01. Discover – Khám phá.
+
+02. Research – Nghiên cứu.
+
+03. Define – Định hướng.
+
+04. Create – Sáng tạo.
+
+05. Refine – Hoàn thiện.
+
+06. Deliver – Bàn giao.
+
+Sử dụng Interactive Timeline.
+
+### Section 10 – DOCMAC Creative Experience
+
+Giới thiệu các công cụ tương tác:
+
+- Brand Discovery.
+- Style Finder.
+- Moodboard Builder.
+- Packaging Lab.
+- Creative Brief Builder.
+- Virtual Gallery.
+
+Thiết kế hiện đại nhưng giữ nguyên ngôn ngữ mỹ thuật của thương hiệu.
+
+### Section 11 – Clients & Partners
+
+Trình bày logo khách hàng được xác thực.
+
+Không tự tạo tên khách hàng, lời chứng thực hoặc logo đối tác.
+
+### Section 12 – Studio by Numbers
+
+Hiển thị các chỉ số đã được xác thực:
+
+- Năm thành lập.
+- Số dự án.
+- Số khách hàng.
+- Ngành nghề đã phục vụ.
+- Số quốc gia hoặc thị trường.
+
+Nếu chưa có dữ liệu chính thức, ẩn chỉ số thay vì sử dụng số liệu giả.
+
+### Section 13 – Journal & Insights
+
+Hiển thị bài viết về:
+
+- Kiến thức thương hiệu.
+- Mỹ thuật Việt Nam.
+- Xu hướng thiết kế.
+- Packaging.
+- Creative Thinking.
+- Cultural Research.
+- Studio Stories.
+- Design Process.
+
+### Section 14 – Meet the Studio
+
+Giới thiệu đội ngũ bằng ảnh chân dung và ảnh làm việc thực tế.
+
+Mỗi thành viên có hồ sơ riêng khi được cung cấp dữ liệu chính thức.
+
+### Section 15 – Contact Manifesto
+
+Thiết kế khu vực cuối trang thật ấn tượng.
+
+Nền đỏ DOCMAC hoặc đen.
+
+Typography lớn:
+
+LET'S CREATE
+SOMETHING
+MEANINGFUL.
+
+Cùng nhau tạo nên những giá trị khác biệt.
+
+CTA:
+
+START YOUR PROJECT.
+
+Bổ sung email, điện thoại, địa chỉ, social media và biểu mẫu liên hệ từ dữ liệu chính thức.
+
+### Section 16 – Mega Footer
+
+Bao gồm:
+
+- Logo DOCMAC.
+- Brand Statement.
+- Quick Navigation.
+- Services.
+- Featured Projects.
+- Contact.
+- Social Links.
+- Newsletter.
+- Privacy Policy.
+- Terms of Use.
+- Copyright.
+- Language Switcher.
+- Back to Top.
+
+Toàn bộ Footer phải chỉnh sửa được trong CMS.
+
+## 09. PORTFOLIO & CASE STUDY SYSTEM
+
+Xây dựng hệ thống Portfolio có khả năng tìm kiếm và lọc theo:
+
+- Dịch vụ.
+- Ngành nghề.
+- Năm.
+- Phong cách.
+- Loại dự án.
+- Bộ sưu tập.
+- Từ khóa.
+
+Hỗ trợ hai chế độ hiển thị:
+
+- Editorial Gallery.
+- Project Index.
+
+Mỗi trang Case Study gồm:
+
+1. Full-screen Project Hero.
+2. Project Overview.
+3. Client Information.
+4. Industry.
+5. Year.
+6. Scope of Work.
+7. Project Background.
+8. Business Challenge.
+9. Research & Insights.
+10. Creative Strategy.
+11. Design Concept.
+12. Visual Identity.
+13. Color System.
+14. Typography.
+15. Illustration.
+16. Packaging.
+17. Material & Production.
+18. Brand Applications.
+19. Behind the Scenes.
+20. Project Results.
+21. Creative Team & Credits.
+22. Related Projects.
+23. Next Project Navigation.
+24. Start a Similar Project.
+
+Hỗ trợ:
+
+- Hình ảnh chất lượng cao.
+- Video.
+- GIF.
+- Image Comparison.
+- Full-screen Gallery.
+- Lightbox.
+- Horizontal Gallery.
+- Before & After.
+- 3D Mockup khi có tài sản phù hợp.
+
+Tạo trải nghiệm xem dự án liền mạch, chuyên nghiệp, tương tự các portfolio hàng đầu thế giới.
+
+## 10. DOCMAC ART LIBRARY
+
+Xây dựng thư viện tri thức mỹ thuật chuyên sâu.
+
+Phân loại theo:
+
+- Loại hình nghệ thuật.
+- Thời kỳ.
+- Vùng miền.
+- Chất liệu.
+- Họa tiết.
+- Màu sắc.
+- Kỹ thuật.
+- Chủ đề.
+- Nghệ nhân.
+- Ứng dụng thiết kế.
+
+Mỗi nội dung gồm:
+
+- Tên tác phẩm hoặc loại hình.
+- Hình ảnh.
+- Nguồn gốc.
+- Bối cảnh lịch sử.
+- Giá trị văn hóa.
+- Đặc điểm mỹ thuật.
+- Ý nghĩa biểu tượng.
+- Bảng màu.
+- Kỹ thuật thể hiện.
+- Ứng dụng đương đại.
+- Tài liệu tham khảo.
+- Nguồn hình ảnh.
+- Thông tin bản quyền.
+
+Cho phép tìm kiếm, lọc, lưu nội dung yêu thích và chia sẻ.
+
+Chỉ cho phép tải tài nguyên được cấp quyền sử dụng.
+
+## 11. DOCMAC VIRTUAL GALLERY
+
+Phát triển phòng triển lãm kỹ thuật số.
+
+Có các chế độ:
+
+- 2D Exhibition.
+- Immersive Gallery.
+- Full-screen Artwork.
+- Exhibition Collections.
+- Interactive Timeline.
+- Curated Exhibition.
+
+Nếu tài nguyên cho phép, bổ sung trải nghiệm 3D bằng Three.js hoặc React Three Fiber.
+
+Không để trải nghiệm 3D ảnh hưởng tốc độ của website chính.
+
+Phải có phương án hiển thị 2D thay thế trên thiết bị yếu.
+
+Cho phép quản trị viên tạo triển lãm mới từ CMS mà không cần chỉnh sửa mã nguồn.
+
+## 12. DOCMAC CREATIVE TOOLS
+
+### Tool 01 – Brand Discovery
+
+Bộ câu hỏi giúp khách hàng xác định:
+
+- Mục tiêu thương hiệu.
+- Khách hàng mục tiêu.
+- Giá trị cốt lõi.
+- Cá tính thương hiệu.
+- Định vị.
+- Phong cách thiết kế.
+- Nhu cầu dự án.
+
+Xuất kết quả thành Brand Discovery Summary.
+
+### Tool 02 – Style Finder
+
+Cho phép khách hàng lựa chọn các phong cách:
+
+- Minimalism.
+- Wabi-Sabi.
+- Indochine.
+- Heritage.
+- Contemporary.
+- Luxury.
+- Editorial.
+- Modernist.
+- Brutalism.
+- Organic.
+- Vietnamese Folk Art.
+- Experimental.
+
+Tạo đề xuất phong cách dựa trên lựa chọn.
+
+### Tool 03 – Moodboard Builder
+
+Cho phép:
+
+- Chọn bảng màu.
+- Chọn font chữ.
+- Chọn hình ảnh được phép sử dụng.
+- Tải hình ảnh tham khảo của người dùng.
+- Sắp xếp bố cục.
+- Lưu Moodboard.
+- Xuất PNG hoặc PDF.
+- Gửi Moodboard vào yêu cầu dự án.
+
+### Tool 04 – Packaging Lab
+
+Tạo công cụ thử nghiệm định hướng bao bì:
+
+- Loại bao bì.
+- Ngành hàng.
+- Chất liệu.
+- Kích thước.
+- Bảng màu.
+- Phong cách.
+- Kỹ thuật hoàn thiện.
+- Mockup tham khảo.
+
+Đây là công cụ định hướng sáng tạo, không thay thế bản vẽ kỹ thuật sản xuất.
+
+### Tool 05 – Project Builder
+
+Xây dựng Creative Brief thông qua biểu mẫu nhiều bước.
+
+Bao gồm:
+
+- Thông tin doanh nghiệp.
+- Tên thương hiệu.
+- Ngành hàng.
+- Sản phẩm.
+- Khách hàng mục tiêu.
+- Mục tiêu dự án.
+- Dịch vụ mong muốn.
+- Phạm vi công việc.
+- Phong cách.
+- Ngân sách.
+- Thời gian.
+- Tài liệu đính kèm.
+- Thông tin liên hệ.
+
+Cho phép lưu nháp, xem trước, xuất PDF và gửi yêu cầu.
+
+## 13. DOCMAC AI CREATIVE CONCIERGE
+
+Tích hợp trợ lý AI mang tên:
+
+MÁC – DOCMAC CREATIVE ASSISTANT.
+
+Chức năng:
+
+- Giới thiệu studio.
+- Tư vấn dịch vụ.
+- Giải thích quy trình thiết kế.
+- Hỗ trợ xây dựng Creative Brief.
+- Gợi ý phong cách mỹ thuật.
+- Tìm kiếm dự án phù hợp.
+- Giải thích nội dung Art Library.
+- Hỗ trợ khách hàng lựa chọn dịch vụ.
+- Tạo tóm tắt nhu cầu dự án.
+- Chuyển yêu cầu sang đội ngũ tư vấn.
+
+Trợ lý AI phải ưu tiên dữ liệu chính thức của DOCMAC trong CMS.
+
+Không tự ý báo giá, cam kết thời gian, tạo thông tin khách hàng hoặc bịa đặt năng lực.
+
+Các câu hỏi ngoài dữ liệu phải được chuyển sang tư vấn viên hoặc thông báo chưa đủ thông tin.
+
+Sử dụng Gemini API thông qua backend bảo mật.
+
+Không đưa API Key vào mã nguồn frontend.
+
+AI là module tùy chọn, website chính phải hoạt động bình thường khi chưa cấu hình API.
+
+## 14. LEAD GENERATION & CRM
+
+Phát triển hệ thống quản trị khách hàng tiềm năng.
+
+Thông tin cần lưu:
+
+- Lead ID.
+- Ngày tiếp nhận.
+- Tên khách hàng.
+- Công ty.
+- Email.
+- Điện thoại.
+- Dịch vụ quan tâm.
+- Ngân sách dự kiến.
+- Thời gian triển khai.
+- Project Brief.
+- Tài liệu.
+- Nguồn khách hàng.
+- Người phụ trách.
+- Trạng thái.
+- Lịch sử tương tác.
+- Ghi chú nội bộ.
+- Sự đồng ý xử lý dữ liệu.
+
+Sales Pipeline:
+
+- New Lead.
+- Contacted.
+- Discovery.
+- Qualified.
+- Proposal.
+- Negotiation.
+- Won.
+- Lost.
+
+Tạo Dashboard theo dõi:
+
+- Tổng số Lead.
+- Lead theo nguồn.
+- Lead theo dịch vụ.
+- Lead theo trạng thái.
+- Tỷ lệ chuyển đổi.
+- Giá trị cơ hội.
+- Dự án đang triển khai.
+
+Hỗ trợ xuất CSV và Excel nếu khả thi.
+
+## 15. CLIENT PORTAL
+
+Xây dựng cổng thông tin dành riêng cho khách hàng.
+
+Tính năng:
+
+- Đăng nhập bảo mật.
+- Dashboard cá nhân.
+- Danh sách dự án.
+- Timeline.
+- Milestones.
+- Project Brief.
+- Proposal.
+- Contract Documents.
+- Creative Concepts.
+- Design Versions.
+- Feedback.
+- Approval Workflow.
+- File Management.
+- Final Artwork.
+- Notifications.
+- Activity History.
+
+Khách hàng có thể:
+
+- Xem tiến độ.
+- Gửi phản hồi.
+- Bình luận trên phiên bản thiết kế.
+- Yêu cầu chỉnh sửa.
+- Phê duyệt phương án.
+- Tải tài liệu được cấp quyền.
+- Xem lịch sử phiên bản.
+
+Tất cả dữ liệu phải được phân quyền theo từng khách hàng và dự án.
+
+Không để khách hàng truy cập được dữ liệu của khách hàng khác.
+
+## 16. ADMIN CMS – HỆ THỐNG QUẢN TRỊ
+
+Phát triển Admin CMS chuyên nghiệp với các module:
+
+01. Dashboard.
+
+02. Homepage Management.
+
+03. Page Builder.
+
+04. Navigation Management.
+
+05. Brand Identity Management.
+
+06. Services Management.
+
+07. Portfolio Management.
+
+08. Case Study Builder.
+
+09. Project Categories.
+
+10. Client Management.
+
+11. CRM & Leads.
+
+12. Project Management.
+
+13. Client Portal Management.
+
+14. Art Library.
+
+15. Exhibition Management.
+
+16. Journal Management.
+
+17. Creative Tools Management.
+
+18. AI Knowledge Base.
+
+19. Media Library.
+
+20. Team Management.
+
+21. Careers Management.
+
+22. Testimonials Management.
+
+23. Contact Management.
+
+24. Newsletter Management.
+
+25. SEO Management.
+
+26. Analytics.
+
+27. Language Management.
+
+28. User Management.
+
+29. Role & Permission.
+
+30. Notifications.
+
+31. System Settings.
+
+32. Backup & Activity Logs.
+
+CMS phải cho phép:
+
+- Thêm, sửa, xóa dữ liệu.
+- Lưu bản nháp.
+- Xuất bản.
+- Lên lịch xuất bản.
+- Xem trước.
+- Sắp xếp thứ tự hiển thị.
+- Bật hoặc tắt Section.
+- Quản lý đa ngôn ngữ.
+- Quản lý hình ảnh và video.
+- Quản lý URL Slug.
+- Quản lý Metadata.
+- Quản lý lịch sử chỉnh sửa.
+- Khôi phục nội dung phù hợp.
+
+Không hard-code những nội dung cần cập nhật thường xuyên.
+
+## 17. DATABASE & MASTER DATA
+
+Thiết kế cơ sở dữ liệu có cấu trúc, quan hệ rõ ràng và có thể mở rộng.
+
+Các nhóm bảng:
+
+- users
+- roles
+- permissions
+- user_roles
+- site_settings
+- brand_assets
+- navigation
+- pages
+- page_sections
+- translations
+- services
+- service_categories
+- projects
+- project_categories
+- project_media
+- case_study_sections
+- collections
+- clients
+- testimonials
+- team_members
+- art_categories
+- art_library
+- exhibitions
+- exhibition_artworks
+- journal_categories
+- journal_posts
+- tags
+- media_assets
+- leads
+- lead_activities
+- proposals
+- client_projects
+- milestones
+- project_files
+- design_versions
+- feedback
+- approvals
+- notifications
+- creative_briefs
+- moodboards
+- ai_knowledge_base
+- newsletter_subscribers
+- seo_metadata
+- redirects
+- audit_logs
+
+Thiết lập:
+
+- Primary Keys.
+- Foreign Keys.
+- Indexes.
+- Unique Constraints.
+- Created At.
+- Updated At.
+- Created By.
+- Publication Status.
+- Soft Delete khi phù hợp.
+- Row-level Security.
+- Database Migration.
+- Dữ liệu mẫu được đánh dấu rõ.
+
+## 18. MOTION DESIGN & INTERACTION
+
+Tạo trải nghiệm tương tác cao cấp:
+
+- Smooth Scrolling.
+- Page Transition.
+- Text Reveal.
+- Image Reveal.
+- Parallax nhẹ.
+- Magnetic CTA.
+- Image Mask Transition.
+- Scroll Progress.
+- Sticky Editorial Content.
+- Interactive Project Gallery.
+- Hover Preview.
+- Cinematic Navigation.
+- Horizontal Showcase.
+- Cursor Interaction trên Desktop.
+- Micro-interactions.
+
+Yêu cầu quan trọng:
+
+- Không Scroll Hijacking.
+- Không làm mất khả năng cuộn tự nhiên.
+- Không làm chậm website vì animation.
+- Không sử dụng hiệu ứng gây khó đọc.
+- Không làm biến dạng hình ảnh tác phẩm.
+- Hỗ trợ prefers-reduced-motion.
+- Hỗ trợ điều hướng bằng bàn phím.
+- Tối ưu trải nghiệm cảm ứng trên Mobile.
+
+## 19. RESPONSIVE DESIGN
+
+Thiết kế tối ưu cho:
+
+- Mobile 320px trở lên.
+- Mobile tiêu chuẩn.
+- Tablet.
+- Laptop.
+- Desktop.
+- Large Desktop.
+- Ultra-wide Screen.
+
+Không chỉ thu nhỏ giao diện Desktop.
+
+Mỗi kích thước màn hình phải có bố cục phù hợp, typography hợp lý và thao tác thuận tiện.
+
+Kiểm tra:
+
+- Navigation.
+- Hero.
+- Portfolio Grid.
+- Case Study.
+- Gallery.
+- Contact Form.
+- Project Builder.
+- Client Portal.
+- Admin CMS.
+- Footer.
+
+Không xuất hiện tràn ngang, chữ bị cắt, hình ảnh méo hoặc nút bấm chồng lên nhau.
+
+## 20. MULTILINGUAL SYSTEM
+
+Hỗ trợ đầy đủ:
+
+- Tiếng Việt.
+- English.
+
+Yêu cầu:
+
+- Language Switcher hoạt động thực tế.
+- Chuyển ngôn ngữ trên cùng trang tương ứng.
+- URL theo ngôn ngữ.
+- Hreflang.
+- SEO Metadata riêng.
+- Nội dung Case Study riêng.
+- Nội dung CMS riêng.
+- Tự động nhận diện ngôn ngữ trình duyệt khi phù hợp.
+- Ghi nhớ lựa chọn người dùng.
+- Không dịch tên thương hiệu tùy tiện.
+- Không trộn lẫn tiếng Việt và tiếng Anh ngoài các thuật ngữ được quy định.
+
+Nội dung tiếng Việt phải có dấu chính xác, tự nhiên và chuyên nghiệp.
+
+## 21. SEO & DIGITAL MARKETING
+
+Triển khai:
+
+- SEO-friendly URLs.
+- Dynamic Metadata.
+- Open Graph.
+- Social Sharing Images.
+- XML Sitemap.
+- Robots.txt.
+- Canonical URLs.
+- Hreflang.
+- Breadcrumb.
+- Image Alt Text.
+- Internal Linking.
+- Structured Data JSON-LD phù hợp.
+- Organization Schema.
+- CreativeWork Schema.
+- Article Schema.
+- Service Schema.
+- Breadcrumb Schema.
+- Redirect Management.
+- Custom 404 Page.
+
+Kết nối có cấu hình:
+
+- Google Analytics 4.
+- Google Search Console.
+- Google Tag Manager.
+- Meta Pixel.
+
+Theo dõi:
+
+- Website Visits.
+- Project Views.
+- Service Views.
+- Contact Clicks.
+- Form Starts.
+- Form Completions.
+- Lead Generation.
+- Conversion Rate.
+- Traffic Sources.
+
+Các công cụ theo dõi phải có cơ chế xin đồng ý khi pháp luật hoặc loại dữ liệu yêu cầu.
+
+## 22. TECHNOLOGY STACK
+
+Ưu tiên nền tảng hỗ trợ tốt trong Google AI Studio Build.
+
+Frontend:
+
+- React hoặc Next.js phù hợp với môi trường triển khai.
+- TypeScript.
+- Tailwind CSS.
+- Component-based Architecture.
+- Framer Motion hoặc thư viện tương thích.
+- Lucide Icons.
+- Three.js cho module triển lãm 3D tùy chọn.
+
+Backend:
+
+- Node.js hoặc server-side runtime được hỗ trợ.
+- REST API hoặc Server Actions.
+- Supabase PostgreSQL hoặc Firebase được cấu hình thực tế.
+- Secure Authentication.
+- Object Storage.
+- Role-based Access Control.
+- Server-side Validation.
+
+AI:
+
+- Gemini API.
+- Server-side API Integration.
+- Structured Outputs.
+- Knowledge-base Grounding.
+
+Integration:
+
+- Email Service.
+- Google Analytics.
+- Google Search Console.
+- Webhooks.
+- n8n Automation tùy chọn.
+
+Deployment:
+
+- Google Cloud Run hoặc Vercel tùy kiến trúc.
+- Custom Domain.
+- HTTPS.
+- CDN.
+- Environment Variables.
+- Monitoring.
+- Backup.
+
+Nếu nền tảng AI Studio chưa hỗ trợ một công nghệ cụ thể, chọn giải pháp tương thích và giải thích trong tài liệu kỹ thuật.
+
+Không tạo tích hợp giả.
+
+Không giả vờ rằng database, email, AI hoặc xác thực đã hoạt động khi chưa cấu hình.
+
+## 23. SECURITY & PRIVACY
+
+Triển khai:
+
+- Secure Authentication.
+- Password Reset.
+- Session Management.
+- Role-based Access Control.
+- Row-level Security.
+- Server-side Authorization.
+- Input Validation.
+- Rate Limiting.
+- Anti-spam.
+- File Upload Validation.
+- Secure File Access.
+- Audit Logs.
+- Environment Secrets.
+- XSS Protection.
+- CSRF Protection khi áp dụng.
+- SQL Injection Prevention.
+- Data Backup.
+- Privacy Policy.
+- Cookie Consent phù hợp.
+- User Data Management.
+
+Không lưu mật khẩu dạng văn bản thuần.
+
+Không đưa thông tin bảo mật vào frontend.
+
+Không tạo tài khoản admin với mật khẩu mặc định công khai trong môi trường production.
+
+## 24. PERFORMANCE & QUALITY STANDARDS
+
+Mục tiêu nghiệm thu trên các trang đại diện:
+
+- Lighthouse Performance: từ 90.
+- Accessibility: từ 95.
+- SEO: từ 95.
+- Best Practices: từ 95.
+- LCP: không quá 2,5 giây.
+- INP: không quá 200ms.
+- CLS: không quá 0,1.
+
+Sử dụng:
+
+- WebP hoặc AVIF.
+- Responsive Images.
+- Lazy Loading.
+- Code Splitting.
+- Dynamic Imports.
+- Optimized Fonts.
+- Asset Compression.
+- Caching.
+- CDN.
+- Video Optimization.
+
+Ưu tiên hiệu suất thực tế thay vì hiệu ứng trình diễn quá mức.
+
+Không tuyên bố đạt các chỉ số nếu chưa đo kiểm.
+
+## 25. CONTENT MANAGEMENT RULES
+
+Nghiên cứu và chuyển đổi những nội dung xác thực từ website và portfolio Độc Mác.
+
+Không:
+
+- Sử dụng Lorem Ipsum trên giao diện hoàn thiện.
+- Tự bịa giải thưởng quốc tế.
+- Tự bịa khách hàng.
+- Tự bịa số lượng dự án.
+- Tự bịa doanh thu.
+- Tự bịa đánh giá khách hàng.
+- Sao chép dự án của agency khác.
+- Sử dụng ảnh AI làm tác phẩm thật của Độc Mác.
+- Sử dụng hình ảnh không có quyền khai thác.
+
+Nếu thiếu tài liệu, hiển thị placeholder nghệ thuật có ghi rõ nội dung mẫu hoặc ẩn Section đó.
+
+Cho phép thay thế toàn bộ nội dung trong CMS.
+
+## 26. IMPLEMENTATION PRIORITY
+
+Xây dựng theo thứ tự ưu tiên:
+
+### Phase 01 – DOCMAC Professional Website
+
+- Design System.
+- Homepage.
+- Header & Footer.
+- Studio.
+- Services.
+- Portfolio.
+- Case Study.
+- Journal.
+- Contact.
+- Project Inquiry.
+- Multilingual.
+- CMS cơ bản.
+- SEO.
+- Responsive.
+
+### Phase 02 – DOCMAC Digital Studio
+
+- CRM.
+- Client Portal.
+- Project Management.
+- File Management.
+- Feedback.
+- Approvals.
+- Notifications.
+- Advanced CMS.
+
+### Phase 03 – DOCMAC Creative Ecosystem
+
+- Art Library.
+- Virtual Gallery.
+- Brand Discovery.
+- Style Finder.
+- Moodboard Builder.
+- Packaging Lab.
+- AI Creative Concierge.
+- Advanced Analytics.
+- Automation.
+
+Kiến trúc toàn bộ ba giai đoạn ngay từ đầu.
+
+Ưu tiên hoàn thiện các chức năng thực tế của Phase 01 trước khi mở rộng. Các module nâng cao chưa hoàn thiện phải được đánh dấu rõ hoặc ẩn bằng Feature Flags.
+
+## 27. FUNCTIONAL TESTING
+
+Kiểm tra toàn bộ:
+
+- Navigation.
+- Internal Links.
+- External Links.
+- Language Switcher.
+- Project Filtering.
+- Search.
+- Gallery.
+- Video.
+- Forms.
+- File Upload.
+- Login.
+- Authentication.
+- Authorization.
+- Client Portal.
+- CRUD.
+- CMS.
+- SEO Metadata.
+- Mobile Layout.
+- Loading States.
+- Empty States.
+- Error States.
+- Success States.
+- 404 Page.
+- Security.
+- Accessibility.
+- Performance.
+
+Không để nút bấm giả, menu chết, liên kết không hoạt động hoặc biểu mẫu báo thành công khi chưa lưu được dữ liệu.
+
+## 28. REQUIRED DELIVERABLES
+
+Tạo và bàn giao trong dự án:
+
+1. Website có thể chạy và tương tác.
+2. Full Source Code.
+3. Design System.
+4. Responsive Components.
+5. Page Templates.
+6. Database Schema.
+7. Database Migrations.
+8. CMS.
+9. CRM theo phạm vi triển khai.
+10. Client Portal theo phạm vi triển khai.
+11. Environment Variables Template.
+12. README.
+13. Installation Guide.
+14. Deployment Guide.
+15. CMS User Guide.
+16. Content Migration Guide.
+17. API Documentation.
+18. Security Checklist.
+19. Testing Checklist.
+20. Feature Status Report.
+21. Roadmap V1.0–V3.0.
+
+Feature Status Report phải phân biệt:
+
+- Implemented.
+- Tested.
+- Requires Configuration.
+- Demo Only.
+- Planned.
+- Not Implemented.
+
+## 29. FINAL EXECUTION COMMAND
+
+Bây giờ hãy trực tiếp xây dựng website DOCMAC DESIGN trong môi trường Build.
+
+Không chỉ viết đề xuất.
+
+Không chỉ tạo wireframe.
+
+Không chỉ tạo Landing Page đơn giản.
+
+Không chỉ mô tả cấu trúc.
+
+Hãy tạo ứng dụng website thực tế với mã nguồn, bố cục, component, routing, hệ thống dữ liệu và các tương tác hoạt động.
+
+Bắt đầu bằng việc xây dựng Design System và một Homepage thật sự ấn tượng.
+
+Sử dụng logo đính kèm làm trung tâm nhận diện.
+
+Tạo trải nghiệm thị giác cao cấp, mạnh mẽ, khác biệt và giàu tính nghệ thuật.
+
+Sau đó triển khai các trang và module còn lại theo thứ tự ưu tiên.
+
+Chủ động đưa ra các quyết định UI/UX hợp lý khi chưa có hướng dẫn chi tiết, nhưng ghi lại các giả định và những nội dung cần chủ sở hữu thương hiệu xác nhận.
+
+Giữ mã nguồn sạch, có khả năng tái sử dụng, dễ bảo trì và mở rộng.
+
+Không dừng lại ở một bản demo tĩnh.
+
+Mục tiêu cuối cùng:
+
+DOCMAC DESIGN phải có một website xứng tầm Creative Design Studio quốc tế, mang bản sắc Việt Nam, thể hiện chiều sâu mỹ thuật, năng lực sáng tạo, tính chuyên nghiệp và khả năng chuyển đổi khách hàng.
+
+MAKE IT BOLD.
+MAKE IT ARTISTIC.
+MAKE IT MEANINGFUL.
+MAKE IT DOCMAC.

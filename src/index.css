@@ -1,0 +1,101 @@
+@import "tailwindcss";
+
+@layer base {
+  :root {
+    --docmac-crimson: #A00000;
+    --docmac-crimson-hover: #820000;
+    --docmac-carbon: #111111;
+    --docmac-white: #FFFFFF;
+    --docmac-ivory: #F5F2EB;
+    --docmac-beige: #E7DFD2;
+    --docmac-graphite: #444444;
+    --docmac-gold: #B49B70;
+    --docmac-jade: #596B60;
+    --font-serif: 'Noto Serif Display', Georgia, serif;
+    --font-sans: 'Be Vietnam Pro', system-ui, -apple-system, sans-serif;
+    --font-mono: 'IBM Plex Mono', ui-monospace, monospace;
+  }
+
+  html {
+    font-family: var(--font-sans);
+    background-color: var(--docmac-ivory);
+    color: var(--docmac-carbon);
+    scroll-behavior: smooth;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    html {
+      scroll-behavior: auto;
+    }
+    *, *::before, *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+    }
+  }
+
+  h1, h2, .font-editorial {
+    font-family: var(--font-serif);
+    text-wrap: balance;
+  }
+
+  .font-mono-tech {
+    font-family: var(--font-mono);
+    font-variant-numeric: tabular-nums;
+  }
+}
+
+/* Official Logo Blend Modes — preserves original red, black, white & aperture without distortion */
+.docmac-logo-light {
+  mix-blend-mode: multiply;
+}
+
+.docmac-logo-badge {
+  background-color: #FFFFFF;
+  border: 1px solid rgba(17, 17, 17, 0.08);
+}
+
+/* Architectural hairline grid inspired by DOCMAC geometric construction lines */
+.docmac-hairline {
+  border-color: rgba(17, 17, 17, 0.12);
+}
+
+.docmac-hairline-dark {
+  border-color: rgba(255, 255, 255, 0.14);
+}
+
+/* Aperture loading ring animation (does not distort official logo) */
+@keyframes docmac-aperture-spin {
+  0% {
+    transform: rotate(0deg) scale(0.92);
+    opacity: 0.25;
+  }
+  50% {
+    transform: rotate(90deg) scale(1);
+    opacity: 0.65;
+  }
+  100% {
+    transform: rotate(180deg) scale(1.06);
+    opacity: 0;
+  }
+}
+
+.animate-aperture-ring {
+  animation: docmac-aperture-spin 1.25s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+/* Marquee editorial ribbon */
+@keyframes docmac-marquee {
+  0% { transform: translateX(0); }
+  100% { transform: translateX(-50%); }
+}
+
+.animate-docmac-marquee {
+  display: flex;
+  width: max-content;
+  animation: docmac-marquee 38s linear infinite;
+}
+
+.animate-docmac-marquee:hover {
+  animation-play-state: paused;
+}
