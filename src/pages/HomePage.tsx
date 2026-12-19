@@ -1,5 +1,13 @@
-import { useState } from 'react';
+import React, { useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
+import {
+  motion,
+  useMotionValue,
+  useReducedMotion,
+  useScroll,
+  useSpring,
+  useTransform,
+} from 'motion/react';
 import { ArrowRight, ArrowUpRight, LayoutGrid, List } from 'lucide-react';
 import { useStudio } from '../context/StudioContext';
 import {
@@ -9,13 +17,51 @@ import {
 } from '../data/docmacData';
 import { MediaFrame } from '../components/MediaFrame';
 import { ClientLogoMarquee } from '../components/ClientLogoMarquee';
+import { HorizontalShowcaseRail } from '../components/HorizontalShowcaseRail';
+import { BeforeAfterSlider } from '../components/BeforeAfterSlider';
+import {
+  CurtainReveal,
+  MagneticWrap,
+  MaskTextReveal,
+  RevealSection,
+  TiltCard,
+} from '../components/MotionPrimitives';
+
+type StudioHubTab = 'services' | 'process' | 'craft';
 
 export function HomePage() {
   const { lang, t, siteSettings, projects, artLibrary, journalPosts } = useStudio();
-  const [activeServiceIdx, setActiveServiceIdx] = useState(0);
-  const [activeStepIdx, setActiveStepIdx] = useState(0);
+  const prefersReduced = useReducedMotion();
   const [showcaseMode, setShowcaseMode] = useState<'grid' | 'index'>('grid');
   const [hoveredProjIdx, setHoveredProjIdx] = useState(0);
+  const [indexCursorActive, setIndexCursorActive] = useState(false);
+
+  // Unified compact Studio Hub state (combines Services + Process + Before/After cleanly!)
+  const [hubTab, setHubTab] = useState<StudioHubTab>('services');
+  const [activeServiceIdx, setActiveServiceIdx] = useState(0);
+  const [activeStepIdx, setActiveStepIdx] = useState(0);
+
+  // Hero scroll parallax (GPU transform-only)
+  const heroRef = useRef<HTMLElement>(null);
+  const { scrollYProgress: heroScroll } = useScroll({
+    target: heroRef,
+    offset: ['start start', 'end start'],
+  });
+  const heroImgY = useTransform(heroScroll, [0, 1], ['0%', '16%']);
+  const heroImgScale = useTransform(heroScroll, [0, 1], [1.02, 1.1]);
+  const heroTextY = useTransform(heroScroll, [0, 1], ['0%', '10%']);
+  const heroTextOpacity = useTransform(heroScroll, [0, 0.85], [1, 0.35]);
+
+  // Moreau-style floating preview tracking pointer on Interactive Index rows
+  const floatX = useMotionValue(0);
+  const floatY = useMotionValue(0);
+  const smoothFloatX = useSpring(floatX, { stiffness: 260, damping: 28, mass: 0.45 });
+  const smoothFloatY = useSpring(floatY, { stiffness: 260, damping: 28, mass: 0.45 });
+
+  const handleIndexMove = (e: React.PointerEvent<HTMLDivElement>) => {
+    floatX.set(e.clientX + 24);
+    floatY.set(e.clientY - 110);
+  };
 
   const featuredProjects = projects.filter((p) => p.status === 'published').slice(0, 6);
   const activePreviewProject = featuredProjects[hoveredProjIdx] || featuredProjects[0];
@@ -24,315 +70,245 @@ export function HomePage() {
 
   const heroHeadline = lang === 'vi' ? siteSettings.heroHeadlineVi : siteSettings.heroHeadlineEn;
   const heroSubline = lang === 'vi' ? siteSettings.heroSublineVi : siteSettings.heroSublineEn;
-  const manifestoTitle = lang === 'vi' ? siteSettings.manifestoTitleVi : siteSettings.manifestoTitleEn;
 
   return (
     <div>
-      {/* SECTION 03: Full-Screen Cinematic Hero */}
-      <section className="relative min-h-[92vh] w-full flex items-end bg-[#111111] text-white overflow-hidden">
-        <img
+      {/* 01. Compact Cinematic Hero (72vh so marquee & company info peek above the fold) */}
+      <section
+        ref={heroRef}
+        className="relative min-h-[70vh] lg:min-h-[74vh] max-h-[690px] w-full flex items-end bg-[#111111] text-white overflow-hidden"
+      >
+        <motion.img
           src={STUDIO_VISUALS.heroAtelier}
           alt="DOCMAC Design Studio Atelier"
           referrerPolicy="no-referrer"
-          className="absolute inset-0 w-full h-full object-cover object-center opacity-80"
+          style={prefersReduced ? undefined : { y: heroImgY, scale: heroImgScale }}
+          className="absolute inset-0 w-full h-full object-cover object-center opacity-80 will-change-transform"
         />
-        {/* Measured scrim guaranteeing >= 4.5:1 text legibility */}
-        <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/45 to-black/30" />
+        <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/45 to-black/25" />
 
-        <div className="relative z-10 max-w-[1440px] w-full mx-auto px-5 sm:px-8 lg:px-12 pt-36 pb-16 lg:pb-24">
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 items-end">
-            <div className="lg:col-span-9 space-y-6">
-              <p className="text-xs font-mono-tech tracking-[0.22em] uppercase text-[#E7DFD2]">
-                {t(
-                  'Independent Creative Design Studio · Thành lập 2017 · Việt Nam',
-                  'Independent Creative Design Studio · Est. 2017 · Ho Chi Minh City, Vietnam'
-                )}
-              </p>
+        <motion.div
+          style={prefersReduced ? undefined : { y: heroTextY, opacity: heroTextOpacity }}
+          className="relative z-10 max-w-[1440px] w-full mx-auto px-5 sm:px-8 lg:px-12 pt-28 pb-12 lg:pb-14 will-change-transform"
+        >
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-end">
+            <div className="lg:col-span-9 space-y-4">
+              <MaskTextReveal delay={0.04}>
+                <p className="text-[11px] font-mono-tech tracking-[0.22em] uppercase text-[#E7DFD2]">
+                  {t(
+                    'Independent Creative Design Studio · Est. 2017 · TP. Hồ Chí Minh',
+                    'Independent Creative Design Studio · Est. 2017 · Ho Chi Minh City'
+                  )}
+                </p>
+              </MaskTextReveal>
 
-              <h1 className="font-editorial text-4xl sm:text-6xl lg:text-[4.6rem] font-medium leading-[1.06] tracking-[-0.015em] text-white max-w-4xl">
-                {heroHeadline}
-              </h1>
+              <MaskTextReveal delay={0.12}>
+                <h1 className="font-editorial text-3xl sm:text-5xl lg:text-[4rem] font-medium leading-[1.06] tracking-[-0.015em] text-white max-w-4xl">
+                  {heroHeadline}
+                </h1>
+              </MaskTextReveal>
 
-              <p className="text-base sm:text-lg text-white/85 max-w-2xl leading-relaxed font-light">
-                {heroSubline}
-              </p>
+              <MaskTextReveal delay={0.2}>
+                <p className="text-sm sm:text-base text-white/85 max-w-2xl leading-relaxed font-light">
+                  {heroSubline}
+                </p>
+              </MaskTextReveal>
 
-              <div className="pt-3 flex flex-wrap items-center gap-4">
-                <Link
-                  to="/works"
-                  className="inline-flex items-center gap-2.5 px-7 py-3.5 text-xs font-medium tracking-[0.14em] uppercase text-white transition-colors"
-                  style={{ backgroundColor: 'var(--docmac-crimson)' }}
-                >
-                  {t('Khám phá Dự án', 'Explore Our Works')}
-                  <ArrowRight className="w-4 h-4" />
-                </Link>
-                <Link
-                  to="/start-a-project"
-                  className="inline-flex items-center gap-2.5 px-7 py-3.5 text-xs font-medium tracking-[0.14em] uppercase text-white border border-white/40 hover:bg-white hover:text-[#111111] transition-colors"
-                >
-                  {t('Bắt đầu Dự án', 'Start a Project')}
-                </Link>
-              </div>
+              <motion.div
+                initial={prefersReduced ? false : { opacity: 0, y: 14 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ duration: 0.65, delay: 0.3, ease: [0.22, 1, 0.36, 1] }}
+                className="pt-2 flex flex-wrap items-center gap-3.5"
+              >
+                <MagneticWrap>
+                  <Link
+                    to="/works"
+                    data-cursor="view"
+                    className="inline-flex items-center gap-2 px-6 py-3 text-xs font-medium tracking-[0.14em] uppercase text-white transition-colors"
+                    style={{ backgroundColor: 'var(--docmac-crimson)' }}
+                  >
+                    {t('Khám phá Dự án', 'Explore Works')}
+                    <ArrowRight className="w-3.5 h-3.5" />
+                  </Link>
+                </MagneticWrap>
+                <MagneticWrap strength={0.18}>
+                  <Link
+                    to="/start-a-project"
+                    className="inline-flex items-center gap-2 px-6 py-3 text-xs font-medium tracking-[0.14em] uppercase text-white border border-white/40 hover:bg-white hover:text-[#111111] transition-colors"
+                  >
+                    {t('Bắt đầu Dự án', 'Start a Project')}
+                  </Link>
+                </MagneticWrap>
+              </motion.div>
             </div>
 
-            <div className="lg:col-span-3 lg:text-right border-t lg:border-t-0 lg:border-l border-white/20 pt-5 lg:pt-0 lg:pl-6 space-y-1.5">
-              <p className="text-xs font-mono-tech uppercase tracking-[0.16em] text-white/60">
-                {t('Định hướng Sáng tạo', 'Curatorial Axis')}
+            <div className="hidden lg:block lg:col-span-3 text-right border-l border-white/20 pl-6 space-y-1.5">
+              <p className="text-[11px] font-mono-tech uppercase tracking-[0.16em] text-white/60">
+                {t('Định hướng', 'Axis')}
               </p>
-              <p className="text-sm text-white/90 leading-relaxed">
-                Vietnamese Cultural Heritage × Wabi-Sabi Craft × Contemporary International Design
+              <p className="text-xs text-white/85 leading-relaxed">
+                Vietnamese Heritage × Wabi-Sabi × Contemporary Brand Craft
               </p>
             </div>
           </div>
-        </div>
+        </motion.div>
       </section>
 
-      {/* Editorial Marquee Divider */}
-      <div className="border-y border-[#111111]/12 bg-[#FFFFFF] py-3.5 overflow-hidden">
-        <div className="animate-docmac-marquee text-xs font-mono-tech tracking-[0.2em] uppercase text-[#444444]">
-          {Array.from({ length: 4 }).map((_, i) => (
-            <span key={i} className="inline-flex items-center gap-8 px-4 whitespace-nowrap">
-              <span>Brand Strategy</span>
-              <span className="text-[#A00000]">·</span>
-              <span>Brand Identity</span>
-              <span className="text-[#A00000]">·</span>
-              <span>Packaging Design</span>
-              <span className="text-[#A00000]">·</span>
-              <span>Vietnamese Cultural Illustration</span>
-              <span className="text-[#A00000]">·</span>
-              <span>Wabi-Sabi Interior & Brand Space</span>
-              <span className="text-[#A00000]">·</span>
-              <span>Digital Experience</span>
-              <span className="text-[#A00000]">·</span>
-            </span>
-          ))}
-        </div>
-      </div>
-
-      {/* Client Logo Infinite Marquee (docmac.design / Moreau inspired) */}
+      {/* 02. Real Verified Client Logo Marquee (16 brands from docmac.design) */}
       <ClientLogoMarquee />
 
-      {/* Concise Studio Snapshot Strip (Thông tin doanh nghiệp ngắn gọn) */}
+      {/* 03. Compact Company Profile Strip (One-Glance Overview) */}
       <section
         aria-label={t('Thông tin doanh nghiệp', 'Company Snapshot')}
         className="bg-[#F5F2EB] border-b border-[#111111]/12"
       >
-        <div className="max-w-[1440px] mx-auto px-5 sm:px-8 lg:px-12 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 divide-y sm:divide-y-0 sm:divide-x divide-[#111111]/12">
-          <div className="py-6 lg:pr-6">
-            <p className="text-[10px] font-mono-tech uppercase tracking-[0.18em] text-[#A00000] mb-1">
-              {t('Pháp nhân', 'Legal Entity')}
+        <div className="max-w-[1440px] mx-auto px-5 sm:px-8 lg:px-12 grid grid-cols-2 lg:grid-cols-5 divide-y sm:divide-y-0 lg:divide-x divide-[#111111]/12">
+          <div className="py-4 pr-4">
+            <p className="text-[10px] font-mono-tech uppercase tracking-[0.16em] text-[#A00000]">
+              {t('Pháp nhân', 'Studio')}
             </p>
-            <p className="text-sm font-medium text-[#111111] leading-snug">
-              {t('Công ty TNHH Thiết kế Độc Mác', 'DOCMAC Design Co., Ltd.')}
+            <p className="text-xs sm:text-sm font-medium text-[#111111] mt-0.5 truncate">
+              {t('Cty TNHH Thiết kế Độc Mác', 'DOCMAC Design Co., Ltd.')}
             </p>
           </div>
-          <div className="py-6 sm:px-6">
-            <p className="text-[10px] font-mono-tech uppercase tracking-[0.18em] text-[#444444]/80 mb-1">
-              {t('Thành lập', 'Established')}
+          <div className="py-4 sm:px-4">
+            <p className="text-[10px] font-mono-tech uppercase tracking-[0.16em] text-[#444444]/80">
+              {t('Thành lập', 'Est.')}
             </p>
-            <p className="text-sm font-medium text-[#111111] leading-snug font-mono-tech">
+            <p className="text-xs sm:text-sm font-medium text-[#111111] mt-0.5 font-mono-tech">
               2017 · HCMC
             </p>
           </div>
-          <div className="py-6 sm:px-6">
-            <p className="text-[10px] font-mono-tech uppercase tracking-[0.18em] text-[#444444]/80 mb-1">
-              {t('Xưởng sáng tạo', 'Studio Address')}
+          <div className="py-4 lg:px-4">
+            <p className="text-[10px] font-mono-tech uppercase tracking-[0.16em] text-[#444444]/80">
+              {t('Xưởng sáng tạo', 'Address')}
             </p>
-            <p className="text-sm text-[#111111] leading-snug">
-              {lang === 'vi'
-                ? '35 Lê Văn Huân, P. Tân Bình, TP. HCM'
-                : '35 Le Van Huan, Tan Binh, HCMC'}
+            <p className="text-xs sm:text-sm text-[#111111] mt-0.5 truncate">
+              {lang === 'vi' ? '35 Lê Văn Huân, P. Tân Bình' : '35 Le Van Huan, Tan Binh'}
             </p>
           </div>
-          <div className="py-6 sm:px-6">
-            <p className="text-[10px] font-mono-tech uppercase tracking-[0.18em] text-[#444444]/80 mb-1">
-              {t('Liên hệ nhanh', 'Direct Desk')}
+          <div className="py-4 lg:px-4">
+            <p className="text-[10px] font-mono-tech uppercase tracking-[0.16em] text-[#444444]/80">
+              {t('Liên hệ nhanh', 'Direct')}
             </p>
-            <p className="text-sm text-[#111111] leading-snug font-mono-tech text-[13px]">
-              0908 942 208
-            </p>
-            <p className="text-xs text-[#444444] mt-0.5">{siteSettings.contactEmail}</p>
+            <div className="flex flex-wrap items-center gap-x-2 text-xs sm:text-[13px] mt-0.5">
+              <a href="tel:0908942208" className="font-mono-tech text-[#111111] hover:text-[#A00000]">
+                0908 942 208
+              </a>
+              <span className="text-[#111111]/25">·</span>
+              <a href={`mailto:${siteSettings.contactEmail}`} className="text-[#444444] hover:text-[#A00000] truncate">
+                {siteSettings.contactEmail}
+              </a>
+            </div>
           </div>
-          <div className="py-6 lg:pl-6 flex flex-col justify-between gap-2">
+          <div className="col-span-2 lg:col-span-1 py-4 lg:pl-4 flex items-center justify-between gap-2">
             <div>
-              <p className="text-[10px] font-mono-tech uppercase tracking-[0.18em] text-[#444444]/80 mb-1">
-                {t('Lĩnh vực cốt lõi', 'Core Scope')}
+              <p className="text-[10px] font-mono-tech uppercase tracking-[0.16em] text-[#444444]/80">
+                {t('Lĩnh vực', 'Scope')}
               </p>
-              <p className="text-xs text-[#111111] leading-relaxed">
-                Branding · Packaging · Illustration · Interior
+              <p className="text-xs text-[#111111] mt-0.5">
+                Branding · Packaging · Interior
               </p>
             </div>
+            <Link
+              to="/studio"
+              className="text-[11px] font-mono-tech uppercase text-[#A00000] hover:underline whitespace-nowrap shrink-0"
+            >
+              {t('Hồ sơ', 'Profile')} →
+            </Link>
           </div>
         </div>
       </section>
 
-      {/* SECTION 04: Studio Manifesto */}
-      <section className="max-w-[1440px] mx-auto px-5 sm:px-8 lg:px-12 py-24 lg:py-32">
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-16 items-start">
-          <div className="lg:col-span-5 space-y-6">
-            <p className="text-xs font-mono-tech uppercase tracking-[0.2em] text-[#A00000]">
-              {t('Tuyên ngôn Độc Mác', 'Studio Manifesto')}
-            </p>
-            <h2 className="font-editorial text-3xl sm:text-5xl leading-[1.12] text-[#111111]">
-              {manifestoTitle}
-            </h2>
-            <p className="text-base text-[#444444] leading-[1.8]">
-              {t(
-                'Tại Độc Mác Design, thiết kế không bắt đầu từ những khuôn mẫu có sẵn. Chúng tôi kết nối chiều sâu mỹ thuật truyền thống Việt Nam — từ tinh thần tranh dân gian Đông Hồ đến triết lý Wabi-Sabi mộc mạc — cùng tư duy chiến lược sắc bén để tạo nên những thương hiệu có linh hồn và sức sống bền vững.',
-                'At DOCMAC Design, design never begins with off-the-shelf formulas. We weave Vietnamese fine art heritage—from Dong Ho woodblock discipline to Wabi-Sabi tactile restraint—into strategic brand systems built for commercial longevity.'
-              )}
-            </p>
-
-            <div className="pt-4 border-t border-[#111111]/12 grid grid-cols-1 sm:grid-cols-2 gap-6">
-              {[
-                {
-                  num: '01',
-                  title: t('Gốc rễ Văn hóa', 'Cultural Roots'),
-                  desc: t('Khai thác chất liệu bản địa Việt Nam một cách sâu sắc, không sao chép hời hợt.', 'Drawing from authentic Vietnamese craft rather than surface nostalgia.'),
-                },
-                {
-                  num: '02',
-                  title: t('Chiều sâu Mỹ thuật', 'Artistic Depth'),
-                  desc: t('Đề cao nét vẽ tay thủ công, tỷ lệ hình học chuẩn mực và cảm xúc vật liệu.', 'Honoring hand-drawn craft, disciplined grids, and honest materials.'),
-                },
-                {
-                  num: '03',
-                  title: t('Tư duy Chiến lược', 'Strategic Clarity'),
-                  desc: t('Mọi quyết định thị giác đều phục vụ định vị khác biệt và giá trị thương mại.', 'Every visual choice anchors commercial positioning and distinction.'),
-                },
-                {
-                  num: '04',
-                  title: t('Khả năng Đổi mới', 'Forward Craft'),
-                  desc: t('Đối thoại tự tin với chuẩn mực thiết kế đương đại quốc tế và trải nghiệm số.', 'Fluently translating heritage into contemporary global and digital stages.'),
-                },
-              ].map((pillar) => (
-                <div key={pillar.num} className="space-y-1.5">
-                  <p className="text-xs font-mono-tech text-[#A00000]">{pillar.num}</p>
-                  <h3 className="text-sm font-semibold text-[#111111]">{pillar.title}</h3>
-                  <p className="text-sm text-[#444444] leading-relaxed">{pillar.desc}</p>
-                </div>
-              ))}
-            </div>
-
-            <div className="pt-2">
-              <Link
-                to="/studio"
-                className="inline-flex items-center gap-2 text-xs font-mono-tech uppercase tracking-[0.16em] text-[#111111] hover:text-[#A00000] transition-colors"
-              >
-                {t('Đọc câu chuyện & Triết lý Độc Mác', 'Read Studio Story & Philosophy')}
-                <ArrowRight className="w-4 h-4" />
-              </Link>
-            </div>
-          </div>
-
-          <div className="lg:col-span-7 space-y-6">
-            <MediaFrame
-              src={STUDIO_VISUALS.craftSketching}
-              alt={t('Quá trình phác thảo vẽ tay mỹ thuật tại xưởng Độc Mác', 'Hand-drawn botanical illustration process at DOCMAC atelier')}
-              aspectClass="aspect-[4/3]"
-              caption={t(
-                'Fig. 01 — Nét vẽ mực tay và bảng màu đỏ son – đen carbon trong quá trình phát triển ý tưởng.',
-                'Fig. 01 — Hand-inked linework and crimson-carbon material studies during concept exploration.'
-              )}
-            />
-          </div>
-        </div>
-      </section>
-
-      {/* SECTION 05: Featured Works (Taranto / Gega / Moreau Inspired Showcase) */}
-      <section className="bg-white border-y border-[#111111]/10 py-24 lg:py-32">
+      {/* 04. Compact Featured Works (All 6 Projects Visible in 2 Clean Rows) */}
+      <section className="bg-white border-b border-[#111111]/10 py-14 lg:py-16">
         <div className="max-w-[1440px] mx-auto px-5 sm:px-8 lg:px-12">
-          <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 pb-10 border-b border-[#111111]/12">
-            <div className="space-y-3">
-              <p className="text-xs font-mono-tech uppercase tracking-[0.2em] text-[#A00000]">
+          <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 pb-6 border-b border-[#111111]/12">
+            <div>
+              <p className="text-[11px] font-mono-tech uppercase tracking-[0.2em] text-[#A00000]">
                 {t('Tuyển chọn Tác phẩm', 'Selected Works')}
               </p>
-              <h2 className="font-editorial text-3xl sm:text-5xl text-[#111111]">
+              <h2 className="font-editorial text-2xl sm:text-4xl text-[#111111] mt-1">
                 {t('Dự án Tiêu biểu', 'Featured Case Studies')}
               </h2>
             </div>
 
-            <div className="flex flex-wrap items-center gap-4">
+            <div className="flex flex-wrap items-center gap-3">
               <div className="inline-flex border border-[#111111]/15 bg-[#F5F2EB]/60">
                 <button
                   type="button"
                   onClick={() => setShowcaseMode('grid')}
-                  className={`inline-flex items-center gap-1.5 px-3.5 py-2 text-[11px] font-mono-tech uppercase cursor-pointer transition-colors ${
+                  className={`inline-flex items-center gap-1.5 px-3 py-1.5 text-[11px] font-mono-tech uppercase cursor-pointer transition-colors ${
                     showcaseMode === 'grid'
                       ? 'bg-[#111111] text-white'
                       : 'text-[#444444] hover:text-[#111111]'
                   }`}
                 >
                   <LayoutGrid className="w-3.5 h-3.5" />
-                  {t('Triển lãm', 'Gallery')}
+                  {t('Lưới 3 cột', '3-Col Grid')}
                 </button>
                 <button
                   type="button"
                   onClick={() => setShowcaseMode('index')}
-                  className={`inline-flex items-center gap-1.5 px-3.5 py-2 text-[11px] font-mono-tech uppercase cursor-pointer transition-colors ${
+                  className={`inline-flex items-center gap-1.5 px-3 py-1.5 text-[11px] font-mono-tech uppercase cursor-pointer transition-colors ${
                     showcaseMode === 'index'
                       ? 'bg-[#111111] text-white'
                       : 'text-[#444444] hover:text-[#111111]'
                   }`}
                 >
                   <List className="w-3.5 h-3.5" />
-                  {t('Mục lục tương tác', 'Interactive Index')}
+                  {t('Mục lục', 'Index')}
                 </button>
               </div>
 
               <Link
                 to="/works"
-                className="inline-flex items-center gap-2 text-xs font-mono-tech uppercase tracking-[0.16em] text-[#111111] hover:text-[#A00000] transition-colors whitespace-nowrap"
+                className="inline-flex items-center gap-1.5 text-xs font-mono-tech uppercase tracking-[0.14em] text-[#111111] hover:text-[#A00000] whitespace-nowrap"
               >
-                {t('Xem tất cả', 'View All')}
-                <ArrowUpRight className="w-4 h-4" />
+                {t('Xem tất cả', 'All Works')}
+                <ArrowUpRight className="w-3.5 h-3.5" />
               </Link>
             </div>
           </div>
 
           {showcaseMode === 'grid' ? (
-            <div className="mt-12 grid grid-cols-1 md:grid-cols-12 gap-y-14 md:gap-x-10">
+            <div className="mt-8 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-x-6 gap-y-9">
               {featuredProjects.map((project, index) => {
-                const isWide = index === 0 || index === 3;
                 const altText =
                   (lang === 'vi' ? project.coverAltVi : project.coverAltEn) ||
                   (lang === 'vi' ? project.titleVi : project.titleEn);
                 return (
-                  <article
-                    key={project.id}
-                    className={isWide ? 'md:col-span-7' : 'md:col-span-5'}
-                  >
-                    <Link to={`/works/${project.slug}`} className="block group">
-                      <MediaFrame
-                        src={project.coverImage}
-                        alt={altText}
-                        title={project.coverTitle || altText}
-                        width={project.coverWidth}
-                        height={project.coverHeight}
-                        aspectClass={isWide ? 'aspect-[16/10]' : 'aspect-[4/3]'}
-                        overlayKicker={`${project.category} · ${project.year}`}
-                        overlayMeta={t('Xem Case Study chi tiết', 'Open Case Study')}
-                        showHoverArrow
-                        sampleNotice={
-                          project.isSampleVisual
-                            ? t('Ảnh biên tập mẫu · Thay trong CMS', 'Editorial visual · CMS replaceable')
-                            : undefined
-                        }
-                      />
-                      <div className="mt-4 space-y-2">
-                        <div className="flex flex-wrap items-center gap-2 text-xs font-mono-tech text-[#444444]">
+                  <article key={project.id} className="group">
+                    <Link
+                      to={`/works/${project.slug}`}
+                      data-cursor="view"
+                      className="block"
+                    >
+                      <CurtainReveal delay={index % 3 * 0.06}>
+                        <MediaFrame
+                          src={project.coverImage}
+                          alt={altText}
+                          title={project.coverTitle || altText}
+                          width={project.coverWidth}
+                          height={project.coverHeight}
+                          aspectClass="aspect-[16/10]"
+                          overlayKicker={`${project.category} · ${project.year}`}
+                          overlayMeta={t('Xem Case Study', 'Open Case Study')}
+                          showHoverArrow
+                        />
+                      </CurtainReveal>
+                      <div className="mt-3 space-y-1">
+                        <div className="flex items-center gap-2 text-[11px] font-mono-tech text-[#444444]">
                           <span className="text-[#A00000]">0{index + 1}</span>
                           <span aria-hidden="true">·</span>
                           <span>{project.category}</span>
                           <span aria-hidden="true">·</span>
                           <span>{project.year}</span>
-                          <span aria-hidden="true">·</span>
-                          <span>{project.style}</span>
                         </div>
-                        <h3 className="font-editorial text-2xl sm:text-[1.75rem] text-[#111111] group-hover:text-[#A00000] transition-colors leading-snug">
+                        <h3 className="font-editorial text-xl text-[#111111] group-hover:text-[#A00000] transition-colors leading-snug line-clamp-1">
                           {lang === 'vi' ? project.titleVi : project.titleEn}
                         </h3>
-                        <p className="text-sm text-[#444444] leading-relaxed max-w-xl">
+                        <p className="text-xs text-[#444444] leading-relaxed line-clamp-2">
                           {lang === 'vi' ? project.summaryVi : project.summaryEn}
                         </p>
                       </div>
@@ -342,7 +318,12 @@ export function HomePage() {
               })}
             </div>
           ) : (
-            <div className="mt-10 grid grid-cols-1 lg:grid-cols-12 gap-10 items-start">
+            <div
+              onPointerEnter={() => setIndexCursorActive(true)}
+              onPointerLeave={() => setIndexCursorActive(false)}
+              onPointerMove={handleIndexMove}
+              className="mt-8 grid grid-cols-1 lg:grid-cols-12 gap-8 items-start relative"
+            >
               <div className="lg:col-span-7 divide-y divide-[#111111]/12 border-b border-[#111111]/12">
                 {featuredProjects.map((project, idx) => {
                   const isActive = idx === hoveredProjIdx;
@@ -350,11 +331,12 @@ export function HomePage() {
                     <Link
                       key={project.id}
                       to={`/works/${project.slug}`}
+                      data-cursor="view"
                       onMouseEnter={() => setHoveredProjIdx(idx)}
                       onFocus={() => setHoveredProjIdx(idx)}
-                      className="py-6 flex items-baseline justify-between gap-6 group transition-colors"
+                      className="py-4 flex items-baseline justify-between gap-4 group transition-colors"
                     >
-                      <div className="flex items-baseline gap-5 min-w-0">
+                      <div className="flex items-baseline gap-4 min-w-0">
                         <span
                           className={`text-xs font-mono-tech shrink-0 ${
                             isActive ? 'text-[#A00000] font-semibold' : 'text-[#444444]'
@@ -364,20 +346,20 @@ export function HomePage() {
                         </span>
                         <div className="min-w-0">
                           <h3
-                            className={`font-editorial text-2xl sm:text-3xl leading-snug transition-colors ${
-                              isActive ? 'text-[#A00000]' : 'text-[#111111] group-hover:text-[#A00000]'
+                            className={`font-editorial text-xl sm:text-2xl leading-snug transition-all duration-200 ${
+                              isActive ? 'text-[#A00000] translate-x-1' : 'text-[#111111] group-hover:text-[#A00000]'
                             }`}
                           >
                             {lang === 'vi' ? project.titleVi : project.titleEn}
                           </h3>
-                          <p className="text-xs font-mono-tech text-[#444444] mt-1">
+                          <p className="text-[11px] font-mono-tech text-[#444444] mt-0.5">
                             {project.category} · {project.industry} · {project.year}
                           </p>
                         </div>
                       </div>
                       <ArrowUpRight
-                        className={`w-5 h-5 shrink-0 transition-transform duration-200 ${
-                          isActive ? 'translate-x-1 -translate-y-0.5 text-[#A00000]' : 'text-[#444444]/40'
+                        className={`w-4 h-4 shrink-0 transition-transform duration-200 ${
+                          isActive ? 'translate-x-0.5 -translate-y-0.5 text-[#A00000]' : 'text-[#444444]/40'
                         }`}
                       />
                     </Link>
@@ -386,8 +368,8 @@ export function HomePage() {
               </div>
 
               {activePreviewProject && (
-                <div className="lg:col-span-5 lg:sticky lg:top-28 space-y-4">
-                  <Link to={`/works/${activePreviewProject.slug}`} className="block group">
+                <div className="lg:col-span-5 lg:sticky lg:top-24 space-y-3">
+                  <Link to={`/works/${activePreviewProject.slug}`} data-cursor="view" className="block group">
                     <MediaFrame
                       src={activePreviewProject.coverImage}
                       alt={
@@ -395,210 +377,142 @@ export function HomePage() {
                         (lang === 'vi' ? activePreviewProject.titleVi : activePreviewProject.titleEn)
                       }
                       title={activePreviewProject.coverTitle}
-                      width={activePreviewProject.coverWidth}
-                      height={activePreviewProject.coverHeight}
-                      aspectClass="aspect-[4/3]"
+                      aspectClass="aspect-[16/10]"
                       overlayKicker={activePreviewProject.style}
                       overlayMeta={activePreviewProject.clientName}
                       showHoverArrow
                     />
                   </Link>
-                  <p className="text-sm text-[#444444] leading-relaxed">
+                  <p className="text-xs text-[#444444] leading-relaxed">
                     {lang === 'vi' ? activePreviewProject.summaryVi : activePreviewProject.summaryEn}
                   </p>
                 </div>
+              )}
+
+              {/* Moreau-style Floating Preview Image following pointer on desktop */}
+              {!prefersReduced && indexCursorActive && activePreviewProject && (
+                <motion.div
+                  aria-hidden="true"
+                  className="hidden xl:block pointer-events-none fixed top-0 left-0 z-30 w-52 aspect-[16/10] overflow-hidden shadow-2xl border border-white/60 bg-[#111111]"
+                  style={{ x: smoothFloatX, y: smoothFloatY }}
+                  initial={{ opacity: 0, scale: 0.88 }}
+                  animate={{ opacity: 0.96, scale: 1 }}
+                  transition={{ duration: 0.18 }}
+                >
+                  <img
+                    src={activePreviewProject.coverImage}
+                    alt=""
+                    className="w-full h-full object-cover"
+                  />
+                </motion.div>
               )}
             </div>
           )}
         </div>
       </section>
 
-      {/* SECTION 06: Our Expertise (Large Editorial Typography + Interactive Visual) */}
-      <section className="max-w-[1440px] mx-auto px-5 sm:px-8 lg:px-12 py-24 lg:py-32">
-        <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-14">
-          <div className="space-y-3">
-            <p className="text-xs font-mono-tech uppercase tracking-[0.2em] text-[#A00000]">
-              {t('Năng lực Chuyên môn', 'Our Expertise')}
+      {/* 05. Compact Horizontal Drag Exhibition Reel */}
+      <HorizontalShowcaseRail projects={featuredProjects} />
+
+      {/* 06. Unified Interactive Studio Hub (Services + 6-Step Process + Before/After Slider in ONE crisp view!) */}
+      <section className="max-w-[1440px] mx-auto px-5 sm:px-8 lg:px-12 py-14 lg:py-16">
+        <div className="flex flex-col md:flex-row md:items-end justify-between gap-5 pb-6 border-b border-[#111111]/12">
+          <div>
+            <p className="text-[11px] font-mono-tech uppercase tracking-[0.2em] text-[#A00000]">
+              {t('Năng lực & Quy trình', 'Capabilities & Craft')}
             </p>
-            <h2 className="font-editorial text-3xl sm:text-5xl text-[#111111]">
-              {t('Bảy Trụ Cột Sáng Tạo', 'Seven Creative Disciplines')}
+            <h2 className="font-editorial text-2xl sm:text-4xl text-[#111111] mt-1">
+              {t('Khám phá Cách Độc Mác Làm Việc', 'How DOCMAC Crafts Brands')}
             </h2>
           </div>
-          <Link
-            to="/services"
-            className="inline-flex items-center gap-2 text-xs font-mono-tech uppercase tracking-[0.16em] text-[#111111] hover:text-[#A00000] transition-colors"
-          >
-            {t('Khám phá chi tiết dịch vụ', 'Explore All Services')}
-            <ArrowRight className="w-4 h-4" />
-          </Link>
+
+          <div className="inline-flex border border-[#111111]/15 bg-white">
+            {(
+              [
+                { id: 'services', label: t('01. 7 Dịch vụ', '01. Disciplines') },
+                { id: 'process', label: t('02. Quy trình 6 bước', '02. 6-Step Process') },
+                { id: 'craft', label: t('03. Trước & Sau', '03. Before / After') },
+              ] as Array<{ id: StudioHubTab; label: string }>
+            ).map((item) => (
+              <button
+                key={item.id}
+                type="button"
+                onClick={() => setHubTab(item.id)}
+                className={`px-4 py-2 text-[11px] font-mono-tech uppercase whitespace-nowrap cursor-pointer transition-colors ${
+                  hubTab === item.id
+                    ? 'bg-[#111111] text-white'
+                    : 'text-[#444444] hover:bg-[#F5F2EB] hover:text-[#111111]'
+                }`}
+              >
+                {item.label}
+              </button>
+            ))}
+          </div>
         </div>
 
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 items-start">
-          <div className="lg:col-span-7 divide-y divide-[#111111]/12 border-y border-[#111111]/12">
-            {SERVICES_DATA.map((service, idx) => {
-              const isActive = idx === activeServiceIdx;
-              return (
-                <button
-                  key={service.slug}
-                  type="button"
-                  onMouseEnter={() => setActiveServiceIdx(idx)}
-                  onFocus={() => setActiveServiceIdx(idx)}
-                  onClick={() => setActiveServiceIdx(idx)}
-                  className="w-full text-left py-5 flex items-baseline justify-between gap-6 group cursor-pointer transition-colors"
-                >
-                  <div className="flex items-baseline gap-5">
-                    <span
-                      className={`text-xs font-mono-tech ${
-                        isActive ? 'text-[#A00000] font-semibold' : 'text-[#444444]'
+        {hubTab === 'services' && (
+          <div className="mt-8 grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+            <div className="lg:col-span-6 divide-y divide-[#111111]/12 border-b border-[#111111]/12">
+              {SERVICES_DATA.map((service, idx) => {
+                const isActive = idx === activeServiceIdx;
+                return (
+                  <button
+                    key={service.slug}
+                    type="button"
+                    onMouseEnter={() => setActiveServiceIdx(idx)}
+                    onFocus={() => setActiveServiceIdx(idx)}
+                    onClick={() => setActiveServiceIdx(idx)}
+                    className="w-full text-left py-3.5 flex items-baseline justify-between gap-4 group cursor-pointer transition-colors"
+                  >
+                    <div className="flex items-baseline gap-4">
+                      <span
+                        className={`text-xs font-mono-tech ${
+                          isActive ? 'text-[#A00000] font-semibold' : 'text-[#444444]'
+                        }`}
+                      >
+                        {service.number}.
+                      </span>
+                      <span
+                        className={`font-editorial text-xl sm:text-2xl transition-colors ${
+                          isActive ? 'text-[#A00000]' : 'text-[#111111] group-hover:text-[#A00000]'
+                        }`}
+                      >
+                        {lang === 'vi' ? service.titleVi : service.titleEn}
+                      </span>
+                    </div>
+                    <ArrowRight
+                      className={`w-4 h-4 shrink-0 transition-transform duration-200 ${
+                        isActive ? 'translate-x-1 text-[#A00000]' : 'text-[#444444]/40'
                       }`}
-                    >
-                      {service.number}.
-                    </span>
-                    <span
-                      className={`font-editorial text-2xl sm:text-3xl transition-colors ${
-                        isActive ? 'text-[#A00000]' : 'text-[#111111] group-hover:text-[#A00000]'
-                      }`}
-                    >
-                      {lang === 'vi' ? service.titleVi : service.titleEn}
-                    </span>
-                  </div>
-                  <ArrowRight
-                    className={`w-5 h-5 shrink-0 transition-transform duration-200 ${
-                      isActive ? 'translate-x-1 text-[#A00000]' : 'text-[#444444]/50'
-                    }`}
-                  />
-                </button>
-              );
-            })}
-          </div>
+                    />
+                  </button>
+                );
+              })}
+            </div>
 
-          <div className="lg:col-span-5 lg:sticky lg:top-28 space-y-5">
-            <MediaFrame
-              src={activeService.image}
-              alt={lang === 'vi' ? activeService.titleVi : activeService.titleEn}
-              aspectClass="aspect-[4/3]"
-            />
-            <div className="space-y-3 pt-1">
-              <p className="text-xs font-mono-tech uppercase tracking-[0.16em] text-[#A00000]">
-                {activeService.number}. {lang === 'vi' ? activeService.titleVi : activeService.titleEn}
-              </p>
-              <p className="text-sm text-[#444444] leading-relaxed">
-                {lang === 'vi' ? activeService.descriptionVi : activeService.descriptionEn}
-              </p>
-              <div className="pt-2 flex flex-wrap items-center gap-5 text-xs font-mono-tech uppercase tracking-[0.14em]">
+            <div className="lg:col-span-6 space-y-4">
+              <MediaFrame
+                src={activeService.image}
+                alt={lang === 'vi' ? activeService.titleVi : activeService.titleEn}
+                aspectClass="aspect-[16/9]"
+              />
+              <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+                <p className="text-sm text-[#444444] leading-relaxed max-w-lg">
+                  {lang === 'vi' ? activeService.descriptionVi : activeService.descriptionEn}
+                </p>
                 <Link
                   to={`/services#${activeService.slug}`}
-                  className="text-[#111111] hover:text-[#A00000] underline underline-offset-4"
+                  className="text-xs font-mono-tech uppercase text-[#A00000] hover:underline whitespace-nowrap shrink-0"
                 >
-                  {t('Chi tiết dịch vụ', 'Service Details')}
-                </Link>
-                <Link
-                  to={`/works/${activeService.relatedProjectSlug}`}
-                  className="text-[#444444] hover:text-[#111111]"
-                >
-                  {t('Case Study liên quan', 'Related Case Study')} →
+                  {t('Xem chi tiết', 'Details')} →
                 </Link>
               </div>
             </div>
           </div>
-        </div>
-      </section>
+        )}
 
-      {/* SECTION 07: The Art of Vietnamese Heritage (Dark Museum Exhibition Wing) */}
-      <section className="bg-[#111111] text-white py-24 lg:py-32">
-        <div className="max-w-[1440px] mx-auto px-5 sm:px-8 lg:px-12">
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 pb-14 border-b border-white/15 items-end">
-            <div className="lg:col-span-8 space-y-4">
-              <p className="text-xs font-mono-tech uppercase tracking-[0.22em] text-[#B49B70]">
-                {t('Phòng Trưng bày Di sản', 'Curatorial Wing')}
-              </p>
-              <h2 className="font-editorial text-3xl sm:text-5xl lg:text-6xl leading-[1.08] text-white">
-                {t('Nghệ Thuật Di Sản Việt Nam', 'The Art of Vietnamese Heritage')}
-              </h2>
-              <p className="text-base text-white/75 max-w-2xl leading-relaxed">
-                {t(
-                  'Thư viện nghiên cứu và lưu trữ mỹ thuật bản địa do Độc Mác biên soạn — từ tranh khắc gỗ Đông Hồ, sơn mài truyền thống, tranh Hàng Trống đến gốm mộc và nghệ thuật chữ tiếng Việt.',
-                  'An evolving curatorial archive researching Vietnamese craft—from Dong Ho woodblocks and Son Mai lacquerware to Hang Trong prints, raw ceramics, and Vietnamese typographic form.'
-                )}
-              </p>
-            </div>
-            <div className="lg:col-span-4 flex flex-wrap lg:justify-end gap-4">
-              <Link
-                to="/art-library"
-                className="px-6 py-3.5 text-xs font-medium tracking-[0.14em] uppercase text-white transition-colors"
-                style={{ backgroundColor: 'var(--docmac-crimson)' }}
-              >
-                {t('Khám phá Thư viện Mỹ thuật', 'Explore Art Library')}
-              </Link>
-              {siteSettings.showVirtualGallery && (
-                <Link
-                  to="/exhibition"
-                  className="px-6 py-3.5 text-xs font-medium tracking-[0.14em] uppercase text-white border border-white/30 hover:bg-white hover:text-[#111111] transition-colors"
-                >
-                  {t('Vào Triển lãm Ảo', 'Enter Virtual Gallery')}
-                </Link>
-              )}
-            </div>
-          </div>
-
-          <div className="mt-14 grid grid-cols-1 md:grid-cols-3 gap-8">
-            {artLibrary.slice(0, 3).map((item) => (
-              <Link
-                key={item.id}
-                to={`/art-library/${item.slug}`}
-                className="group block border border-white/12 p-5 hover:border-white/35 transition-colors"
-              >
-                <MediaFrame
-                  src={item.imageUrl}
-                  alt={lang === 'vi' ? item.titleVi : item.titleEn}
-                  aspectClass="aspect-[4/3]"
-                />
-                <div className="mt-5 space-y-2">
-                  <div className="flex items-center gap-2 text-xs font-mono-tech text-[#B49B70]">
-                    <span>{item.accessionNo}</span>
-                    <span aria-hidden="true">·</span>
-                    <span>{item.category}</span>
-                  </div>
-                  <h3 className="font-editorial text-2xl text-white group-hover:text-[#E7DFD2] transition-colors">
-                    {lang === 'vi' ? item.titleVi : item.titleEn}
-                  </h3>
-                  <p className="text-sm text-white/65 leading-relaxed line-clamp-3">
-                    {lang === 'vi' ? item.descriptionVi : item.descriptionEn}
-                  </p>
-                </div>
-              </Link>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      {/* SECTION 08 & 09: Behind the Craft + Interactive 6-Step Working Process */}
-      <section className="max-w-[1440px] mx-auto px-5 sm:px-8 lg:px-12 py-24 lg:py-32">
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 items-start">
-          <div className="lg:col-span-5 space-y-5">
-            <p className="text-xs font-mono-tech uppercase tracking-[0.2em] text-[#A00000]">
-              {t('Quy trình Sáu Bước', 'Behind the Craft & Process')}
-            </p>
-            <h2 className="font-editorial text-3xl sm:text-5xl text-[#111111]">
-              {t('Kỷ Luật Trong Từng Nét Thủ Công', 'Discipline Behind Every Craft')}
-            </h2>
-            <p className="text-sm text-[#444444] leading-relaxed">
-              {t(
-                'Từ nghiên cứu văn hóa, phác thảo tay, lựa chọn giấy – vật liệu đến giám sát in ấn và thi công không gian, quy trình 6 bước giúp khách hàng theo dõi minh bạch tiến độ qua Client Portal.',
-                'From cultural research and hand sketching to material selection, prototyping, and final production, our six-step method keeps every milestone transparent via the Client Portal.'
-              )}
-            </p>
-            <Link
-              to="/process"
-              className="inline-flex items-center gap-2 text-xs font-mono-tech uppercase tracking-[0.16em] text-[#111111] hover:text-[#A00000] transition-colors"
-            >
-              {t('Xem chi tiết Quy trình & Client Portal', 'View Full Process & Portal')}
-              <ArrowRight className="w-4 h-4" />
-            </Link>
-          </div>
-
-          <div className="lg:col-span-7 space-y-8">
-            {/* Step Selector Bar */}
+        {hubTab === 'process' && (
+          <div className="mt-8 space-y-5">
             <div className="grid grid-cols-3 sm:grid-cols-6 border border-[#111111]/15 bg-white">
               {WORKING_PROCESS.map((step, idx) => {
                 const selected = idx === activeStepIdx;
@@ -607,14 +521,14 @@ export function HomePage() {
                     key={step.number}
                     type="button"
                     onClick={() => setActiveStepIdx(idx)}
-                    className={`py-4 px-2 text-center border-r last:border-r-0 border-[#111111]/10 transition-colors cursor-pointer ${
+                    className={`py-3.5 px-2 text-center border-r last:border-r-0 border-[#111111]/10 transition-colors cursor-pointer ${
                       selected
                         ? 'bg-[#111111] text-white'
                         : 'text-[#444444] hover:bg-[#F5F2EB] hover:text-[#111111]'
                     }`}
                   >
-                    <span className="block font-mono-tech text-xs opacity-70">{step.number}</span>
-                    <span className="block text-xs font-medium mt-1 whitespace-nowrap">
+                    <span className="block font-mono-tech text-[11px] opacity-70">{step.number}</span>
+                    <span className="block text-xs font-medium mt-0.5 whitespace-nowrap">
                       {lang === 'vi' ? step.titleVi : step.titleEn}
                     </span>
                   </button>
@@ -622,230 +536,246 @@ export function HomePage() {
               })}
             </div>
 
-            {/* Active Step Detail Card */}
-            <div className="bg-white border border-[#111111]/12 p-8 sm:p-10 space-y-5">
-              <div className="flex items-baseline justify-between gap-4 border-b border-[#111111]/10 pb-4">
+            <div className="bg-white border border-[#111111]/12 p-6 sm:p-8 flex flex-col md:flex-row md:items-center justify-between gap-6">
+              <div className="space-y-2 max-w-2xl">
                 <h3 className="font-editorial text-2xl sm:text-3xl text-[#111111]">
                   {activeStep.number}. {lang === 'vi' ? `${activeStep.titleVi} — ${activeStep.titleEn}` : activeStep.titleEn}
                 </h3>
-                <span className="text-xs font-mono-tech text-[#A00000] uppercase">
-                  {t('Giai đoạn', 'Phase')} {activeStep.number}/06
-                </span>
+                <p className="text-sm text-[#444444] leading-relaxed">
+                  {lang === 'vi' ? activeStep.detailVi : activeStep.detailEn}
+                </p>
+                <p className="text-xs font-mono-tech text-[#111111] pt-1">
+                  <span className="text-[#444444] uppercase mr-2">{t('Đầu ra:', 'Deliverable:')}</span>
+                  {lang === 'vi' ? activeStep.outputVi : activeStep.outputEn}
+                </p>
               </div>
-              <p className="text-base text-[#444444] leading-relaxed">
-                {lang === 'vi' ? activeStep.detailVi : activeStep.detailEn}
-              </p>
-              <div className="pt-2 text-xs font-mono-tech text-[#111111]">
-                <span className="text-[#444444] uppercase mr-2">{t('Đầu ra chính:', 'Primary Deliverable:')}</span>
-                <span>{lang === 'vi' ? activeStep.outputVi : activeStep.outputEn}</span>
-              </div>
+              <Link
+                to="/process"
+                className="px-5 py-2.5 bg-[#111111] text-white text-xs font-mono-tech uppercase whitespace-nowrap shrink-0 hover:bg-[#A00000] transition-colors"
+              >
+                {t('Xem quy trình đầy đủ', 'Full Process')}
+              </Link>
             </div>
           </div>
-        </div>
+        )}
+
+        {hubTab === 'craft' && (
+          <div className="mt-8 grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+            <div className="lg:col-span-4 space-y-3">
+              <p className="text-xs font-mono-tech uppercase tracking-[0.18em] text-[#A00000]">
+                {t('Biến hóa Thủ công', 'Craft Transformation')}
+              </p>
+              <h3 className="font-editorial text-2xl sm:text-3xl text-[#111111] leading-snug">
+                {t('Từ Nét Phác Thảo Tay đến Thành Phẩm Độc Bản', 'From Ink Sketch to Final Artifact')}
+              </h3>
+              <p className="text-sm text-[#444444] leading-relaxed">
+                {t(
+                  'Kéo thanh trượt để đối chiếu nghiên cứu mỹ thuật đơn sắc với thành phẩm bao bì hoàn thiện giàu chất liệu.',
+                  'Drag the handle to compare the monochrome sketch study against the finished tactile brand execution.'
+                )}
+              </p>
+            </div>
+            <div className="lg:col-span-8">
+              <BeforeAfterSlider
+                beforeSrc={STUDIO_VISUALS.craftSketching}
+                afterSrc={STUDIO_VISUALS.packagingStudy}
+                beforeLabel={t('01. Phác thảo & Nghiên cứu', '01. Concept Study')}
+                afterLabel={t('02. Thành phẩm Thương hiệu', '02. Final Execution')}
+              />
+            </div>
+          </div>
+        )}
       </section>
 
-      {/* SECTION 10: DOCMAC Creative Experience Tools */}
-      <section className="bg-[#E7DFD2]/55 border-y border-[#111111]/10 py-24 lg:py-28">
+      {/* 07. Compact Dark Heritage Wing + 3D Tilt Cards */}
+      <section className="bg-[#111111] text-white py-14 lg:py-16">
         <div className="max-w-[1440px] mx-auto px-5 sm:px-8 lg:px-12">
-          <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-12">
-            <div className="space-y-3">
-              <p className="text-xs font-mono-tech uppercase tracking-[0.2em] text-[#A00000]">
-                {t('Phòng Thí Nghiệm Sáng Tạo', 'DOCMAC Creative Experience')}
+          <div className="flex flex-col md:flex-row md:items-end justify-between gap-5 pb-8 border-b border-white/15">
+            <div>
+              <p className="text-[11px] font-mono-tech uppercase tracking-[0.2em] text-[#B49B70]">
+                {t('Thư viện Di sản Mỹ thuật', 'Curatorial Wing')}
               </p>
-              <h2 className="font-editorial text-3xl sm:text-5xl text-[#111111]">
-                {t('Khởi Tạo Định Hướng Cùng Độc Mác', 'Interactive Brand & Craft Tools')}
+              <h2 className="font-editorial text-2xl sm:text-4xl text-white mt-1">
+                {t('Nghệ Thuật Di Sản Việt Nam', 'The Art of Vietnamese Heritage')}
               </h2>
             </div>
-            <Link
-              to="/experience"
-              className="inline-flex items-center gap-2 text-xs font-mono-tech uppercase tracking-[0.16em] text-[#111111] hover:text-[#A00000]"
-            >
-              {t('Mở Không gian Trải nghiệm', 'Open Creative Lab')}
-              <ArrowRight className="w-4 h-4" />
-            </Link>
+            <div className="flex flex-wrap gap-3">
+              <Link
+                to="/art-library"
+                className="px-5 py-2.5 text-xs font-mono-tech uppercase text-white"
+                style={{ backgroundColor: 'var(--docmac-crimson)' }}
+              >
+                {t('Thư viện Mỹ thuật', 'Art Library')}
+              </Link>
+              {siteSettings.showVirtualGallery && (
+                <Link
+                  to="/exhibition"
+                  className="px-5 py-2.5 text-xs font-mono-tech uppercase text-white border border-white/30 hover:bg-white hover:text-[#111111] transition-colors"
+                >
+                  {t('Triển lãm Ảo', 'Virtual Gallery')}
+                </Link>
+              )}
+            </div>
           </div>
 
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
-            {[
-              {
-                num: '01',
-                to: '/experience?tab=brand-discovery',
-                title: t('Khám phá Thương hiệu', 'Brand Discovery'),
-                desc: t('Trả lời bộ câu hỏi chiến lược để xuất Bản tóm tắt Định vị Thương hiệu.', 'Answer guided strategy prompts to generate a Brand Discovery Summary.'),
-              },
-              {
-                num: '02',
-                to: '/experience?tab=style-finder',
-                title: t('Khám phá Phong cách', 'Style Finder'),
-                desc: t('Đối chiếu 12 hệ thẩm mỹ từ Wabi-Sabi, Indochine đến Mỹ thuật Dân gian Việt.', 'Compare 12 curated aesthetics from Wabi-Sabi and Indochine to Folk Heritage.'),
-              },
-              {
-                num: '03',
-                to: '/experience?tab=moodboard',
-                title: t('Xây dựng Moodboard', 'Moodboard Builder'),
-                desc: t('Phối bảng màu, kiểu chữ, tư liệu ảnh và lưu trực tiếp vào tài khoản hoặc gửi dự án.', 'Compose palettes, typography, and visual references—save or attach to your brief.'),
-              },
-              {
-                num: '04',
-                to: '/experience?tab=packaging-lab',
-                title: t('Phòng thử nghiệm Bao bì', 'Packaging Lab'),
-                desc: t('Thử nghiệm định hướng chất liệu giấy, kiểu hộp và kỹ thuật hoàn thiện in ấn.', 'Explore structural formats, tactile stocks, and finishing techniques.'),
-              },
-              {
-                num: '05',
-                to: '/start-a-project',
-                title: t('Xây dựng Creative Brief', 'Project Brief Builder'),
-                desc: t('Biểu mẫu nhiều bước lưu trực tiếp vào hệ thống CRM tư vấn của Độc Mác.', 'Multi-step brief builder connected directly to DOCMAC studio CRM.'),
-              },
-              {
-                num: '06',
-                to: '/exhibition',
-                title: t('Triển lãm Kỹ thuật số', 'Virtual Gallery'),
-                desc: t('Không gian triển lãm 2D biên tập kết hợp chế độ xem toàn màn hình tác phẩm.', 'Curated digital art exhibition with full-screen museum study mode.'),
-              },
-            ].map((tool) => (
-              <Link
-                key={tool.num}
-                to={tool.to}
-                className="bg-white border border-[#111111]/12 p-7 hover:border-[#A00000] transition-colors flex flex-col justify-between gap-6 group"
-              >
-                <div className="space-y-3">
-                  <span className="text-xs font-mono-tech text-[#A00000]">{tool.num}</span>
-                  <h3 className="font-editorial text-2xl text-[#111111] group-hover:text-[#A00000] transition-colors">
-                    {tool.title}
-                  </h3>
-                  <p className="text-sm text-[#444444] leading-relaxed">{tool.desc}</p>
-                </div>
-                <span className="inline-flex items-center gap-1.5 text-xs font-mono-tech uppercase tracking-[0.14em] text-[#111111]">
-                  {t('Trải nghiệm ngay', 'Launch Tool')} <ArrowUpRight className="w-3.5 h-3.5" />
-                </span>
-              </Link>
+          <div className="mt-8 grid grid-cols-1 md:grid-cols-3 gap-6">
+            {artLibrary.slice(0, 3).map((item, idx) => (
+              <RevealSection key={item.id} delay={idx * 0.06}>
+                <TiltCard maxTilt={4}>
+                  <Link
+                    to={`/art-library/${item.slug}`}
+                    data-cursor="view"
+                    className="group block border border-white/12 p-4 hover:border-white/35 transition-colors bg-[#111111]"
+                  >
+                    <MediaFrame
+                      src={item.imageUrl}
+                      alt={lang === 'vi' ? item.titleVi : item.titleEn}
+                      aspectClass="aspect-[16/10]"
+                    />
+                    <div className="mt-3.5 space-y-1.5">
+                      <p className="text-[11px] font-mono-tech text-[#B49B70]">
+                        {item.accessionNo} · {item.category}
+                      </p>
+                      <h3 className="font-editorial text-xl text-white group-hover:text-[#E7DFD2] transition-colors">
+                        {lang === 'vi' ? item.titleVi : item.titleEn}
+                      </h3>
+                      <p className="text-xs text-white/65 leading-relaxed line-clamp-2">
+                        {lang === 'vi' ? item.descriptionVi : item.descriptionEn}
+                      </p>
+                    </div>
+                  </Link>
+                </TiltCard>
+              </RevealSection>
             ))}
           </div>
         </div>
       </section>
 
-      {/* SECTION 11 & 12: Verified Studio Fact Strip (Strict Honesty — Numbers Section Only Shown if Enabled in CMS) */}
-      {siteSettings.showNumbersSection && (
-        <section className="max-w-[1440px] mx-auto px-5 sm:px-8 lg:px-12 py-16 border-b border-[#111111]/12">
-          <div className="grid grid-cols-2 lg:grid-cols-4 gap-8">
+      {/* 08. Compact Creative Tools + Journal Split Grid */}
+      <section className="max-w-[1440px] mx-auto px-5 sm:px-8 lg:px-12 py-14 lg:py-16 grid grid-cols-1 lg:grid-cols-12 gap-12">
+        {/* Left: Interactive Creative Lab (Compact 2×2 + 2) */}
+        <div className="lg:col-span-7 space-y-6">
+          <div className="flex items-end justify-between gap-4 pb-4 border-b border-[#111111]/12">
             <div>
-              <p className="font-editorial text-4xl text-[#111111] font-mono-tech">2017</p>
-              <p className="text-xs font-mono-tech uppercase tracking-wider text-[#444444] mt-1">
-                {t('Năm thành lập tại Việt Nam', 'Founded in Vietnam')}
+              <p className="text-[11px] font-mono-tech uppercase tracking-[0.2em] text-[#A00000]">
+                {t('Phòng Thí Nghiệm Sáng Tạo', 'Interactive Lab')}
               </p>
+              <h2 className="font-editorial text-2xl sm:text-3xl text-[#111111] mt-1">
+                {t('Công cụ Định hướng Thương hiệu', 'Brand & Craft Tools')}
+              </h2>
             </div>
-            <div>
-              <p className="font-editorial text-4xl text-[#111111] font-mono-tech">07</p>
-              <p className="text-xs font-mono-tech uppercase tracking-wider text-[#444444] mt-1">
-                {t('Nhóm dịch vụ cốt lõi', 'Core Creative Disciplines')}
-              </p>
-            </div>
-            <div>
-              <p className="font-editorial text-4xl text-[#111111] font-mono-tech">HCMC</p>
-              <p className="text-xs font-mono-tech uppercase tracking-wider text-[#444444] mt-1">
-                {t('Xưởng sáng tạo Tân Bình', 'Ho Chi Minh City Atelier')}
-              </p>
-            </div>
-            <div>
-              <p className="font-editorial text-4xl text-[#111111] font-mono-tech">VI / EN</p>
-              <p className="text-xs font-mono-tech uppercase tracking-wider text-[#444444] mt-1">
-                {t('Thị trường Việt Nam & Quốc tế', 'Vietnam & Global Practice')}
-              </p>
-            </div>
+            <Link to="/experience" className="text-xs font-mono-tech uppercase text-[#A00000] hover:underline whitespace-nowrap">
+              {t('Mở tất cả', 'Open Lab')} →
+            </Link>
           </div>
-        </section>
-      )}
 
-      {/* SECTION 13: Journal & Insights */}
-      <section className="max-w-[1440px] mx-auto px-5 sm:px-8 lg:px-12 py-24 lg:py-32">
-        <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 pb-10 border-b border-[#111111]/12">
-          <div className="space-y-3">
-            <p className="text-xs font-mono-tech uppercase tracking-[0.2em] text-[#A00000]">
-              {t('Tạp chí & Góc nhìn', 'Journal & Insights')}
-            </p>
-            <h2 className="font-editorial text-3xl sm:text-5xl text-[#111111]">
-              {t('Chuyện Nghề & Mỹ Thuật Việt', 'Essays on Brand & Craft')}
-            </h2>
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            {[
+              { num: '01', to: '/experience?tab=brand-discovery', title: t('Khám phá Thương hiệu', 'Brand Discovery'), desc: t('Xuất bản tóm tắt định vị thương hiệu nhanh.', 'Generate a strategic brand positioning summary.') },
+              { num: '02', to: '/experience?tab=style-finder', title: t('Khám phá Phong cách', 'Style Finder'), desc: t('Đối chiếu 12 hệ thẩm mỹ Wabi-Sabi, Indochine, Dân gian.', 'Compare 12 curated cultural & modern aesthetics.') },
+              { num: '03', to: '/experience?tab=moodboard', title: t('Xây dựng Moodboard', 'Moodboard Builder'), desc: t('Phối màu, chữ, ảnh & lưu vào tài khoản.', 'Compose palettes, typography & visual references.') },
+              { num: '04', to: '/experience?tab=packaging-lab', title: t('Phòng thử Bao bì', 'Packaging Lab'), desc: t('Thử nghiệm chất liệu giấy, cấu trúc hộp & ép kim.', 'Explore tactile stocks, structures & finishes.') },
+            ].map((tool) => (
+              <Link
+                key={tool.num}
+                to={tool.to}
+                className="bg-white border border-[#111111]/12 p-5 hover:border-[#A00000] transition-colors flex flex-col justify-between gap-4 group"
+              >
+                <div className="space-y-1.5">
+                  <span className="text-[11px] font-mono-tech text-[#A00000]">{tool.num}</span>
+                  <h3 className="font-editorial text-xl text-[#111111] group-hover:text-[#A00000] transition-colors">
+                    {tool.title}
+                  </h3>
+                  <p className="text-xs text-[#444444] leading-relaxed">{tool.desc}</p>
+                </div>
+                <span className="inline-flex items-center gap-1 text-[11px] font-mono-tech uppercase text-[#111111]">
+                  {t('Mở công cụ', 'Launch')} <ArrowUpRight className="w-3.5 h-3.5" />
+                </span>
+              </Link>
+            ))}
           </div>
-          <Link
-            to="/journal"
-            className="inline-flex items-center gap-2 text-xs font-mono-tech uppercase tracking-[0.16em] text-[#111111] hover:text-[#A00000]"
-          >
-            {t('Đọc tất cả bài viết', 'Read All Essays')}
-            <ArrowRight className="w-4 h-4" />
-          </Link>
         </div>
 
-        <div className="mt-12 grid grid-cols-1 md:grid-cols-3 gap-10">
-          {journalPosts.filter((p) => p.status === 'published').slice(0, 3).map((post) => (
-            <article key={post.id} className="group">
-              <Link to={`/journal/${post.slug}`} className="block space-y-4">
-                <MediaFrame
-                  src={post.coverImage}
-                  alt={lang === 'vi' ? post.titleVi : post.titleEn}
-                  aspectClass="aspect-[4/3]"
-                />
-                <div className="flex items-center gap-2 text-xs font-mono-tech text-[#444444]">
-                  <span>{post.category}</span>
-                  <span aria-hidden="true">·</span>
-                  <span>{post.readTimeMinutes} {t('phút đọc', 'min read')}</span>
-                </div>
-                <h3 className="font-editorial text-2xl text-[#111111] group-hover:text-[#A00000] transition-colors leading-snug">
-                  {lang === 'vi' ? post.titleVi : post.titleEn}
-                </h3>
-                <p className="text-sm text-[#444444] leading-relaxed">
-                  {lang === 'vi' ? post.excerptVi : post.excerptEn}
-                </p>
-              </Link>
-            </article>
-          ))}
+        {/* Right: Latest Journal (Compact List) */}
+        <div className="lg:col-span-5 space-y-6">
+          <div className="flex items-end justify-between gap-4 pb-4 border-b border-[#111111]/12">
+            <div>
+              <p className="text-[11px] font-mono-tech uppercase tracking-[0.2em] text-[#A00000]">
+                {t('Tạp chí & Góc nhìn', 'Journal')}
+              </p>
+              <h2 className="font-editorial text-2xl sm:text-3xl text-[#111111] mt-1">
+                {t('Chuyện Nghề Mới nhất', 'Latest Essays')}
+              </h2>
+            </div>
+            <Link to="/journal" className="text-xs font-mono-tech uppercase text-[#A00000] hover:underline whitespace-nowrap">
+              {t('Xem hết', 'All')} →
+            </Link>
+          </div>
+
+          <div className="divide-y divide-[#111111]/12 border-b border-[#111111]/12">
+            {journalPosts
+              .filter((p) => p.status === 'published')
+              .slice(0, 3)
+              .map((post) => (
+                <Link
+                  key={post.id}
+                  to={`/journal/${post.slug}`}
+                  className="py-4 flex items-center gap-4 group"
+                >
+                  <div className="w-24 aspect-[4/3] bg-[#E7DFD2] overflow-hidden shrink-0">
+                    <img
+                      src={post.coverImage}
+                      alt={lang === 'vi' ? post.titleVi : post.titleEn}
+                      loading="lazy"
+                      referrerPolicy="no-referrer"
+                      className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
+                    />
+                  </div>
+                  <div className="min-w-0 space-y-1">
+                    <p className="text-[10px] font-mono-tech uppercase text-[#444444]">
+                      {post.category} · {post.readTimeMinutes} {t('phút', 'min')}
+                    </p>
+                    <h3 className="font-editorial text-lg text-[#111111] group-hover:text-[#A00000] transition-colors leading-snug line-clamp-2">
+                      {lang === 'vi' ? post.titleVi : post.titleEn}
+                    </h3>
+                  </div>
+                </Link>
+              ))}
+          </div>
         </div>
       </section>
 
-      {/* SECTION 15: Contact Manifesto (Bold DOCMAC Crimson) */}
+      {/* 09. Crisp Final Crimson CTA */}
       <section
-        className="text-white py-24 lg:py-32"
+        className="text-white py-14 lg:py-16"
         style={{ backgroundColor: 'var(--docmac-crimson)' }}
       >
-        <div className="max-w-[1440px] mx-auto px-5 sm:px-8 lg:px-12">
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 items-end">
-            <div className="lg:col-span-8 space-y-6">
-              <p className="text-xs font-mono-tech uppercase tracking-[0.22em] text-white/75">
-                {t('Bắt đầu Cuộc Đối Thoại', 'Commission & Collaboration')}
-              </p>
-              <h2 className="font-editorial text-4xl sm:text-6xl lg:text-[4.5rem] leading-[1.04] text-white">
-                {t('Cùng Nhau Tạo Nên Những Giá Trị Khác Biệt.', "Let's Create Something Meaningful.")}
-              </h2>
-            </div>
+        <div className="max-w-[1440px] mx-auto px-5 sm:px-8 lg:px-12 flex flex-col lg:flex-row lg:items-center justify-between gap-8">
+          <div className="space-y-2 max-w-2xl">
+            <p className="text-[11px] font-mono-tech uppercase tracking-[0.2em] text-white/75">
+              {t('Bắt đầu Dự án Mới', 'Commission & Collaboration')}
+            </p>
+            <h2 className="font-editorial text-3xl sm:text-5xl leading-[1.08] text-white">
+              {t('Cùng Nhau Tạo Nên Giá Trị Khác Biệt.', "Let's Create Something Meaningful.")}
+            </h2>
+          </div>
 
-            <div className="lg:col-span-4 space-y-6 lg:border-l lg:border-white/25 lg:pl-8">
-              <p className="text-sm text-white/85 leading-relaxed">
-                {t(
-                  'Chia sẻ tầm nhìn thương hiệu, dự án bao bì, minh họa mỹ thuật hay không gian của bạn. Đội ngũ Độc Mác sẽ phản hồi trực tiếp từ xưởng sáng tạo tại TP. Hồ Chí Minh.',
-                  'Share your brand vision, packaging direction, cultural illustration, or spatial project. Our studio directors in Ho Chi Minh City respond personally.'
-                )}
-              </p>
-              <div className="flex flex-wrap gap-3">
-                <Link
-                  to="/start-a-project"
-                  className="inline-flex items-center gap-2 px-7 py-3.5 bg-white text-[#111111] text-xs font-semibold tracking-[0.14em] uppercase hover:bg-[#111111] hover:text-white transition-colors"
-                >
-                  {t('Bắt đầu Dự án', 'Start Your Project')}
-                  <ArrowRight className="w-4 h-4" />
-                </Link>
-                <Link
-                  to="/contact"
-                  className="inline-flex items-center gap-2 px-6 py-3.5 border border-white/45 text-white text-xs font-medium tracking-[0.14em] uppercase hover:bg-white/10 transition-colors"
-                >
-                  {t('Liên hệ Trực tiếp', 'Direct Contact')}
-                </Link>
-              </div>
-              <div className="text-xs font-mono-tech text-white/75 space-y-1 pt-2">
-                <p>{siteSettings.contactEmail}</p>
-                <p>Hotline / Zalo: {siteSettings.contactPhone}</p>
-              </div>
-            </div>
+          <div className="flex flex-wrap items-center gap-3.5 shrink-0">
+            <MagneticWrap>
+              <Link
+                to="/start-a-project"
+                className="inline-flex items-center gap-2 px-7 py-3.5 bg-white text-[#111111] text-xs font-semibold tracking-[0.14em] uppercase hover:bg-[#111111] hover:text-white transition-colors"
+              >
+                {t('Gửi Brief Dự án', 'Start Your Project')}
+                <ArrowRight className="w-4 h-4" />
+              </Link>
+            </MagneticWrap>
+            <Link
+              to="/contact"
+              className="inline-flex items-center gap-2 px-6 py-3.5 border border-white/45 text-white text-xs font-medium tracking-[0.14em] uppercase hover:bg-white/10 transition-colors"
+            >
+              {t('Liên hệ Trực tiếp', 'Direct Contact')}
+            </Link>
           </div>
         </div>
       </section>

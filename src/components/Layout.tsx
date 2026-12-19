@@ -1,10 +1,12 @@
 import React, { useEffect, useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
+import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
 import { ArrowUp, ArrowUpRight, Menu, X } from 'lucide-react';
 import { useStudio } from '../context/StudioContext';
 import { DocmacLogo } from './DocmacLogo';
 import { SERVICES_DATA } from '../data/docmacData';
 import { MacAssistantDrawer } from './MacAssistantDrawer';
+import { CustomCursor } from './CustomCursor';
 
 export function Layout({ children }: { children: React.ReactNode }) {
   const { lang, setLang, t, siteSettings, projects, subscribeNewsletter, user, isAdmin } = useStudio();
@@ -14,6 +16,7 @@ export function Layout({ children }: { children: React.ReactNode }) {
   const [scrolled, setScrolled] = useState(false);
   const [scrollProgress, setScrollProgress] = useState(0);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const prefersReduced = useReducedMotion();
 
   const [newsletterEmail, setNewsletterEmail] = useState('');
   const [newsletterStatus, setNewsletterStatus] = useState<'idle' | 'submitting' | 'success' | 'error'>('idle');
@@ -60,6 +63,9 @@ export function Layout({ children }: { children: React.ReactNode }) {
 
   return (
     <div className="min-h-screen flex flex-col bg-[#F5F2EB] text-[#111111]">
+      {/* Desktop Contextual Custom Cursor (Taranto / Gega / Moreau style) */}
+      <CustomCursor lang={lang} />
+
       {/* Scroll Progress Hairline */}
       <div
         aria-hidden="true"
@@ -78,7 +84,7 @@ export function Layout({ children }: { children: React.ReactNode }) {
             : 'bg-[#F5F2EB]/95 backdrop-blur-md text-[#111111] border-b border-[#111111]/12'
         }`}
       >
-        <div className="max-w-[1440px] mx-auto px-5 sm:px-8 lg:px-12 h-[74px] flex items-center justify-between gap-8">
+        <div className="max-w-[1440px] mx-auto px-5 sm:px-8 lg:px-12 h-[66px] flex items-center justify-between gap-8">
           {/* Zone 1: Brand Logo & Wordmark */}
           <Link
             to="/"
@@ -233,13 +239,29 @@ export function Layout({ children }: { children: React.ReactNode }) {
         </div>
       )}
 
-      {/* Main Content */}
-      <main className={`flex-1 ${isHeroRoute ? '' : 'pt-[74px]'}`}>{children}</main>
+      {/* Main Content with smooth editorial route transition */}
+      <main className={`flex-1 ${isHeroRoute ? '' : 'pt-[66px]'}`}>
+        {prefersReduced ? (
+          children
+        ) : (
+          <AnimatePresence mode="wait">
+            <motion.div
+              key={location.pathname}
+              initial={{ opacity: 0, y: 12 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: -6 }}
+              transition={{ duration: 0.34, ease: [0.22, 1, 0.36, 1] }}
+            >
+              {children}
+            </motion.div>
+          </AnimatePresence>
+        )}
+      </main>
 
-      {/* Section 16: Mega Footer */}
+      {/* Section 16: Compact Mega Footer */}
       <footer className="bg-[#111111] text-white border-t border-white/10">
-        <div className="max-w-[1440px] mx-auto px-5 sm:px-8 lg:px-12 pt-16 pb-12">
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-12 gap-12 pb-14 border-b border-white/12">
+        <div className="max-w-[1440px] mx-auto px-5 sm:px-8 lg:px-12 pt-12 pb-8">
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-12 gap-10 pb-10 border-b border-white/12">
             {/* Brand Statement */}
             <div className="lg:col-span-4 space-y-5">
               <Link to="/">

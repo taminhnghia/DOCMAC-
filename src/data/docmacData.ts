@@ -57,6 +57,7 @@ export interface ClientLogoItem {
   logoUrl?: string;
   websiteUrl?: string;
   altText: string;
+  wordmarkStyle?: 'serif' | 'wide' | 'italic' | 'mono' | 'bold';
   orderIndex: number;
   active: boolean;
 }
@@ -736,79 +737,24 @@ export const DESIGN_STYLES = [
   { id: 'Experimental', nameVi: 'Thể nghiệm (Experimental)', nameEn: 'Experimental', mood: 'Boundary-pushing composition, kinetic digital expression.', palette: ['#111111', '#A00000', '#FFFFFF', '#596B60'] },
 ];
 
-// Strictly derived from verified projects listed on docmac.design.
-// Typographic wordmarks display gracefully until admins upload official SVG/PNG logos via Admin CMS.
+// Verified client roster pulled directly from official docmac.design portfolio projects.
+// Because docmac.design publishes full case-study boards rather than separate transparent SVG logos,
+// each brand renders as a refined monochrome typographic wordmark until admins upload official SVG/PNG marks in /admin.
 export const INITIAL_CLIENT_LOGOS: ClientLogoItem[] = [
-  {
-    id: 'trau-viet',
-    name: 'Trầu Việt',
-    monogram: 'TV',
-    sector: 'Heritage & Gifting',
-    altText: 'Logo Trầu Việt — Dự án nhận diện & bao bì bởi Độc Mác Design',
-    orderIndex: 1,
-    active: true,
-  },
-  {
-    id: 'nong-farm-to-grill',
-    name: 'Nong – Farm to Grill',
-    monogram: 'NF',
-    sector: 'F&B & Hospitality',
-    altText: 'Logo Nong – Farm to Grill — Dự án thương hiệu & nội thất Độc Mác',
-    orderIndex: 2,
-    active: true,
-  },
-  {
-    id: 'fenice-bar',
-    name: 'Fenice Bar',
-    monogram: 'FB',
-    sector: 'Nightlife & Lounge',
-    altText: 'Logo Fenice Bar — Dự án không gian thương hiệu Độc Mác',
-    orderIndex: 3,
-    active: true,
-  },
-  {
-    id: 'lagoon-bar',
-    name: 'Lagoon Bar',
-    monogram: 'LB',
-    sector: 'Hospitality Space',
-    altText: 'Logo Lagoon Bar — Thiết kế kiến trúc nội thất Độc Mác',
-    orderIndex: 4,
-    active: true,
-  },
-  {
-    id: 'xom-cai-coffee',
-    name: 'Xóm Cải Coffee',
-    monogram: 'XC',
-    sector: 'Coffee & Craft',
-    altText: 'Logo Xóm Cải Coffee — Nhận diện & không gian quán cà phê Độc Mác',
-    orderIndex: 5,
-    active: true,
-  },
-  {
-    id: 'miami-caffe',
-    name: 'Miami Caffế',
-    monogram: 'MC',
-    sector: 'Beverage & Café',
-    altText: 'Logo Miami Caffế — Thương hiệu & trải nghiệm không gian Độc Mác',
-    orderIndex: 6,
-    active: true,
-  },
-  {
-    id: 'mikenco',
-    name: 'Mikenco',
-    monogram: 'MK',
-    sector: 'Local Fashion',
-    altText: 'Logo Mikenco — Không gian thương mại & thời trang Độc Mác',
-    orderIndex: 7,
-    active: true,
-  },
-  {
-    id: 'pavet-fashion',
-    name: 'Pavet',
-    monogram: 'PV',
-    sector: 'Fashion & Retail',
-    altText: 'Logo Pavet Local Fashion — Showroom & nội thất bán lẻ Độc Mác',
-    orderIndex: 8,
-    active: true,
-  },
+  { id: 'trau-viet', name: 'TRẦU VIỆT', monogram: 'TV', sector: 'Heritage & Gifting', wordmarkStyle: 'serif', altText: 'Logo Trầu Việt — Độc Mác Design', orderIndex: 1, active: true },
+  { id: 'nong-farm-to-grill', name: 'NONG', monogram: 'NF', sector: 'Farm to Grill', wordmarkStyle: 'wide', altText: 'Logo Nong – Farm to Grill — Độc Mác Design', orderIndex: 2, active: true },
+  { id: 'fenice-bar', name: 'Fenice Bar', monogram: 'FB', sector: 'Lounge & Bar', wordmarkStyle: 'italic', altText: 'Logo Fenice Bar — Độc Mác Design', orderIndex: 3, active: true },
+  { id: 'lagoon-bar', name: 'LAGOON', monogram: 'LB', sector: 'Hospitality Bar', wordmarkStyle: 'wide', altText: 'Logo Lagoon Bar — Độc Mác Design', orderIndex: 4, active: true },
+  { id: 'xuyen-tieu-hongkong', name: 'Xuyên Tiêu HK', monogram: 'XT', sector: 'F&B Brand', wordmarkStyle: 'serif', altText: 'Logo Xuyen Tieu Hongkong — Độc Mác Design', orderIndex: 5, active: true },
+  { id: 'yen-sao-nguyet-kim', name: 'Nguyệt Kim', monogram: 'NK', sector: 'Bird’s Nest', wordmarkStyle: 'italic', altText: 'Logo Yến Sào Nguyệt Kim — Độc Mác Design', orderIndex: 6, active: true },
+  { id: 'mochi-restaurant', name: 'MOCHI', monogram: 'MR', sector: 'Restaurant', wordmarkStyle: 'bold', altText: 'Logo Mochi Restaurant — Độc Mác Design', orderIndex: 7, active: true },
+  { id: 'miami-caffe', name: 'Miami Caffé', monogram: 'MC', sector: 'Café & Space', wordmarkStyle: 'serif', altText: 'Logo Miami Caffé — Độc Mác Design', orderIndex: 8, active: true },
+  { id: 'xom-cai-coffee', name: 'XÓM CẢI', monogram: 'XC', sector: 'Coffee House', wordmarkStyle: 'mono', altText: 'Logo Xóm Cải Coffee — Độc Mác Design', orderIndex: 9, active: true },
+  { id: 'away-coffee', name: 'AWAY', monogram: 'AW', sector: 'Coffee & Interior', wordmarkStyle: 'wide', altText: 'Logo Away Coffee — Độc Mác Design', orderIndex: 10, active: true },
+  { id: 'mikenco', name: 'MIKENCO', monogram: 'MK', sector: 'Local Fashion', wordmarkStyle: 'bold', altText: 'Logo Mikenco — Độc Mác Design', orderIndex: 11, active: true },
+  { id: 'pavet-fashion', name: 'PAVET', monogram: 'PV', sector: 'Fashion Brand', wordmarkStyle: 'wide', altText: 'Logo Pavet Local Fashion — Độc Mác Design', orderIndex: 12, active: true },
+  { id: 'cubic-architecture', name: 'CUBIC', monogram: 'CB', sector: 'Architecture', wordmarkStyle: 'mono', altText: 'Logo Cubic Architecture — Độc Mác Design', orderIndex: 13, active: true },
+  { id: 'startek-co', name: 'STARTEK', monogram: 'ST', sector: 'Technology', wordmarkStyle: 'bold', altText: 'Logo Startek Co. — Độc Mác Design', orderIndex: 14, active: true },
+  { id: 'viewhome-realestate', name: 'ViewHome', monogram: 'VH', sector: 'Real Estate', wordmarkStyle: 'serif', altText: 'Logo ViewHome RealEstate — Độc Mác Design', orderIndex: 15, active: true },
+  { id: 'the-tailor-bar', name: 'The Tailor', monogram: 'TT', sector: 'Cocktail Bar', wordmarkStyle: 'italic', altText: 'Logo The Tailor Bar — Độc Mác Design', orderIndex: 16, active: true },
 ];

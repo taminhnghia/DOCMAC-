@@ -13,6 +13,7 @@ import {
 } from 'lucide-react';
 import { useStudio } from '../context/StudioContext';
 import { MediaFrame } from '../components/MediaFrame';
+import { CurtainReveal, TiltCard } from '../components/MotionPrimitives';
 
 export function WorksPage() {
   const { lang, t, projects } = useStudio();
@@ -213,26 +214,29 @@ export function WorksPage() {
                 className={idx % 3 === 0 ? 'lg:col-span-7' : 'lg:col-span-5'}
               >
                 <div className="relative">
-                  <Link to={`/works/${project.slug}`} className="block group">
-                    <MediaFrame
-                      src={project.coverImage}
-                      alt={altText}
-                      title={project.coverTitle || altText}
-                      width={project.coverWidth}
-                      height={project.coverHeight}
-                      aspectClass={idx % 3 === 0 ? 'aspect-[16/10]' : 'aspect-[4/3]'}
-                      overlayKicker={`${project.category} · ${project.year}`}
-                      overlayMeta={t('Mở Case Study', 'Open Case Study')}
-                      showHoverArrow
-                      sampleNotice={
-                        project.isSampleVisual
-                          ? t('Ảnh biên tập mẫu · Thay trong CMS', 'Editorial visual · CMS replaceable')
-                          : undefined
-                      }
-                    />
+                  <Link to={`/works/${project.slug}`} data-cursor="view" className="block group">
+                    <CurtainReveal delay={idx % 2 === 0 ? 0 : 0.08}>
+                      <MediaFrame
+                        src={project.coverImage}
+                        alt={altText}
+                        title={project.coverTitle || altText}
+                        width={project.coverWidth}
+                        height={project.coverHeight}
+                        aspectClass={idx % 3 === 0 ? 'aspect-[16/10]' : 'aspect-[4/3]'}
+                        overlayKicker={`${project.category} · ${project.year}`}
+                        overlayMeta={t('Mở Case Study', 'Open Case Study')}
+                        showHoverArrow
+                        sampleNotice={
+                          project.isSampleVisual
+                            ? t('Ảnh biên tập mẫu · Thay trong CMS', 'Editorial visual · CMS replaceable')
+                            : undefined
+                        }
+                      />
+                    </CurtainReveal>
                   </Link>
                   <button
                     type="button"
+                    data-cursor="zoom"
                     onClick={() => setLightboxIdx(idx)}
                     aria-label={t('Xem ảnh lớn', 'Inspect image')}
                     className="absolute top-3.5 right-3.5 w-8 h-8 bg-[#111111]/75 text-white hover:bg-[#A00000] transition-colors flex items-center justify-center cursor-pointer"
@@ -267,29 +271,32 @@ export function WorksPage() {
               (lang === 'vi' ? project.titleVi : project.titleEn);
             return (
               <article key={project.id} className="group">
-                <div className="relative">
-                  <Link to={`/works/${project.slug}`} className="block">
-                    <MediaFrame
-                      src={project.coverImage}
-                      alt={altText}
-                      title={project.coverTitle || altText}
-                      width={project.coverWidth}
-                      height={project.coverHeight}
-                      aspectClass="aspect-[4/3]"
-                      overlayKicker={project.style}
-                      overlayMeta={project.year}
-                      showHoverArrow
-                    />
-                  </Link>
-                  <button
-                    type="button"
-                    onClick={() => setLightboxIdx(idx)}
-                    aria-label={t('Xem ảnh lớn', 'Inspect image')}
-                    className="absolute top-3 right-3 w-8 h-8 bg-[#111111]/75 text-white hover:bg-[#A00000] transition-colors flex items-center justify-center cursor-pointer"
-                  >
-                    <Maximize2 className="w-3.5 h-3.5" />
-                  </button>
-                </div>
+                <TiltCard maxTilt={4}>
+                  <div className="relative">
+                    <Link to={`/works/${project.slug}`} data-cursor="view" className="block">
+                      <MediaFrame
+                        src={project.coverImage}
+                        alt={altText}
+                        title={project.coverTitle || altText}
+                        width={project.coverWidth}
+                        height={project.coverHeight}
+                        aspectClass="aspect-[4/3]"
+                        overlayKicker={project.style}
+                        overlayMeta={project.year}
+                        showHoverArrow
+                      />
+                    </Link>
+                    <button
+                      type="button"
+                      data-cursor="zoom"
+                      onClick={() => setLightboxIdx(idx)}
+                      aria-label={t('Xem ảnh lớn', 'Inspect image')}
+                      className="absolute top-3 right-3 w-8 h-8 bg-[#111111]/75 text-white hover:bg-[#A00000] transition-colors flex items-center justify-center cursor-pointer"
+                    >
+                      <Maximize2 className="w-3.5 h-3.5" />
+                    </button>
+                  </div>
+                </TiltCard>
                 <Link to={`/works/${project.slug}`} className="block mt-3.5 space-y-1.5">
                   <p className="text-[11px] font-mono-tech text-[#444444]">
                     {project.category} · {project.year}
