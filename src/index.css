@@ -130,3 +130,16 @@
 .no-scrollbar::-webkit-scrollbar {
   display: none;
 }
+
+
+/* Portfolio motion controls: stop on keyboard focus, explicit pause, and reduced motion. */
+.animate-client-marquee:focus-within,
+.animate-client-marquee.client-marquee-paused {
+  animation-play-state: paused;
+}
+@media (prefers-reduced-motion: reduce) {
+  .client-marquee-viewport { overflow-x: auto; mask-image: none; -webkit-mask-image: none; }
+  .animate-client-marquee { animation: none !important; transform: none !important; }
+  .animate-client-marquee > [aria-hidden="true"] { display: none; }
+  .client-motion-control { display: none; }
+}
