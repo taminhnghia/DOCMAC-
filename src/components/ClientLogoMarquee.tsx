@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import { ClientLogoItem } from '../data/docmacData';
 import { useStudio } from '../context/StudioContext';
 
@@ -24,12 +25,13 @@ function getWordmarkClass(style?: ClientLogoItem['wordmarkStyle']): string {
 
 export function ClientLogoMarquee({ logos, className = '' }: ClientLogoMarqueeProps) {
   const { t, clientLogos } = useStudio();
+  const [paused, setPaused] = useState(false);
   const activeLogos = (logos ?? clientLogos).filter((item) => item.active);
 
   if (activeLogos.length === 0) return null;
 
-  const renderTrack = (prefix: string) => (
-    <div className="flex items-center gap-7 sm:gap-10 lg:gap-12 pr-7 sm:pr-10 lg:pr-12">
+  const renderTrack = (prefix: string, duplicate = false) => (
+    <div aria-hidden={duplicate || undefined} className="flex items-center gap-7 sm:gap-10 lg:gap-12 pr-7 sm:pr-10 lg:pr-12">
       {activeLogos.map((client) => {
         const inner = (
           <div
@@ -68,7 +70,8 @@ export function ClientLogoMarquee({ logos, className = '' }: ClientLogoMarqueePr
               target="_blank"
               rel="noopener noreferrer"
               aria-label={client.name}
-              className="focus:outline-none"
+              tabIndex={duplicate ? -1 : undefined}
+              className="focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#A00000]"
             >
               {inner}
             </a>
@@ -86,21 +89,21 @@ export function ClientLogoMarquee({ logos, className = '' }: ClientLogoMarqueePr
       className={`bg-white border-b border-[#111111]/12 py-4 sm:py-5 overflow-hidden ${className}`}
     >
       <div className="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-10 mb-2.5 flex items-center justify-between gap-4">
-        <p className="text-[10px] sm:text-[11px] font-mono-tech uppercase tracking-[0.18em] text-[#444444]">
+        <p className="text-sm font-medium text-[#444444]">
           {t(
-            `Đồng hành cùng ${activeLogos.length}+ thương hiệu tiêu biểu`,
-            `Trusted by ${activeLogos.length}+ Verified Brands`
+            'Khách hàng & đối tác',
+            'Clients & partners'
           )}
         </p>
-        <p className="hidden sm:block text-[10px] font-mono-tech uppercase tracking-[0.14em] text-[#444444]/65">
-          {t('Di chuột để xem màu gốc · Tự động tạm dừng', 'Hover for original mark · Pauses on hover')}
-        </p>
+        <button type="button" onClick={() => setPaused((value) => !value)} aria-pressed={paused} className="client-motion-control text-sm text-[#444444] underline underline-offset-4 hover:text-[#A00000] focus-visible:outline-2 cursor-pointer">
+          {paused ? t('Tiếp tục', 'Play') : t('Tạm dừng', 'Pause')}
+        </button>
       </div>
 
-      <div className="marquee-mask-edges overflow-hidden">
-        <div className="animate-client-marquee items-center">
+      <div className="marquee-mask-edges client-marquee-viewport overflow-hidden">
+        <div className={`animate-client-marquee items-center ${paused ? 'client-marquee-paused' : ''}`}>
           {renderTrack('a')}
-          {renderTrack('b')}
+          {renderTrack('b', true)}
         </div>
       </div>
     </section>

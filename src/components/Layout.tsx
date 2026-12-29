@@ -53,7 +53,12 @@ export function Layout({ children }: { children: React.ReactNode }) {
     return () => window.removeEventListener('scroll', onScroll);
   }, []);
 
-  const navItems = [
+  const navItems = isHeroRoute ? [
+    { to: '/works', label: t('Dự án', 'Works') },
+    { to: '/studio', label: t('Về Độc Mác', 'Studio') },
+    { to: '/services', label: t('Dịch vụ', 'Services') },
+    { to: '/journal', label: t('Tin tức', 'News') },
+  ] : [
     { to: '/works', label: t('Dự án', 'Works') },
     { to: '/studio', label: t('Studio', 'Studio') },
     { to: '/services', label: t('Dịch vụ', 'Services') },
@@ -217,7 +222,11 @@ export function Layout({ children }: { children: React.ReactNode }) {
       {mobileMenuOpen && (
         <div className="fixed inset-0 z-30 bg-[#111111] text-white pt-24 pb-10 px-6 flex flex-col justify-between overflow-y-auto lg:hidden">
           <div className="space-y-4">
-            {[
+            {(isHeroRoute ? [
+              ...navItems,
+              { to: '/contact', label: t('Liên hệ', 'Contact') },
+              { to: '/client-portal', label: t('Cổng khách hàng', 'Client Portal') },
+            ] : [
               ...navItems,
               { to: '/quote', label: t('Báo giá nhanh 30 giây', 'Quick Quote 30s') },
               { to: '/story', label: t('Tạp chí Brand Story', 'Brand Story Showreel') },
@@ -232,7 +241,7 @@ export function Layout({ children }: { children: React.ReactNode }) {
               { to: '/contact', label: t('Liên hệ', 'Contact') },
               { to: '/client-portal', label: t('Cổng Khách hàng', 'Client Portal') },
               { to: '/admin', label: t('Quản trị CMS & CRM', 'Admin CMS') },
-            ].map((item, idx) => (
+            ]).map((item) => (
               <Link
                 key={item.to}
                 to={item.to}
@@ -240,9 +249,6 @@ export function Layout({ children }: { children: React.ReactNode }) {
               >
                 <span className="font-editorial text-2xl sm:text-3xl text-white group-hover:text-[#E7DFD2] transition-colors">
                   {item.label}
-                </span>
-                <span className="font-mono-tech text-xs text-white/45">
-                  {String(idx + 1).padStart(2, '0')}
                 </span>
               </Link>
             ))}
@@ -264,7 +270,7 @@ export function Layout({ children }: { children: React.ReactNode }) {
       )}
 
       {/* Main Content with smooth editorial route transition */}
-      <main className={`flex-1 pb-14 lg:pb-0 ${isHeroRoute ? '' : 'pt-[58px] sm:pt-[64px]'}`}>
+      <main className={`flex-1 ${isHeroRoute ? '' : 'pb-14 lg:pb-0 pt-[58px] sm:pt-[64px]'}`}>
         {prefersReduced ? (
           children
         ) : (
@@ -283,6 +289,33 @@ export function Layout({ children }: { children: React.ReactNode }) {
       </main>
 
       {/* Section 16: Compact Mega Footer */}
+      {isHeroRoute ? (
+        <footer className="bg-[#171E16] text-[#F5F2EB] border-t border-white/15">
+          <div className="max-w-[1600px] mx-auto px-6 sm:px-10 lg:px-14 py-9">
+            <div className="grid md:grid-cols-3 gap-8 items-start">
+              <Link to="/" className="inline-flex w-fit" aria-label="DOCMAC Design">
+                <DocmacLogo surface="dark" size="md" showWordmark />
+              </Link>
+              <div className="space-y-2 text-sm text-white/80">
+                <p>{lang === 'vi' ? siteSettings.studioAddressVi : siteSettings.studioAddressEn}</p>
+                <a href={`mailto:${siteSettings.contactEmail}`} className="block hover:text-white">{siteSettings.contactEmail}</a>
+                <p>{siteSettings.contactPhone}</p>
+              </div>
+              <div className="flex flex-wrap gap-x-5 gap-y-3 text-sm md:justify-end">
+                <a href="https://www.behance.net/docmacdesign" target="_blank" rel="noreferrer" className="hover:underline">Behance</a>
+                <a href="https://www.facebook.com/thietkeinandocmac" target="_blank" rel="noreferrer" className="hover:underline">Facebook</a>
+                <a href="https://www.instagram.com/khanh_designer/" target="_blank" rel="noreferrer" className="hover:underline">Instagram</a>
+                <Link to="/client-portal" className="hover:underline">{t('Cổng khách hàng', 'Client portal')}</Link>
+                {isAdmin && <Link to="/admin" className="hover:underline">{t('Quản trị', 'Admin')}</Link>}
+              </div>
+            </div>
+            <div className="mt-8 pt-5 border-t border-white/15 flex flex-wrap gap-3 justify-between items-center text-sm text-white/60">
+              <p>© {new Date().getFullYear()} DOCMAC DESIGN</p>
+              <button type="button" onClick={() => window.scrollTo({ top: 0, behavior: prefersReduced ? 'auto' : 'smooth' })} className="hover:text-white cursor-pointer">{t('Lên đầu trang', 'Back to top')}</button>
+            </div>
+          </div>
+        </footer>
+      ) : (
       <footer className="bg-[#111111] text-white border-t border-white/10">
         <div className="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-10 pt-9 pb-6">
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-8 pb-8 border-b border-white/12">
@@ -483,12 +516,13 @@ export function Layout({ children }: { children: React.ReactNode }) {
           </div>
         </div>
       </footer>
+      )}
 
       {/* MÁC – DOCMAC AI Creative Concierge Drawer (optional, feature-flagged in CMS) */}
-      {siteSettings.showAiConcierge && <MacAssistantDrawer />}
+      {!isHeroRoute && siteSettings.showAiConcierge && <MacAssistantDrawer />}
 
       {/* Thumb-friendly Sticky Mobile Bottom Action Bar */}
-      <MobileActionBar />
+      {!isHeroRoute && <MobileActionBar />}
     </div>
   );
 }
